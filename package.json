@@ -85,7 +85,7 @@
     "vision:eval": "node scripts/vision-eval.mjs",
     "check:unused": "node scripts/check-unused.mjs",
     "glossary:check": "node scripts/check-glossary.mjs",
-    "themes:check": "node scripts/themes-check.mjs && node scripts/make-piece-sets.mjs --check",
+    "themes:check": "node scripts/themes-check.mjs && node scripts/make-piece-sets.mjs --check && node scripts/make-studio-pieces.mjs --check",
     "i18n:export-review": "node scripts/export-i18n-review.mjs",
     "i18n:import-review": "node scripts/import-i18n-review.mjs"
   },

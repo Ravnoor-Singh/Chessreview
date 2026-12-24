@@ -14,7 +14,7 @@ import { DEFAULT_CUSTOM_BACKGROUND, sanitizeCustomBackground } from '@/themes/cu
 export const DEFAULT_SETTINGS: SettingsState = {
   theme: 'dark',
   boardTheme: 'green',
-  pieceSet: 'cburnett',
+  pieceSet: 'studio',
   sounds: true,
   coordinates: 'inside',
   boardSizePx: 640,
@@ -65,7 +65,7 @@ type PersistedSettings = Partial<SettingsState> & {
  * fields (Prompt 7):
  * - `showCoordinates: true/false` → `coordinates: 'inside'/'off'`
  *   (only when the new field is absent, so new values win);
- * - unknown piece-set ids → 'cburnett' (Classic);
+ * - unknown piece-set ids → 'studio' (the default);
  * - `boardSizePx` clamped to 320–760.
  * Fields added in later versions get their default on upgraded installs.
  *

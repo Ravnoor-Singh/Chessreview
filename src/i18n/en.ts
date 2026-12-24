@@ -714,6 +714,7 @@ export const en = {
       overlay: 'Overlay',
     },
     pieces: {
+      studio: 'Studio',
       cburnett: 'Classic',
       neo: 'Neo',
       'staunton-wood': 'Staunton Wood',

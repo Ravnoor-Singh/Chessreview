@@ -13,15 +13,16 @@ import {
 const PIECES_DIR = join(process.cwd(), 'public', 'pieces');
 
 describe('piece set registry', () => {
-  it('exposes the legacy five first, then the Stage C families (36 total)', () => {
-    expect(PIECE_SET_IDS.slice(0, 5)).toEqual([
+  it('exposes the default Studio set and the legacy five first (37 total)', () => {
+    expect(PIECE_SET_IDS.slice(0, 6)).toEqual([
+      'studio',
       'cburnett',
       'neo',
       'staunton-wood',
       'minimal',
       'high-contrast',
     ]);
-    expect(PIECE_SET_IDS.length).toBe(36);
+    expect(PIECE_SET_IDS.length).toBe(37);
     for (const id of PIECE_SET_IDS) {
       expect(isPieceSetId(id)).toBe(true);
       expect(pieceSetInfo(id).name.length).toBeGreaterThan(0);
@@ -30,12 +31,12 @@ describe('piece set registry', () => {
     expect(pieceSetInfo('cburnett').name).toBe('Classic');
   });
 
-  it('normalizes unknown values to cburnett and keeps valid ids', () => {
+  it('normalizes unknown values to studio and keeps valid ids', () => {
     expect(normalizePieceSet('neo')).toBe('neo');
     expect(normalizePieceSet('cburnett')).toBe('cburnett');
-    expect(normalizePieceSet('chesscom-alpha')).toBe('cburnett');
-    expect(normalizePieceSet(undefined)).toBe('cburnett');
-    expect(normalizePieceSet(42)).toBe('cburnett');
+    expect(normalizePieceSet('chesscom-alpha')).toBe('studio');
+    expect(normalizePieceSet(undefined)).toBe('studio');
+    expect(normalizePieceSet(42)).toBe('studio');
     expect(isPieceSetId('nope')).toBe(false);
   });
 

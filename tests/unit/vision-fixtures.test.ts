@@ -7,7 +7,7 @@
  * rectangle) is in tests/fixtures/vision/manifest.json. Further variants
  * (upscale+border, JPEG q85, gutter band, Gaussian noise) are derived
  * in-test from the clean bases. Everything runs through the exact shipped
- * pipeline (`recognizeImage` with templates from all five piece sets,
+ * pipeline (`recognizeImage` with templates from TEMPLATE_SET_IDS,
  * same as the browser worker).
  *
  * Targets (asserted):
@@ -21,6 +21,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import path from 'node:path';
 import sharp from 'sharp';
 import { recognizeImage } from '@/vision/pipeline';
+import { DEFAULT_SETTINGS } from '@/store/settingsStore';
 import { TEMPLATE_SET_IDS } from '@/vision/templates';
 import type { PieceRasterMap, RgbaImage } from '@/vision/types';
 import {
@@ -32,6 +33,7 @@ import {
   pieceRasters,
   type FixtureEntry,
 } from './vision-fixtures-helper';
+import { FIXTURE_FENS, renderBoardImage } from '../../scripts/vision-fixture-lib.mjs';
 
 let sets: PieceRasterMap[];
 let manifest: FixtureEntry[];
@@ -136,6 +138,31 @@ describe('vision fixtures — clean rendered set', () => {
     // Speed: spec asks < 1.5 s for a 1080p screenshot on a normal laptop.
     expect(score.msSum / score.images).toBeLessThan(1500);
   }, 300000);
+});
+
+describe('vision — boards drawn with the default piece set', () => {
+  it("reads every square of the app's own look", async () => {
+    const score = newScore();
+    for (const [, fen] of FIXTURE_FENS) {
+      for (const theme of ['green', 'brown']) {
+        const boardRect = { x: 0, y: 0, size: 560 };
+        const image = await renderBoardImage({
+          fen,
+          set: DEFAULT_SETTINGS.pieceSet,
+          theme,
+          board: boardRect,
+          canvas: { w: 560, h: 560, background: '#302e2b' },
+        });
+        scoreImage(score, await decodeImageBuffer(await image.png().toBuffer()), {
+          fen,
+          boardRect,
+        } as FixtureEntry);
+      }
+    }
+    console.log(report('DEFAULT SET', score));
+    expect(score.total).toBe(FIXTURE_FENS.length * 2 * 64);
+    expect(score.correct).toBe(score.total);
+  }, 120000);
 });
 
 describe('vision fixtures — derived variants of the clean bases', () => {

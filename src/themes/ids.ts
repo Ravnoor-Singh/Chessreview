@@ -79,6 +79,7 @@ export const BACKGROUND_ID_LIST = [
 ] as const;
 
 export const PIECE_SET_ID_LIST = [
+  'studio',
   'cburnett',
   'neo',
   'staunton-wood',

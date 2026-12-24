@@ -10,7 +10,7 @@ A chess.com-style **Game Review** web app powered by the real **Stockfish 19** e
 - **Openings** — ECO codes and names from a built-in book
 - **Coach & Retry mode** — plain-language mistake explanations; retry the position yourself
 - **Import anywhere** — PGN, FEN, Chess.com usernames, Chess.com and Lichess game links, share links, and screenshot-to-FEN board recognition (on-device)
-- **Themes** — 34 boards, 36 piece sets, 28 backgrounds, 8 sound themes, blindfold mode, 22+ presets
+- **Themes** — 34 boards, 37 piece sets, 28 backgrounds, 8 sound themes, blindfold mode, 22+ presets
 - **4 languages** — English, हिन्दी, Español, ਪੰਜਾਬੀ · **PWA** — installable, works offline
 
 ## Privacy

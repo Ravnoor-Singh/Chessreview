@@ -1,6 +1,6 @@
 /**
  * Browser-side glue for screenshot recognition (used by ImageInput):
- * decode the chosen file to pixels, rasterize the app's five piece sets
+ * decode the chosen file to pixels, rasterize the template piece sets
  * to template planes, and run the pure pipeline in a Web Worker.
  *
  * Privacy: the file is decoded locally via createImageBitmap/canvas, the

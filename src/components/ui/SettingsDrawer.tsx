@@ -109,8 +109,15 @@ const THEME_NAME_KEY: Record<string, MessageKey> = {
  * at the top of this drawer).
  */
 const QUICK_BOARD_IDS = ['green', 'brown', 'blue', 'grey', 'purple', 'wood'] as const;
-/** The drawer stays a quick picker: the original five sets only — the full catalogue lives on the settings page. */
-const QUICK_PIECE_IDS = ['cburnett', 'neo', 'staunton-wood', 'minimal', 'high-contrast'] as const;
+/** The drawer stays a quick picker: the default and the original five sets only — the full catalogue lives on the settings page. */
+const QUICK_PIECE_IDS = [
+  'studio',
+  'cburnett',
+  'neo',
+  'staunton-wood',
+  'minimal',
+  'high-contrast',
+] as const;
 
 export default function SettingsDrawer({
   open,

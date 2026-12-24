@@ -40,7 +40,7 @@ export interface ThemeSelection {
 
 export const DEFAULT_THEME_SELECTION: ThemeSelection = {
   boardTheme: 'green',
-  pieceSet: 'cburnett',
+  pieceSet: 'studio',
   backgroundId: 'standard',
   soundThemeId: 'standard',
   animationStyleId: 'slide',

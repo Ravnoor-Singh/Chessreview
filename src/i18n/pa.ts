@@ -711,6 +711,7 @@ export const pa: Messages = {
       overlay: 'ਓਵਰਲੇ',
     },
     pieces: {
+      studio: 'ਸਟੂਡੀਓ',
       cburnett: 'ਕਲਾਸਿਕ',
       neo: 'Neo',
       'staunton-wood': 'ਸਟੌਂਟਨ ਲੱਕੜ',

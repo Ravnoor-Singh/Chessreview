@@ -184,7 +184,7 @@ describe('precache list', () => {
     expect(urls).toContain('/icons/icon-192.png');
     expect(urls).toContain('/icons/icon-512.png');
     expect(urls).toContain('/icons/icon-maskable-512.png');
-    for (const set of ['cburnett', 'neo', 'staunton-wood', 'minimal', 'high-contrast']) {
+    for (const set of ['studio', 'cburnett', 'neo', 'staunton-wood', 'minimal', 'high-contrast']) {
       for (const code of ['wP', 'wN', 'wB', 'wR', 'wQ', 'wK', 'bP', 'bN', 'bB', 'bR', 'bQ', 'bK']) {
         expect(urls).toContain(`/pieces/${set}/${code}.svg`);
       }

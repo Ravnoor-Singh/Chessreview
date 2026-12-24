@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_SETTINGS, migrateSettings } from '@/store/settingsStore';
 
 describe('settings migration (Prompt 7)', () => {
-  it('defaults are the Classic set, inside coordinates, 640px board', () => {
-    expect(DEFAULT_SETTINGS.pieceSet).toBe('cburnett');
+  it('defaults are the Studio set, inside coordinates, 640px board', () => {
+    expect(DEFAULT_SETTINGS.pieceSet).toBe('studio');
     expect(DEFAULT_SETTINGS.coordinates).toBe('inside');
     expect(DEFAULT_SETTINGS.boardSizePx).toBe(640);
     expect(DEFAULT_SETTINGS.boardTheme).toBe('green');
@@ -34,7 +34,7 @@ describe('settings migration (Prompt 7)', () => {
   it("keeps a stored 'cburnett' piece set working and validates unknown sets", () => {
     expect(migrateSettings({ pieceSet: 'cburnett' }).pieceSet).toBe('cburnett');
     expect(migrateSettings({ pieceSet: 'neo' }).pieceSet).toBe('neo');
-    expect(migrateSettings({ pieceSet: 'gone-set' as never }).pieceSet).toBe('cburnett');
+    expect(migrateSettings({ pieceSet: 'gone-set' as never }).pieceSet).toBe('studio');
   });
 
   it("keeps the stored 'grey' board theme and fills new fields with defaults", () => {

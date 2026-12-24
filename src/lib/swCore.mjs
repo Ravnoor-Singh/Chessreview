@@ -167,6 +167,7 @@ export function cachesToDelete(existingNames) {
 }
 
 export const PIECE_SET_IDS = [
+  'studio',
   'cburnett',
   'neo',
   'staunton-wood',

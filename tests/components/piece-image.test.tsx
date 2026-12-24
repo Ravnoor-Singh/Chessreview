@@ -10,13 +10,13 @@ function imgSrc(container: HTMLElement): string | null {
 describe('PieceImage piece-set routing', () => {
   afterEach(() => {
     act(() => {
-      useSettingsStore.getState().update({ pieceSet: 'cburnett' });
+      useSettingsStore.getState().update({ pieceSet: 'studio' });
     });
   });
 
   it('renders from the active settings-store set and switches instantly with it', () => {
     const { container } = render(<PieceImage piece="wN" />);
-    expect(imgSrc(container)).toBe('/pieces/cburnett/wN.svg');
+    expect(imgSrc(container)).toBe('/pieces/studio/wN.svg');
 
     act(() => {
       useSettingsStore.getState().update({ pieceSet: 'neo' });

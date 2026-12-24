@@ -38,7 +38,7 @@ export const PIECE_SETS: readonly PieceSetInfo[] = PIECE_SET_DEFS.map((def) => (
   credit: def.credit,
 }));
 
-/** Unknown / legacy stored values fall back to the Classic (cburnett) set. */
+/** Unknown / legacy stored values fall back to the default Studio set. */
 export function normalizePieceSet(value: unknown): PieceSetId {
   return normalizePieceSetId(value) as PieceSetId;
 }

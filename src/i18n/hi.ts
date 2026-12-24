@@ -713,6 +713,7 @@ export const hi: Messages = {
       overlay: 'ओवरले',
     },
     pieces: {
+      studio: 'स्टूडियो',
       cburnett: 'क्लासिक',
       neo: 'Neo',
       'staunton-wood': 'स्टॉन्टन लकड़ी',

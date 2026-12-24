@@ -726,6 +726,7 @@ export const es: Messages = {
       overlay: 'Superposición',
     },
     pieces: {
+      studio: 'Estudio',
       cburnett: 'Clásico',
       neo: 'Neo',
       'staunton-wood': 'Staunton Madera',

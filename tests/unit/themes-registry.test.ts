@@ -91,12 +91,12 @@ describe('theme registry — legacy ids preserved', () => {
     expect([...BOARD_ID_LIST]).toEqual(BOARD_THEME_DEFS.map((d) => d.id));
   });
 
-  it('PIECE_SET_ID_LIST head is the exact legacy order', () => {
-    const legacy = ['cburnett', 'neo', 'staunton-wood', 'minimal', 'high-contrast'];
-    expect([...PIECE_SET_ID_LIST].slice(0, 5)).toEqual(legacy);
-    expect(PIECE_SET_DEFS.map((d) => d.id).slice(0, 5)).toEqual(legacy);
+  it('PIECE_SET_ID_LIST head is the default Studio set, then the exact legacy order', () => {
+    const head = ['studio', 'cburnett', 'neo', 'staunton-wood', 'minimal', 'high-contrast'];
+    expect([...PIECE_SET_ID_LIST].slice(0, 6)).toEqual(head);
+    expect(PIECE_SET_DEFS.map((d) => d.id).slice(0, 6)).toEqual(head);
     // Stage C: 30+ generated sets on top of the legacy five.
-    expect(PIECE_SET_ID_LIST.length).toBe(36);
+    expect(PIECE_SET_ID_LIST.length).toBe(37);
     expect([...PIECE_SET_ID_LIST]).toEqual(PIECE_SET_DEFS.map((d) => d.id));
   });
 });
@@ -225,9 +225,9 @@ describe('theme registry — normalize* functions', () => {
     expect(normalizeAnimationStyleId('off')).toBe('off');
   });
 
-  it('normalizePieceSetId: garbage → cburnett, valid ids pass through', () => {
+  it('normalizePieceSetId: garbage → studio, valid ids pass through', () => {
     for (const value of garbage) {
-      expect(normalizePieceSetId(value)).toBe('cburnett');
+      expect(normalizePieceSetId(value)).toBe('studio');
     }
     expect(normalizePieceSetId('cburnett')).toBe('cburnett');
     expect(normalizePieceSetId('neo')).toBe('neo');

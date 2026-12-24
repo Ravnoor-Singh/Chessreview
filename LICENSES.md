@@ -27,6 +27,7 @@ This project is licensed under the **GNU General Public License v3.0** (see
 
 | Set (folder)      | Display name    | Author                                                           | License                                  |
 | ----------------- | --------------- | ---------------------------------------------------------------- | ---------------------------------------- |
+| `studio`          | Studio          | Original artwork for this project (generated, see PROVENANCE.md) | CC0 1.0                                  |
 | `cburnett`        | Classic         | Colin M.L. Burnett                                               | GFDL / BSD (dual-licensed by the author) |
 | `neo`             | Neo             | Original artwork for this project                                | CC0 1.0                                  |
 | `staunton-wood`   | Staunton Wood   | Original artwork for this project                                | CC0 1.0                                  |

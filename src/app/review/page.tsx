@@ -214,7 +214,7 @@ function PlayerBar({
             alt=""
             // Pieces of one kind overlap, a new kind starts after a gap. The
             // outline keeps black pieces visible on a dark page.
-            className={`h-5 w-5 [filter:drop-shadow(0_0_0.5px_var(--text))_drop-shadow(0_0_0.5px_var(--text))] ${
+            className={`h-5 w-5 [filter:drop-shadow(0_0_0.5px_var(--text))_drop-shadow(0_0_0.5px_var(--text))_drop-shadow(0_0_0.5px_var(--text))] ${
               i === 0 ? '' : taken[i - 1] === p ? '-ml-2.5' : '-ml-0.5'
             }`}
             draggable={false}

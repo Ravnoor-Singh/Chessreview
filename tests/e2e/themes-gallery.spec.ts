@@ -55,8 +55,8 @@ for (const theme of ['dark', 'light'] as const) {
     await seedUiTheme(page, theme);
     await page.goto('/theme-gallery?section=pieces');
     await expect(page.locator('[data-section="pieces"]')).toBeVisible();
-    // Registry size at Stage C: 36 piece sets (5 legacy + 31 generated).
-    await expect(page.locator('[data-piece-set]')).toHaveCount(36);
+    // Registry size: 37 piece sets (Studio, 5 legacy, 31 generated).
+    await expect(page.locator('[data-piece-set]')).toHaveCount(37);
     await expect(page.locator('[data-piece-set="colorblind-safe"]')).toBeVisible();
     await expect(page).toHaveScreenshot(`gallery-pieces-${theme}.png`, SHOT);
   });

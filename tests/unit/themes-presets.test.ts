@@ -62,7 +62,7 @@ describe('selectionToSettingsPatch', () => {
     const patch = selectionToSettingsPatch(DEFAULT_THEME_SELECTION);
     expect(patch).toEqual({
       boardTheme: 'green',
-      pieceSet: 'cburnett',
+      pieceSet: 'studio',
       backgroundId: 'standard',
       soundThemeId: 'standard',
       animationStyleId: 'slide',

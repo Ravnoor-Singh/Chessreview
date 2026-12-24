@@ -1,7 +1,7 @@
 /**
  * Template construction for piece recognition.
  *
- * Templates come from the app's OWN piece-set SVGs (the five sets in
+ * Templates come from the app's OWN piece-set SVGs (TEMPLATE_SET_IDS, in
  * `public/pieces/`), rasterized by the caller into {@link PieceRaster}
  * planes. Each template is a piece glyph composited over a flat square
  * background at the canonical patch size, at two scales (1.0 and 0.9, for
@@ -132,11 +132,18 @@ export function gradientMagnitude(data: Float32Array): Float32Array {
 }
 
 /**
- * The app piece sets used as templates. The accuracy tests measure exactly
- * these: matching all 36 sets scored lower on the fixtures (1265 instead of
+ * The app piece sets used as templates; the default set has to be one of
+ * them. The accuracy tests measure exactly these: matching all 36 sets scored lower on the fixtures (1265 instead of
  * 1280 of 1280 clean squares) and took over three times as long.
  */
-export const TEMPLATE_SET_IDS = ['cburnett', 'neo', 'staunton-wood', 'minimal', 'high-contrast'];
+export const TEMPLATE_SET_IDS = [
+  'studio',
+  'cburnett',
+  'neo',
+  'staunton-wood',
+  'minimal',
+  'high-contrast',
+];
 
 /**
  * Build the template list for one background gray from one or more piece

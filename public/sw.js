@@ -25,7 +25,7 @@ const SW_VERSION = '1';
  * the files that precacheUrls() lists. They are served cache-first under
  * names that never change, so a corrected file needs a new cache.
  */
-const ASSETS_FINGERPRINT = 'fc0083701c344d2e';
+const ASSETS_FINGERPRINT = 'fb76d2b2aa2c3875';
 
 /**
  * Stamped by `scripts/build-sw.mjs`: the release (see next.config.js). It
@@ -176,6 +176,7 @@ function cachesToDelete(existingNames) {
 }
 
 const PIECE_SET_IDS = [
+  'studio',
   'cburnett',
   'neo',
   'staunton-wood',

@@ -202,7 +202,7 @@ test.describe('settings page', () => {
     await expect.poll(async () => (await readStoredSettings(page))?.pieceSet).toBe('staunton-wood');
   });
 
-  test('settings page: pieces tab lists all 36 sets and a Stage C pick saves (Stage C)', async ({
+  test('settings page: pieces tab lists all 37 sets and a Stage C pick saves (Stage C)', async ({
     page,
   }) => {
     await page.goto('/settings');
@@ -210,7 +210,7 @@ test.describe('settings page', () => {
 
     await page.getByRole('tab', { name: 'Pieces' }).click();
     const grid = page.getByRole('radiogroup', { name: 'Piece set' });
-    await expect(grid.getByRole('radio')).toHaveCount(36);
+    await expect(grid.getByRole('radio')).toHaveCount(37);
 
     await grid.getByRole('radio', { name: 'Tigers', exact: true }).click();
     await page.getByRole('button', { name: 'Save', exact: true }).click();

@@ -17,7 +17,7 @@ test('lite-only deployment: drawer filtering, note, and a lite analysis', async 
   const dialog = page.getByRole('dialog', { name: /settings/i });
   await expect(dialog).toBeVisible();
 
-  await dialog.getByText('Advanced engine options', { exact: true }).click();
+  await dialog.getByText('Advanced engine options').click();
   const buildSelect = dialog.getByLabel(/engine build/i);
   await expect(buildSelect).toBeVisible();
   const values = await buildSelect

@@ -342,23 +342,43 @@ an interrupted run continues where it stopped.
 
 ---
 
-## 2026-12-24: re-measurement postponed
+## 2026-12-24: two games measured again
 
-A full re-run on Windows 11, Ryzen 7 155 (12 threads, 15.3 GB RAM) and
-Chrome 159 was started and then stopped at the owner's request. No preset was
-timed and no agreement was computed, so every figure above stands as it was,
-and `agreement-runtime.json` is unchanged. The adaptive budgets, depths and
-classification thresholds were not changed in this work.
+Windows 11, Ryzen 7 155 (8 threads for the engine), 15.3 GB RAM, Chrome 159,
+multi-thread build, production build of this work. The adaptive budgets,
+depths and classification thresholds were not changed.
 
-To finish it (about 75 minutes on this computer; keep it otherwise idle):
+| Game (positions) | Preset   | Whole game | Mean depth | Different class than depth 18 | Mean \|Δcp\| |
+| ---------------- | -------- | ---------- | ---------- | ----------------------------- | ------------ |
+| Opera (34)       | quick    | 25 s       | 12.5       | 7 of 33 (21.2 %)              | 45.1         |
+| Opera (34)       | standard | 87 s       | 14.1       | 8 of 33 (24.2 %)              | 32.5         |
+| Opera (34)       | deep     | 181 s      | 15.2       | 8 of 33 (24.2 %)              | 31.5         |
+| 41 moves (83)    | quick    | 58 s       | 13.1       | 24 of 82 (29.3 %)             | 49.7         |
+| 41 moves (83)    | standard | 248 s      | 15.4       | 22 of 82 (26.8 %)             | 32.2         |
+| 41 moves (83)    | deep     | 430 s      | 16.8       | 25 of 82 (30.5 %)             | 29.8         |
+
+Both games together (115 moves): quick 27.0 %, standard 26.1 %, deep 28.7 %.
+**The targets (8 % standard, 4 % deep) are missed again**, and the 60 seconds
+for a 40-move game too. Deep is not closer to depth 18 than Standard here,
+although its evaluations are slightly closer; in the November run it was
+(19.1 % on the same two games). 115 moves and one run cannot tell chance from
+a real change, so this is written down as open and not explained away.
+
+Brilliant and Great per 40 moves: 0 and 1.39 at depth 18; 0 and 1.74, 2.09
+and 2.43 for quick, standard and deep. No preset invents Brilliant moves.
+
+Not measured: the 86-move game, the single-thread and the lite build.
+`agreement-runtime.json` still holds the November results of all three games,
+because the guard test needs all three. To complete it (about an hour on this
+computer; keep it otherwise idle):
 
 ```
-BENCH_CHANNEL=chrome node scripts/bench-browser.mjs --only multi --presets ""
+BENCH_CHANNEL=chrome node scripts/bench-browser.mjs --only multi
 BENCH_CHANNEL=chrome node scripts/bench-browser.mjs --skip-fixed
 node scripts/agreement.mjs --write
 ```
 
-The first command resumes after the finished games in
-`PERFORMANCE_BASELINE.raw.json`. The script now also measures the lite build
-(`--only lite`) and runs on Windows. The single and lite benchmarks use the
-desktop pool of up to 4 engines; phones use 2 for the single build.
+The first command resumes from `PERFORMANCE_BASELINE.raw.json`. The script
+also measures the lite build (`--only lite`) and runs on Windows. The single
+and lite benchmarks use the desktop pool of up to 4 engines; phones use 2 for
+the single build.

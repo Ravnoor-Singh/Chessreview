@@ -4,10 +4,23 @@
   --bg-panel-2: #21201d;
   --bg-hover: #3a3834;
   --border: #3d3b37;
+  /* The edge of form fields and chart bars: 3:1 against every surface. */
+  --border-strong: #827e75;
   --text: #ffffff;
   --text-muted: #bababa;
   --accent: #81b64c;
   --accent-shadow: #5d8a35;
+  /* Text and icons on --accent, and accent-coloured text on a surface. */
+  --on-accent: #1d2b12;
+  --accent-text: #8fc65a;
+  --danger: #ca3431;
+  --danger-shadow: #932220;
+  --on-danger: #ffffff;
+  --danger-text: #f0938f;
+  --danger-bg: #472f2c;
+  --warn-text: #f5c877;
+  --warn-bg: #45371f;
+  --info-text: #8ab8de;
   --board-light: #eeeed2;
   --board-dark: #769656;
   --highlight-last: rgba(255, 255, 0, 0.4);
@@ -20,8 +33,13 @@
   --bg-panel-2: #e7e5de;
   --bg-hover: #eceae2;
   --border: #d6d3c8;
+  --border-strong: #7f7b70;
   --text: #262522;
-  --text-muted: #6d6a61;
-  --accent: #81b64c;
-  --accent-shadow: #5d8a35;
+  --text-muted: #5f5c54;
+  --accent-text: #456b24;
+  --danger-text: #a8231c;
+  --danger-bg: #fbe9e8;
+  --warn-text: #704600;
+  --warn-bg: #fdf1d8;
+  --info-text: #28577f;
 }

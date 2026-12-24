@@ -17,6 +17,9 @@ import { t, type Locale } from '@/i18n';
 /** Squares are indexed 0..63, 0 = a8 … 63 = h1 (rank 8 first). */
 export type SquareArray = (PieceKey | null)[];
 
+/** '?' while nobody has said whose move it is (a screenshot cannot show it). */
+export type Turn = 'w' | 'b' | '?';
+
 export function squareName(index: number): string {
   const file = index % 8;
   const rank = 8 - Math.floor(index / 8);
@@ -47,8 +50,14 @@ export function inferCastling(squares: SquareArray): string {
   return rights || '-';
 }
 
+/** The given castling rights, without those the board makes impossible. */
+export function possibleCastling(castling: string, squares: SquareArray): string {
+  const possible = inferCastling(squares);
+  return [...'KQkq'].filter((c) => castling.includes(c) && possible.includes(c)).join('') || '-';
+}
+
 /** Assemble a FEN from squares + side to move (+ castling; inferred when omitted). */
-export function assembleFen(squares: SquareArray, turn: 'w' | 'b', castling?: string): string {
+export function assembleFen(squares: SquareArray, turn: Turn, castling?: string): string {
   const rows: string[] = [];
   for (let row = 0; row < 8; row++) {
     let out = '';
@@ -103,13 +112,13 @@ const START_COUNT: Record<string, number> = { Q: 1, R: 2, B: 2, N: 2 };
 
 export function validatePosition(
   squares: SquareArray,
-  turn: 'w' | 'b',
+  turn: Turn,
   locale: Locale = 'en',
 ): PositionValidation {
   const errors: string[] = [];
   const warnings: string[] = [];
   const castling = inferCastling(squares);
-  const fen = assembleFen(squares, turn, castling);
+  const fen = assembleFen(squares, turn === '?' ? 'w' : turn, castling);
 
   const counts: Record<'w' | 'b', Record<string, number>> = {
     w: { K: 0, Q: 0, R: 0, B: 0, N: 0, P: 0, total: 0 },
@@ -185,7 +194,7 @@ export function validatePosition(
     } catch (err) {
       errors.push(err instanceof Error ? err.message : t(locale, 'vision.rejectedPosition'));
     }
-    if (errors.length === 0) {
+    if (errors.length === 0 && turn !== '?') {
       const flipped = assembleFen(squares, turn === 'w' ? 'b' : 'w', castling);
       try {
         if (new Chess(flipped).isCheck()) {

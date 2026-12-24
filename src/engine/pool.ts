@@ -12,6 +12,8 @@
 //   that finish out of order are buffered until their predecessors arrive.
 // - `onOrderedResult` may itself submit follow-up work (critical-position
 //   re-analysis) with priority; delivery waits for it, so ordering holds.
+// - A client that crashes or fails to start is replaced once per position; if
+//   that fails too, the whole run rejects. It never reports empty results.
 // - Cancellation stops ALL workers immediately: every client's `stop()` is
 //   called, queued jobs resolve as cancelled, and no further results are
 //   delivered. Workers are reused across runs, so repeated analyze/cancel
@@ -30,11 +32,15 @@ export type { EngineClientLike, PositionEvalResult };
 /** Hash size (MB) for pool workers — deliberately small; there are several of them. */
 export const POOL_HASH_MB = 32;
 
-/** Pool size for a hardwareConcurrency value: min(4, hc − 1), at least 1. */
-export function poolSizeForHardware(hardwareConcurrency: number): number {
+/**
+ * Pool size for a hardwareConcurrency value: min(4, hc − 1), at least 1.
+ * Each full-size engine takes about 430 MB, so phones and small-memory
+ * devices get at most 2 (`tightMemory`).
+ */
+export function poolSizeForHardware(hardwareConcurrency: number, tightMemory = false): number {
   const hc =
     Number.isFinite(hardwareConcurrency) && hardwareConcurrency > 0 ? hardwareConcurrency : 2;
-  return Math.max(1, Math.min(4, hc - 1));
+  return Math.max(1, Math.min(tightMemory ? 2 : 4, hc - 1));
 }
 
 export interface PoolRequest {
@@ -57,16 +63,9 @@ interface Job {
   request: PoolRequest;
   token?: { cancelled: boolean };
   resolve: (r: PoolJobResult) => void;
+  reject: (e: unknown) => void;
+  retried?: boolean;
 }
-
-const CANCELLED_RESULT: PositionEvalResult = {
-  lines: [],
-  depth: 0,
-  lateBestMoveChange: false,
-  stoppedEarly: false,
-  earlyBestMove: null,
-  bestMoveFellOut: false,
-};
 
 export class EnginePool {
   private readonly size: number;
@@ -126,7 +125,9 @@ export class EnginePool {
           client = await this.createClient();
           this.clients.push(client);
         }
-        if (job.token?.cancelled) {
+        // Closed while this engine was starting: terminate() did not see it.
+        if (this.closed) client.terminate?.();
+        if (job.token?.cancelled || this.closed) {
           job.resolve({ index: job.request.index, result: null, cancelled: true });
           continue;
         }
@@ -143,12 +144,19 @@ export class EnginePool {
         } else {
           job.resolve({ index: job.request.index, result, cancelled: false });
         }
-      } catch {
-        job.resolve({
-          index: job.request.index,
-          result: job.token?.cancelled ? null : CANCELLED_RESULT,
-          cancelled: !!job.token?.cancelled,
-        });
+      } catch (e) {
+        const failed = client;
+        client = null;
+        this.clients = this.clients.filter((c) => c !== failed);
+        failed?.terminate?.();
+        if (job.token?.cancelled || this.closed) {
+          job.resolve({ index: job.request.index, result: null, cancelled: true });
+        } else if (!job.retried) {
+          job.retried = true;
+          this.priorityQueue.unshift(job);
+        } else {
+          job.reject(e);
+        }
       }
     }
   }
@@ -162,8 +170,8 @@ export class EnginePool {
       return Promise.resolve({ index: request.index, result: null, cancelled: true });
     }
     this.ensureWorkers();
-    return new Promise<PoolJobResult>((resolve) => {
-      const job: Job = { request, token: opts?.token, resolve };
+    return new Promise<PoolJobResult>((resolve, reject) => {
+      const job: Job = { request, token: opts?.token, resolve, reject };
       if (opts?.priority) this.priorityQueue.push(job);
       else this.queue.push(job);
       this.signal();
@@ -209,6 +217,9 @@ export class EnginePool {
       );
       await Promise.all(jobs);
       await deliveryChain;
+    } catch (e) {
+      this.stopRun(token);
+      throw e;
     } finally {
       this.activeTokens.delete(token);
     }
@@ -221,6 +232,10 @@ export class EnginePool {
    */
   cancelRun(token: { cancelled: boolean }): void {
     token.cancelled = true;
+    this.stopRun(token);
+  }
+
+  private stopRun(token: { cancelled: boolean }): void {
     for (const client of this.clients) {
       try {
         client.stop();

@@ -1,6 +1,6 @@
 // Prompt 11: /api/chesscom hardening — MSW-mocked upstreams.
 
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import { GET } from '@/app/api/chesscom/route';
 import {
@@ -124,6 +124,67 @@ describe('GET /api/chesscom?user= (success path preserved)', () => {
     const res = await GET(apiRequest('/api/chesscom?user=testuser'));
     expect(res.status).toBe(429);
     expect((await readError(res)).error.code).toBe('UPSTREAM_RATE_LIMITED');
+  });
+
+  it('upstream 429 on the index passes Retry-After through', async () => {
+    mswServer.use(
+      http.get(
+        ARCHIVES_URL,
+        () => new HttpResponse(null, { status: 429, headers: { 'Retry-After': '42' } }),
+      ),
+    );
+    const res = await GET(apiRequest('/api/chesscom?user=testuser'));
+    expect(res.headers.get('retry-after')).toBe('42');
+  });
+
+  it('a rate-limited month is an error, never a cached partial list', async () => {
+    useArchives();
+    mswServer.use(
+      http.get(
+        MONTH_10,
+        () => new HttpResponse(null, { status: 429, headers: { 'Retry-After': '42' } }),
+        { once: true },
+      ),
+    );
+    const limited = await GET(apiRequest('/api/chesscom?user=testuser'));
+    expect(limited.status).toBe(429);
+    expect(limited.headers.get('retry-after')).toBe('42');
+    expect((await readError(limited)).error.code).toBe('UPSTREAM_RATE_LIMITED');
+    // Once chess.com recovers, the next request sees the games.
+    const recovered = await GET(apiRequest('/api/chesscom?user=testuser'));
+    expect(((await recovered.json()) as { games: unknown[] }).games).toHaveLength(1);
+  });
+
+  it('new games in the current month show up after 5 minutes, not an hour', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.UTC(2026, 9, 15) });
+    try {
+      resetApiState(); // the cache captures its clock when created
+      useArchives([]);
+      await GET(apiRequest('/api/chesscom?user=testuser'));
+      useArchives([archiveGame()]);
+      vi.setSystemTime(Date.UTC(2026, 9, 15, 0, 6));
+      const res = await GET(apiRequest('/api/chesscom?user=testuser'));
+      expect(((await res.json()) as { games: unknown[] }).games).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('a month stays "current" for a day after it ends (server time zone is not the archive’s)', async () => {
+    useArchives();
+    const cacheControlAt = async (now: number) => {
+      vi.setSystemTime(now);
+      resetApiState();
+      const res = await GET(apiRequest('/api/chesscom?user=testuser&year=2026&month=10'));
+      return res.headers.get('cache-control');
+    };
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      expect(await cacheControlAt(Date.UTC(2026, 10, 1, 12))).toContain('s-maxage=300');
+      expect(await cacheControlAt(Date.UTC(2026, 10, 2, 12))).toContain('s-maxage=3600');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('upstream 500 then success → retried once and succeeds', async () => {
@@ -327,6 +388,19 @@ describe('GET /api/chesscom?id= callback flag (CHESSCOM_CALLBACK_ENABLED)', () =
     expect(res.status).toBe(502);
     expect((await readError(res)).error.code).toBe('UPSTREAM_ERROR');
     expect(evilCalled).toBe(false);
+  });
+
+  it('enabled + upstream 429 passes Retry-After through', async () => {
+    process.env.CHESSCOM_CALLBACK_ENABLED = '1';
+    mswServer.use(
+      http.get(
+        CALLBACK_URL,
+        () => new HttpResponse(null, { status: 429, headers: { 'Retry-After': '42' } }),
+      ),
+    );
+    const res = await GET(apiRequest('/api/chesscom?id=123456789&type=live'));
+    expect(res.status).toBe(429);
+    expect(res.headers.get('retry-after')).toBe('42');
   });
 
   it('enabled + upstream 404 → GAME_NOT_FOUND', async () => {

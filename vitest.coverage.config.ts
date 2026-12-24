@@ -46,6 +46,7 @@ export default defineConfig({
   resolve: (base as { resolve?: unknown }).resolve as never,
   test: {
     maxWorkers: 1,
+    poolOptions: base.test?.poolOptions,
     projects,
     coverage: {
       provider: 'v8',

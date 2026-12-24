@@ -14,5 +14,5 @@ All of these must pass before merge (see CONTRIBUTING.md):
 
 ## Notes
 
-<!-- Tests added or changed (never weakened), README.md / RELEASE_REPORT.md
-     updated, and any user-visible strings added to the i18n catalogues. -->
+<!-- Tests added or changed (never weakened), the matching
+     document in docs/ updated, and any user-visible strings added to the i18n catalogues. -->

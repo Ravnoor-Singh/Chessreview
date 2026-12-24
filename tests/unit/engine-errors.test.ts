@@ -26,7 +26,7 @@ describe('EngineLoadError / formatEngineError', () => {
       'Full (multi-threaded) (stockfish-19.js): HTTP 404 ' +
       'Single-threaded (stockfish-19-single.js): timeout ' +
       'Lite (stockfish-19-lite-single.js): boom ' +
-      'Check your connection and reload; if the engine is hosted on a CDN, verify its CORS headers (see README).';
+      'Check your connection and reload; if the engine is hosted on a CDN, verify its CORS headers (see docs/DEPLOYMENT.md).';
     expect(err.message).toBe(expected);
     expect(formatEngineError('en', err)).toBe(expected);
     expect(formatEngineLoadMessage('en', BUILDS, FAILURES)).toBe(expected);

@@ -3,20 +3,29 @@
 // Keeps <html lang> in sync with the active locale (Prompt 10). Mounted
 // once from the root layout next to PwaManager.
 
+import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 import { useSettingsStore } from '@/store/settingsStore';
-import { ensureDictionary, t } from './index';
+import { ensureDictionary, isDictionaryLoaded, t, type MessageKey } from './index';
+
+/** Pages whose own title must not be replaced by the one of the app. */
+const PAGE_TITLES: Record<string, MessageKey> = {
+  '/settings': 'common.settings',
+  '/privacy': 'help.privacyLink',
+};
 
 export default function LocaleSync() {
+  const page = PAGE_TITLES[usePathname() ?? ''];
   const locale = useSettingsStore((s) => s.settings.locale) ?? 'en';
   useEffect(() => {
-    document.documentElement.lang = locale;
     // Start the lazy dictionary load as early as possible (Prompt 6);
     // useMessages subscribers re-render when it arrives.
     let cancelled = false;
     let observer: MutationObserver | undefined;
     void ensureDictionary(locale).then(() => {
       if (cancelled) return;
+      // The language on the page: English when the dictionary did not load.
+      document.documentElement.lang = isDictionaryLoaded(locale) ? locale : 'en';
       // Localized metadata (Prompt 10): the static <title>/description in
       // the document head are the English source strings (the app is
       // statically generated and the locale lives client-side, so
@@ -24,11 +33,16 @@ export default function LocaleSync() {
       // dictionary is in, localize them in place, and point the PWA
       // manifest link at the per-locale manifest (name/short_name/
       // description/shortcuts localized; icons and start_url shared).
+      const localizedTitle = page
+        ? `${t(locale, page)} — ${t(locale, 'common.appName')}`
+        : t(locale, 'meta.title');
       const applyMetadata = () => {
-        document.title = t(locale, 'meta.title');
-        document
-          .querySelector('meta[name="description"]')
-          ?.setAttribute('content', t(locale, 'meta.description'));
+        document.title = localizedTitle;
+        if (!page) {
+          document
+            .querySelector('meta[name="description"]')
+            ?.setAttribute('content', t(locale, 'meta.description'));
+        }
         document
           .querySelector('link[rel="manifest"]')
           ?.setAttribute(
@@ -43,7 +57,6 @@ export default function LocaleSync() {
       // reverted within seconds (verified by probe: description and
       // manifest stuck, title reverted). Defend the localized title with
       // an observer that re-applies only on divergence.
-      const localizedTitle = t(locale, 'meta.title');
       observer = new MutationObserver(() => {
         if (!cancelled && document.title !== localizedTitle) applyMetadata();
       });
@@ -57,7 +70,7 @@ export default function LocaleSync() {
       cancelled = true;
       observer?.disconnect();
     };
-  }, [locale]);
+  }, [locale, page]);
   // Dev-only INP instrumentation (Prompt 6): logs the worst interaction
   // latency to the console; production builds never install it.
   useEffect(() => {

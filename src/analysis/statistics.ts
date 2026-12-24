@@ -1,7 +1,7 @@
 // Per-player game statistics for the review summary (Prompt 6).
 //
 // Pure functions over a finished GameReview — no engine, no DOM.
-// Definitions (also documented in README):
+// Definitions:
 //
 // * Longest "best-or-better" streak: the longest run of CONSECUTIVE OWN
 //   moves whose classification is in BEST_OR_BETTER — brilliant, great,

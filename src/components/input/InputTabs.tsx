@@ -1,7 +1,9 @@
 'use client';
 
 import { useMessages } from '@/i18n/useMessages';
+import { tabClass } from '@/components/settings/controls';
 import type { MessageKey } from '@/i18n';
+import { moveTabFocus } from '@/lib/tabs';
 
 export type InputTab = 'pgn' | 'fen' | 'link' | 'image';
 
@@ -21,8 +23,9 @@ export default function InputTabs({ tab, onChange }: InputTabsProps) {
   const { t } = useMessages();
   return (
     <div
-      className="flex flex-wrap gap-1 rounded-base bg-panel p-1"
+      className="flex gap-0.5 rounded-base bg-panel2 p-1 sm:gap-1"
       role="tablist"
+      onKeyDown={moveTabFocus}
       aria-label={t('input.inputMethodLabel')}
     >
       {TABS.map((tabDef) => {
@@ -32,13 +35,12 @@ export default function InputTabs({ tab, onChange }: InputTabsProps) {
             key={tabDef.id}
             type="button"
             role="tab"
+            id={`input-tab-${tabDef.id}`}
+            aria-controls="input-panel"
             aria-selected={active}
+            tabIndex={active ? 0 : -1}
             onClick={() => onChange(tabDef.id)}
-            className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors ${
-              active
-                ? 'bg-panel2 text-white shadow-sm ring-1 ring-line'
-                : 'text-muted hover:bg-hover hover:text-ink'
-            }`}
+            className={`flex-auto max-sm:px-2 ${tabClass(active)}`}
           >
             {t(tabDef.labelKey)}
           </button>

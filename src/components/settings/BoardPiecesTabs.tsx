@@ -19,7 +19,8 @@ import {
 import { favoriteKey, type ThemeKind } from '@/themes/favorites';
 import { PIECE_SET_DEFS } from '@/themes/pieces';
 import { OptionCard, OptionGrid } from './OptionGrid';
-import { Row, Segmented, Toggle } from './controls';
+import Button from '@/components/ui/Button';
+import { INPUT_CLASS, Row, Segmented, Toggle } from './controls';
 
 /* ------------------------------------------------------------------ */
 /*  Category / search / favorites filtering (Stage B)                  */
@@ -76,28 +77,29 @@ function useThemeFilter<T extends FilterableDef>(
 function ThemeFilterBar({ filter }: { filter: ThemeFilterState }): React.JSX.Element {
   const { t } = useMessages();
   const chip = (active: boolean): string =>
-    `rounded-full px-3 py-1 text-xs font-semibold ring-1 transition ${
+    `min-h-8 shrink-0 rounded-full px-3 text-xs font-semibold ring-1 transition ${
       active
-        ? 'bg-accent text-[#1c2b0d] ring-accent'
+        ? 'bg-accent text-onaccent ring-accent'
         : 'bg-panel text-muted ring-line hover:text-ink'
     }`;
   return (
-    <div className="mb-4 flex flex-wrap items-center gap-2">
+    <div className="mb-4 space-y-2">
       <input
         type="search"
         value={filter.query}
         onChange={(e) => filter.setQuery(e.target.value)}
         placeholder={t('settingsPage.searchThemes')}
         aria-label={t('settingsPage.searchThemesLabel')}
-        className="min-w-36 flex-1 rounded-md bg-panel px-3 py-1.5 text-sm text-ink ring-1 ring-line outline-none focus:ring-accent"
+        className={`text-sm ${INPUT_CLASS}`}
       />
       <div
-        className="flex flex-wrap gap-1.5"
+        className="-mx-1 flex gap-1.5 p-1 max-sm:overflow-x-auto sm:flex-wrap"
         role="group"
         aria-label={t('settingsPage.categoryFilterLabel')}
       >
         <button
           type="button"
+          aria-pressed={filter.category === 'all'}
           className={chip(filter.category === 'all')}
           onClick={() => filter.setCategory('all')}
         >
@@ -107,6 +109,7 @@ function ThemeFilterBar({ filter }: { filter: ThemeFilterState }): React.JSX.Ele
           <button
             key={c}
             type="button"
+            aria-pressed={filter.category === c}
             className={chip(filter.category === c)}
             onClick={() => filter.setCategory(c)}
           >
@@ -198,7 +201,7 @@ export function BoardOptions({
   return (
     <section
       aria-label={t('settingsPage.boardOptions')}
-      className="mt-6 rounded-lg bg-panel p-4 ring-1 ring-line"
+      className="mt-6 rounded-base bg-panel p-4 ring-1 ring-line"
     >
       <h2 className="mb-2 text-sm font-bold text-ink">{t('settingsPage.boardOptions')}</h2>
       <Row label={t('settingsPage.showCoordinates')}>
@@ -222,7 +225,10 @@ export function BoardOptions({
           />
         </span>
       </Row>
-      <Row label={t('settings.boardSize', { px: draft.boardSizePx })}>
+      <Row
+        label={t('settings.boardSize', { px: draft.boardSizePx })}
+        hint={t('settings.boardSizeHelp')}
+      >
         <input
           type="range"
           min={320}
@@ -231,7 +237,7 @@ export function BoardOptions({
           value={draft.boardSizePx}
           onChange={(e) => patch({ boardSizePx: Number(e.target.value) })}
           aria-label={t('settings.boardSizeLabel')}
-          className="w-44 max-w-full accent-[#81b64c]"
+          className="w-44 max-w-full accent-accent"
         />
       </Row>
       <Row label={t('settingsPage.highlightStyle')}>
@@ -278,27 +284,32 @@ export function BoardOptions({
           onChange={(v) => patch({ animationStyleId: v })}
         />
       </Row>
-      <Row label={t('settingsPage.blindfoldMode')}>
-        <span className="flex items-center gap-2">
-          <Toggle
-            checked={draft.blindfoldMode}
-            onChange={(v) => patch({ blindfoldMode: v })}
-            label={t('settingsPage.blindfoldMode')}
-          />
-          <span className="text-xs text-muted">{t('settingsPage.blindfoldHint')}</span>
-        </span>
+      <Row label={t('settingsPage.blindfoldMode')} hint={t('settingsPage.blindfoldHint')}>
+        <Toggle
+          checked={draft.blindfoldMode}
+          onChange={(v) => patch({ blindfoldMode: v })}
+          label={t('settingsPage.blindfoldMode')}
+        />
       </Row>
     </section>
   );
 }
 
+/** Boards shown before "Show all": keeps the board options within reach. */
+const FIRST_BOARDS = 12;
+
 export function BoardsTab({ draft, patch, hover }: DraftProps): React.JSX.Element {
   const { t } = useMessages();
   const filter = useThemeFilter(BOARD_THEME_DEFS, 'board', draft.favorites);
-  const visible = filter.visible;
-  const selectedVisible = visible.some(
-    (d) => d.id === draft.boardTheme || (d.id === 'grey' && draft.boardTheme === 'gray'),
-  );
+  const [showAll, setShowAll] = useState(false);
+  const isSelected = (d: BoardThemeDef): boolean =>
+    d.id === draft.boardTheme || (d.id === 'grey' && draft.boardTheme === 'gray');
+  // A filter or search always looks through every board.
+  const shortened = !showAll && filter.visible.length === BOARD_THEME_DEFS.length;
+  const visible = shortened
+    ? filter.visible.filter((d, i) => i < FIRST_BOARDS || isSelected(d))
+    : filter.visible;
+  const selectedVisible = visible.some(isSelected);
   return (
     <div>
       <ThemeFilterDefs />
@@ -317,9 +328,7 @@ export function BoardsTab({ draft, patch, hover }: DraftProps): React.JSX.Elemen
           {visible.map((def, i) => (
             <OptionCard
               key={def.id}
-              selected={
-                draft.boardTheme === def.id || (def.id === 'grey' && draft.boardTheme === 'gray')
-              }
+              selected={isSelected(def)}
               focusable={!selectedVisible && i === 0}
               label={t(def.labelKey)}
               badge={def.flags.lowReadability ? t('settingsPage.lowReadabilityBadge') : undefined}
@@ -338,6 +347,11 @@ export function BoardsTab({ draft, patch, hover }: DraftProps): React.JSX.Elemen
             </OptionCard>
           ))}
         </OptionGrid>
+      )}
+      {shortened && (
+        <Button variant="secondary" className="mt-3 w-full" onClick={() => setShowAll(true)}>
+          {t('settingsPage.showAll', { count: BOARD_THEME_DEFS.length })}
+        </Button>
       )}
       <BoardOptions draft={draft} patch={patch} />
     </div>
@@ -561,7 +575,7 @@ function CustomBackgroundEditor({
   return (
     <section
       aria-label={t('settingsPage.customEditorTitle')}
-      className="mt-6 rounded-lg bg-panel p-4 ring-1 ring-line"
+      className="mt-6 rounded-base bg-panel p-4 ring-1 ring-line"
     >
       <h2 className="mb-3 text-sm font-bold text-ink">{t('settingsPage.customEditorTitle')}</h2>
       {draft.backgroundId === 'custom-color' && (
@@ -590,7 +604,7 @@ function CustomBackgroundEditor({
                 value={cb.gradientAngle}
                 onChange={(e) => setCb({ gradientAngle: Number(e.target.value) })}
                 aria-label={t('settingsPage.gradientAngle')}
-                className="w-44 max-w-full accent-[#81b64c]"
+                className="w-44 max-w-full accent-accent"
               />
               <span className="text-xs text-muted">{cb.gradientAngle}°</span>
             </span>
@@ -631,7 +645,7 @@ function CustomBackgroundEditor({
             </p>
           )}
           {(imageStatus === 'type' || imageStatus === 'size' || imageStatus === 'failed') && (
-            <p role="alert" className="text-xs font-semibold text-red-500">
+            <p role="alert" className="text-xs font-semibold text-danger">
               {t(
                 imageStatus === 'type'
                   ? 'settingsPage.imageWrongType'
@@ -643,13 +657,9 @@ function CustomBackgroundEditor({
           )}
           {thumbUrl && (
             <span>
-              <button
-                type="button"
-                onClick={() => void removeImage()}
-                className="rounded-md bg-panel px-3 py-1.5 text-xs font-semibold text-ink ring-1 ring-line transition hover:ring-muted"
-              >
+              <Button variant="secondary" size="sm" onClick={() => void removeImage()}>
                 {t('settingsPage.removeImage')}
-              </button>
+              </Button>
             </span>
           )}
         </div>
@@ -664,7 +674,7 @@ function CustomBackgroundEditor({
             value={cb.scrim}
             onChange={(e) => setCb({ scrim: Number(e.target.value) })}
             aria-label={t('settingsPage.scrimLabel')}
-            className="w-44 max-w-full accent-[#81b64c]"
+            className="w-44 max-w-full accent-accent"
           />
           <span className="text-xs text-muted">{Math.round(cb.scrim * 100)}%</span>
         </span>

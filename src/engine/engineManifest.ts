@@ -4,6 +4,7 @@
 // Everything in this module is pure / injectable so it can be unit-tested in
 // Node without a browser. The browser-side fetching lives in engineLoader.ts.
 
+import { formatDecimal1, type Locale } from '@/i18n';
 import type { EngineMode } from '@/lib/types';
 
 /** Settings value for the engine build: 'auto' or a forced build. */
@@ -111,7 +112,7 @@ export function isCrossOriginEngineBase(baseUrl: string, pageOrigin?: string): b
  * `importScripts` the real engine script (allowed cross-origin with CORS —
  * and, since Prompt 7, with the page CSP: a worker inherits the page's
  * policy, so next.config.js adds the configured engine origin to
- * script-src / worker-src; see the README's CDN recipe for static hosts),
+ * script-src / worker-src; see docs/DEPLOYMENT.md for static hosts),
  * and the engine finds its .wasm via the wrapper worker's location hash,
  * which the client sets to the encoded WASM URL (that is how the packaged
  * Stockfish builds resolve their WASM: `location.hash` wins over the
@@ -238,7 +239,7 @@ export function engineCacheName(version: string, fingerprint?: string): string {
 }
 
 /** Human-readable size, 1024-based: 99076105 → "94.5 MB", 1845971 → "1.8 MB". */
-export function formatFileSize(bytes: number): string {
+export function formatFileSize(bytes: number, locale: Locale = 'en'): string {
   if (!Number.isFinite(bytes) || bytes < 0) return '0 B';
   if (bytes < 1024) return `${Math.round(bytes)} B`;
   const units = ['KB', 'MB', 'GB'];
@@ -248,7 +249,7 @@ export function formatFileSize(bytes: number): string {
     value /= 1024;
     unit = units[i];
   }
-  return `${value >= 100 ? Math.round(value) : value.toFixed(1)} ${unit}`;
+  return `${value >= 100 ? Math.round(value) : formatDecimal1(locale, value)} ${unit}`;
 }
 
 // ---------------------------------------------------------------------------

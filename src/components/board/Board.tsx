@@ -91,6 +91,9 @@ function squareDistance(a: string, b: string): number {
 /*  One board square (memoized: re-renders only when its props change) */
 /* ------------------------------------------------------------------ */
 
+/** Legal-move hints stay visible on every board: a dark and a light line. */
+const HINT_EDGE = '0 0 0 1px rgba(17,17,17,0.7), 0 0 0 2px rgba(255,255,255,0.7)';
+
 interface SquareCellProps {
   square: string;
   bg: string;
@@ -153,7 +156,7 @@ const SquareCell = React.memo(function SquareCell({
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
-          style={{ boxShadow: 'inset 0 0 0 3px var(--accent)', zIndex: 6 }}
+          style={{ boxShadow: 'inset 0 0 0 2px #111, inset 0 0 0 5px #fff', zIndex: 6 }}
         />
       )}
       {isLastMove &&
@@ -222,6 +225,7 @@ const SquareCell = React.memo(function SquareCell({
             left: '34.5%',
             top: '34.5%',
             backgroundColor: legalDotColor,
+            boxShadow: HINT_EDGE,
           }}
         />
       )}
@@ -235,6 +239,7 @@ const SquareCell = React.memo(function SquareCell({
             left: '19%',
             top: '19%',
             border: `4px solid ${legalDotColor}`,
+            boxShadow: HINT_EDGE,
             boxSizing: 'border-box',
           }}
         />
@@ -246,6 +251,7 @@ const SquareCell = React.memo(function SquareCell({
           style={{
             inset: '2.5%',
             border: `5px solid ${legalDotColor}`,
+            boxShadow: HINT_EDGE,
             boxSizing: 'border-box',
           }}
         />
@@ -978,7 +984,7 @@ export function Board({
       <div
         key={row}
         aria-hidden="true"
-        className="grid flex-1 place-items-center text-[11px] font-semibold"
+        className="grid flex-1 place-items-center text-xs font-semibold"
         style={{
           backgroundColor: isLight ? theme.light : theme.dark,
           backgroundImage: isLight ? theme.textureLight : theme.textureDark,
@@ -997,7 +1003,7 @@ export function Board({
       <div
         key={col}
         aria-hidden="true"
-        className="grid flex-1 place-items-center text-[11px] font-semibold"
+        className="grid flex-1 place-items-center text-xs font-semibold"
         style={{
           backgroundColor: isLight ? theme.light : theme.dark,
           backgroundImage: isLight ? theme.textureLight : theme.textureDark,

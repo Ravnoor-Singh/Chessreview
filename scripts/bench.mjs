@@ -17,7 +17,7 @@
 // wire parsing is local (the app's parser is TypeScript).
 //
 // Numbers reflect THIS machine; the hardware line is always printed and
-// must be quoted with the results (see README "Performance").
+// must be quoted with the results (see PERFORMANCE.md).
 
 import { readFileSync } from 'node:fs';
 import { cpus, totalmem } from 'node:os';

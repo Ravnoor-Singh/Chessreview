@@ -1,9 +1,10 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useMessages } from '@/i18n/useMessages';
 import { getBackgroundDef } from '@/themes/backgrounds';
 import { getBoardThemeDef } from '@/themes/boards';
+import { PIECE_SET_DEFS } from '@/themes/pieces';
 import { PRESET_DEFS, randomSelection, type PresetDef } from '@/themes/presets';
 import {
   addUserPreset,
@@ -17,7 +18,8 @@ import { exportPresetJson, parsePresetImport } from '@/themes/presetTransfer';
 import type { ThemeSelection } from '@/themes/types';
 import MiniPreview from './MiniPreview';
 import { backgroundCss, type DraftProps } from './BoardPiecesTabs';
-import { Row, Toggle } from './controls';
+import Button from '@/components/ui/Button';
+import { INPUT_CLASS, Row, Toggle } from './controls';
 
 function selectionOf(s: ThemeSelection): ThemeSelection {
   return {
@@ -56,8 +58,11 @@ function PresetCard({
   onPreview: () => void;
   onPreviewEnd: () => void;
 }): React.JSX.Element {
+  const { t } = useMessages();
+  const detailsId = useId();
   const board = getBoardThemeDef(selection.boardTheme);
   const bg = getBackgroundDef(selection.backgroundId);
+  const pieces = PIECE_SET_DEFS.find((d) => d.id === selection.pieceSet);
   if (!board) return <></>;
   return (
     <button
@@ -69,7 +74,8 @@ function PresetCard({
       onBlur={onPreviewEnd}
       aria-pressed={active}
       aria-label={name}
-      className={`relative overflow-hidden rounded-lg bg-panel text-left ring-2 transition ${
+      aria-describedby={detailsId}
+      className={`relative overflow-hidden rounded-base bg-panel text-left ring-2 transition ${
         active ? 'ring-accent' : 'ring-line hover:ring-muted'
       }`}
     >
@@ -86,11 +92,14 @@ function PresetCard({
           size={22}
         />
       </span>
-      <span className="block px-2 py-1.5 text-xs font-semibold text-ink">{name}</span>
+      <span className="block px-2 pt-1.5 text-xs font-semibold text-ink">{name}</span>
+      <span id={detailsId} className="block px-2 pb-2 pt-0.5 text-xs text-muted">
+        {[board, pieces, bg].map((d) => d && t(d.labelKey)).join(' · ')}
+      </span>
       {active && (
         <span
           aria-hidden="true"
-          className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-[11px] font-black text-white shadow"
+          className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-xs font-black text-onaccent shadow"
         >
           ✓
         </span>
@@ -141,14 +150,11 @@ export default function PresetsPanel({ draft, patch, hover }: DraftProps): React
 
   return (
     <div>
+      <p className="mb-3 text-sm text-muted">{t('settingsPage.presetsHelp')}</p>
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={() => applySelection(randomSelection())}
-          className="rounded bg-accent px-3 py-2 text-sm font-semibold text-[#1c2b0d] transition hover:opacity-90"
-        >
+        <Button variant="secondary" onClick={() => applySelection(randomSelection())}>
           {t('settingsPage.surpriseMe')}
-        </button>
+        </Button>
         <span className="text-sm text-muted" role="status" aria-live="polite">
           {notice}
         </span>
@@ -162,7 +168,7 @@ export default function PresetsPanel({ draft, patch, hover }: DraftProps): React
       </Row>
 
       <h2 className="mb-2 mt-5 text-sm font-bold text-ink">{t('settingsPage.samplePresets')}</h2>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {PRESET_DEFS.map((preset) => (
           <PresetCard
             key={preset.id}
@@ -180,7 +186,7 @@ export default function PresetsPanel({ draft, patch, hover }: DraftProps): React
       {draft.userPresets.length === 0 ? (
         <p className="text-sm text-muted">{t('settingsPage.noUserPresets')}</p>
       ) : (
-        <ul className="divide-y divide-line rounded-lg bg-panel ring-1 ring-line">
+        <ul className="divide-y divide-line rounded-base bg-panel ring-1 ring-line">
           {draft.userPresets.map((preset) => (
             <li key={preset.id} className="flex flex-wrap items-center gap-2 px-3 py-2">
               {editingId === preset.id ? (
@@ -210,42 +216,38 @@ export default function PresetsPanel({ draft, patch, hover }: DraftProps): React
                   {preset.name}
                 </button>
               )}
-              <span className="flex gap-1">
-                <button
-                  type="button"
-                  className="rounded bg-panel2 px-2 py-1 text-xs font-medium text-ink ring-1 ring-line hover:bg-hover"
+              <span className="flex flex-wrap gap-1">
+                <Button
+                  variant="secondary"
+                  size="sm"
                   onClick={() => {
                     setEditingId(preset.id);
                     setEditingName(preset.name);
                   }}
                 >
                   {t('settingsPage.renamePreset')}
-                </button>
-                <button
-                  type="button"
-                  className="rounded bg-panel2 px-2 py-1 text-xs font-medium text-ink ring-1 ring-line hover:bg-hover"
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
                   onClick={() =>
                     patch({ userPresets: duplicateUserPreset(draft.userPresets, preset.id) })
                   }
                 >
                   {t('settingsPage.duplicatePreset')}
-                </button>
-                <button
-                  type="button"
-                  className="rounded bg-panel2 px-2 py-1 text-xs font-medium text-ink ring-1 ring-line hover:bg-hover"
-                  onClick={() => handleExport(preset)}
-                >
+                </Button>
+                <Button variant="secondary" size="sm" onClick={() => handleExport(preset)}>
                   {t('settingsPage.exportPreset')}
-                </button>
-                <button
-                  type="button"
-                  className="rounded bg-panel2 px-2 py-1 text-xs font-medium text-ink ring-1 ring-line hover:bg-hover"
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
                   onClick={() =>
                     patch({ userPresets: removeUserPreset(draft.userPresets, preset.id) })
                   }
                 >
                   {t('settingsPage.deletePreset')}
-                </button>
+                </Button>
               </span>
             </li>
           ))}
@@ -262,11 +264,11 @@ export default function PresetsPanel({ draft, patch, hover }: DraftProps): React
             onChange={(e) => setNewName(e.target.value)}
             placeholder={t('settingsPage.presetNamePlaceholder')}
             maxLength={60}
-            className="min-w-0 rounded bg-panel2 px-2 py-2 text-sm text-ink ring-1 ring-line focus:outline-none focus:ring-accent"
+            className={`text-sm ${INPUT_CLASS}`}
           />
         </label>
-        <button
-          type="button"
+        <Button
+          variant="secondary"
           disabled={newName.trim().length === 0}
           onClick={() => {
             patch({
@@ -277,17 +279,12 @@ export default function PresetsPanel({ draft, patch, hover }: DraftProps): React
             });
             setNewName('');
           }}
-          className="rounded bg-accent px-3 py-2 text-sm font-semibold text-[#1c2b0d] transition enabled:hover:opacity-90 disabled:opacity-40"
         >
           {t('settingsPage.createPreset')}
-        </button>
-        <button
-          type="button"
-          onClick={() => fileRef.current?.click()}
-          className="rounded bg-panel2 px-3 py-2 text-sm font-semibold text-ink ring-1 ring-line hover:bg-hover"
-        >
+        </Button>
+        <Button variant="secondary" onClick={() => fileRef.current?.click()}>
           {t('settingsPage.importPreset')}
-        </button>
+        </Button>
         <input
           ref={fileRef}
           type="file"

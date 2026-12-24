@@ -17,7 +17,7 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { buildSync } from 'esbuild';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -38,7 +38,7 @@ buildSync({
   alias: { '@': join(root, 'src') },
   logLevel: 'silent',
 });
-const { classifySnapshot } = await import(bundlePath);
+const { classifySnapshot } = await import(pathToFileURL(bundlePath));
 
 const CLASSES = [
   'brilliant',

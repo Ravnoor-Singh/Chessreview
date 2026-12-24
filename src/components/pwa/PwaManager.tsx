@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { shouldRegisterServiceWorker, swRegistrationOptions } from '@/lib/pwa';
+import { reportProblem, reportUncaughtErrors } from '@/lib/problems';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { useMessages } from '@/i18n/useMessages';
 
@@ -12,6 +13,8 @@ import { useMessages } from '@/i18n/useMessages';
  * - when an updated worker is waiting, shows "A new version is available"
  *   with a Reload button (SKIP_WAITING → controllerchange → reload once);
  * - shows a slim offline banner while navigator.onLine is false.
+ *
+ * Also the one place that listens for errors nobody caught.
  */
 export default function PwaManager() {
   const { t } = useMessages();
@@ -22,6 +25,8 @@ export default function PwaManager() {
   const reloadingRef = useRef(false);
   /** Set only when the user clicks Reload on the update banner. */
   const updateRequestedRef = useRef(false);
+
+  useEffect(reportUncaughtErrors, []);
 
   useEffect(() => {
     if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
@@ -64,9 +69,8 @@ export default function PwaManager() {
           });
         });
       })
-      .catch(() => {
-        // Registration failure (e.g. unsupported) must never break the app.
-      });
+      // The app works without it, only not offline.
+      .catch((e: unknown) => reportProblem('offline/register', e));
     navigator.serviceWorker.addEventListener('controllerchange', onControllerChange);
     return () => {
       cancelled = true;
@@ -105,7 +109,7 @@ export default function PwaManager() {
           <button
             type="button"
             onClick={applyUpdate}
-            className="rounded bg-accent px-3 py-1.5 text-sm font-bold text-white shadow-[0_3px_0_var(--accent-shadow)] active:translate-y-0.5"
+            className="rounded bg-accent px-3 py-1.5 text-sm font-bold text-onaccent shadow-[0_3px_0_var(--accent-shadow)] active:translate-y-0.5"
           >
             {t('pwa.reload')}
           </button>

@@ -7,7 +7,7 @@
 // duplicated. `budget.ts` re-exports everything here with TypeScript types
 // (see `budgetRules.d.mts`); if you change a rule, change it HERE.
 //
-// The rules (also stated in the README and the Settings UI):
+// The rules (in short in docs/ANALYSIS.md and the Settings UI):
 // - Every preset has a TARGET depth and a HARD time ceiling (movetime).
 //   Search never exceeds either.
 // - Stability stop: once the search has reached the preset's minimum depth,

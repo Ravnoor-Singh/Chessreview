@@ -1,29 +1,37 @@
 # Accessibility
 
 How this app is made usable with assistive technology and keyboards, and
-how that is verified. Last audited: Round 2, Prompt 6 (2026-11-01).
+how that is verified. Last audited: professionalization Phase 5
+(2026-12-24).
 
 ## Automated gate
 
-`tests/e2e/axe.spec.ts` runs axe-core over the three primary surfaces —
-the home/import page, the home page with the settings drawer open, and a
-completed review — and asserts **zero violations**. It runs in the light
-Playwright project (the CI PR gate). Lighthouse CI additionally asserts
-the accessibility category at ≥ 0.95 (it measures 1.00).
+`tests/e2e/axe.spec.ts` runs axe-core and asserts **zero violations**, with
+the 24 px `target-size` rule switched on. It covers:
 
-One scoped exception, documented in the spec: axe's
-`label-content-name-mismatch` rule is disabled for the review surface
-only. It fires on the 8 board squares that carry a coordinate glyph
-("8", "a", …) because the glyph — decorative, `aria-hidden` — sits inside
-the square whose accessible name already **leads** with that square's own
-name ("a8, black rook"). The rule's voice-control intent (say what you
-see) is met by the name itself.
+- home, the review summary, the Moves view and the not-found page, in both
+  themes at 360 and 1280 px;
+- import errors (PGN, FEN, image), the username prompt, the board editor and
+  `/review` without a game, at 360 and 1280 px;
+- the settings drawer, and every settings section in all four languages.
+
+The same file has a keyboard-only journey: settings drawer (focus stays
+inside, Escape closes, focus returns), summary, moves, move list. The spec is
+part of the light Playwright project (the CI PR gate). Lighthouse CI asserts
+the accessibility category at 0.95 or more.
+
+### Exceptions, checked by hand
+
+| Rule                          | Where                                 | Why it is accepted                                                                                                                                             |
+| ----------------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label-content-name-mismatch` | Boards with coordinates; preset cards | The letters "a", "8" are `aria-hidden` decoration. The square's name starts with the square ("a8, black rook"); a preset card's name is its visible title      |
+| `target-size`                 | Loss chart on the summary             | One bar per move, so long games make bars narrower than 24 px. The same moves are in the move list at full size, and the chart is one Tab stop with arrow keys |
 
 ## The board keyboard model
 
 The chess board is a single tab stop when interactive:
 
-- **Arrow keys** move a visible focus square (an inset accent ring),
+- **Arrow keys** move a visible focus square (a black and white ring),
   screen-relative (flipping the board flips the arrows).
 - **Enter / Space** selects the piece on the focus square, or — when a
   piece is already selected and the focus square is a legal target —
@@ -46,6 +54,23 @@ The chess board is a single tab stop when interactive:
 Verified by `tests/e2e/board-keyboard.spec.ts` (seeded review → first
 position → focus, select, play 1.e4, select Black's e7 pawn, Escape).
 
+## Keyboard elsewhere
+
+Each of these is one Tab stop:
+
+| Control                                                 | Keys                                                       |
+| ------------------------------------------------------- | ---------------------------------------------------------- |
+| Tabs, segmented choices, theme cards with radio buttons | Arrow keys choose, Home and End jump to the ends           |
+| Move list                                               | Up and Down select the previous or next move               |
+| Evaluation graph                                        | Arrow keys go one move back or forward                     |
+| Loss chart                                              | Arrow keys walk the bars, Enter opens the move             |
+| Board editor                                            | Arrow keys walk the squares, Enter places the chosen piece |
+
+On the review page Left, Right, Home and End go through the game from anywhere
+except form fields and the controls above. When a view switch removes the
+button that was pressed ("Start Review"), the focus goes to the switch that
+names the new view.
+
 ## Semantics elsewhere
 
 - The evaluation bar is a `role="meter"` (0–100, White's win chance)
@@ -54,12 +79,14 @@ position → focus, select, play 1.e4, select Black's e7 pawn, Escape).
 - The evaluation graph is a `role="slider"` over plies with a text value
   naming the current move; the graph itself is `aria-hidden` decoration.
 - The move list is a `role="listbox"` of options (virtualized for long
-  games), labelled; the current move/classification is announced through
+  games; `aria-posinset` and `aria-setsize` give the place in the whole
+  game), labelled; the current move/classification is announced through
   the review page's polite live region ("3. Nf3 — Best") and the coach
   feedback section is itself a live region.
 - The settings drawer is a `role="dialog"` (`aria-modal`) — it was an
   `<aside>` with a dialog role until Prompt 5's axe run flagged the
-  disallowed combination.
+  disallowed combination. All dialogs share `useModal`: focus moves in, Tab
+  stays inside, Escape closes, and focus returns to where it was.
 - The summary counts panel is a labelled `role="group"` of toggle
   buttons (it is not a data table; `role="table"` around buttons was an
   axe `aria-required-children` violation, fixed in Prompt 5).
@@ -94,8 +121,32 @@ target sizes at 360px on both routes.
 
 ## Focus visibility
 
-Interactive elements keep their native focus outline plus the app's
-accent styling; the board's focus square is the visible indicator when
-the board itself holds focus. A dedicated focus-visible styling pass
-beyond the browser defaults has not been done and is noted as remaining
-polish, not hidden debt.
+`globals.css` draws one `:focus-visible` outline in the accent text colour for
+every control. Controls inside a clipped frame draw it on the inside. Board
+squares use a black and white ring, which shows on every board theme. A selected
+choice also has a ring, so selection does not depend on colour alone. The
+settings page keeps the focused control above its sticky save bar.
+
+## Zoom and large text
+
+At 400 % zoom (320 px wide) and at 200 % text size no page scrolls sideways and
+no control is cut off. On a phone at 200 % text size two parts scroll sideways
+inside their own frame: the player table and the move list.
+
+## Languages
+
+- `<html lang>` names the language that is really on the page. While a
+  dictionary is still loading, that is English.
+- Coach comments and the performance label are written when they are shown, from
+  the data of the review, so a saved review follows the chosen language.
+- Error texts from our own code are translated. Technical details from the
+  engine or the browser stay in English, in brackets after a translated sentence.
+- An error already on the home page keeps its language until the next action.
+
+## Not verified
+
+- No test with a real screen reader (NVDA, JAWS, VoiceOver, TalkBack). Roles,
+  names and live regions are checked in the browser's accessibility tree only.
+- No real phone; touch is emulated in Chrome.
+- The Hindi, Spanish and Punjabi texts were read through once, not reviewed by
+  native speakers. `i18n/review/*.csv` is ready for them.

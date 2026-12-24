@@ -50,7 +50,7 @@ export function OptionGrid({
       aria-label={label}
       onKeyDown={handleKeyDown}
       data-count={count}
-      className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"
+      className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4"
     >
       {children}
     </div>
@@ -97,19 +97,19 @@ export function OptionCard({
       onMouseLeave={onPreviewEnd}
       onFocus={onPreview}
       onBlur={onPreviewEnd}
-      className={`group relative block w-full overflow-hidden rounded-lg bg-panel text-left ring-2 transition ${
+      className={`group relative block w-full overflow-hidden rounded-base bg-panel text-left ring-2 transition ${
         selected ? 'ring-accent' : 'ring-line hover:ring-muted'
       }`}
     >
       {children}
       <span className="block px-2 py-1.5">
-        <span className="block truncate text-xs font-semibold text-ink">{label}</span>
-        {badge && <span className="block text-[10px] font-medium text-muted">{badge}</span>}
+        <span className="block break-words text-xs font-semibold text-ink">{label}</span>
+        {badge && <span className="block text-xs font-medium text-muted">{badge}</span>}
       </span>
       {selected && (
         <span
           aria-hidden="true"
-          className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-[11px] font-black text-white shadow"
+          className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-xs font-black text-onaccent shadow"
         >
           ✓
         </span>
@@ -128,11 +128,19 @@ export function OptionCard({
         aria-label={favoriteLabel ?? label}
         title={favoriteLabel ?? label}
         onClick={onToggleFavorite}
-        className={`absolute left-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full text-sm shadow transition ${
-          favorite ? 'bg-accent text-white' : 'bg-black/45 text-white/85 hover:bg-black/65'
-        }`}
+        className="group/star absolute left-0 top-0 grid h-9 w-9 place-items-center"
       >
-        <span aria-hidden="true">{favorite ? '★' : '☆'}</span>
+        {/* The circle is a child so that a larger touch target cannot stretch it. */}
+        <span
+          aria-hidden="true"
+          className={`grid h-6 w-6 place-items-center rounded-full text-sm shadow transition ${
+            favorite
+              ? 'bg-accent text-onaccent'
+              : 'bg-black/60 text-white group-hover/star:bg-black/80'
+          }`}
+        >
+          {favorite ? '★' : '☆'}
+        </span>
       </button>
     </div>
   );

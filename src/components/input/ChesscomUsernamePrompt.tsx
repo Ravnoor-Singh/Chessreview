@@ -1,5 +1,7 @@
 'use client';
 
+import { INPUT_CLASS } from '@/components/settings/controls';
+import Button from '@/components/ui/Button';
 import { useMessages } from '@/i18n/useMessages';
 
 export interface ChesscomUsernamePromptProps {
@@ -50,29 +52,22 @@ export default function ChesscomUsernamePrompt({
         <input
           id="chesscom-username"
           type="text"
+          autoFocus
           value={username}
           onChange={(e) => onUsernameChange(e.target.value)}
           placeholder={t('input.chesscomUsernamePlaceholder')}
           spellCheck={false}
           autoComplete="off"
           disabled={searching}
-          className="min-w-0 flex-1 rounded-base border border-line bg-panel px-3 py-2.5 text-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none disabled:opacity-60"
+          className={`text-sm ${INPUT_CLASS}`}
         />
-        <button
-          type="submit"
-          disabled={searching || !username.trim()}
-          className="rounded-base bg-accent px-3 py-2 text-sm font-semibold text-white shadow-[0_3px_0_var(--accent-shadow)] active:translate-y-0.5 disabled:opacity-60"
-        >
+        <Button type="submit" disabled={searching || !username.trim()}>
           {t('input.searchArchives')}
-        </button>
+        </Button>
         {searching && onCancel && (
-          <button
-            type="button"
-            onClick={onCancel}
-            className="rounded-base border border-line bg-panel px-3 py-2 text-sm font-semibold text-ink hover:bg-hover"
-          >
+          <Button variant="secondary" onClick={onCancel}>
             {t('common.cancel')}
-          </button>
+          </Button>
         )}
       </div>
       {searching && progress && (

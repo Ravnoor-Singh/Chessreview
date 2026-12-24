@@ -5,7 +5,7 @@
 // hand; tests/unit/security-headers.test.ts imports this config and fails
 // if any surface drifts.
 //
-// CSP design (full justification in README "API & security"):
+// CSP design (full justification in docs/SECURITY.md):
 // - script-src 'self' 'wasm-unsafe-eval' 'unsafe-inline'.
 //   'wasm-unsafe-eval' is required to compile the Stockfish WASM;
 //   'unsafe-inline' is required because Next.js App Router inlines
@@ -21,6 +21,7 @@
 // - worker-src 'self' blob: — Stockfish worker file, or a Blob wrapper
 //   for a cross-origin engine CDN base.
 // - connect-src 'self' + lichess.org / api.chess.com (client fallbacks)
+//   + blob: — engine workers read the already verified WASM from memory
 //   + the configured engine-CDN origin only (NEXT_PUBLIC_ENGINE_BASE_URL
 //   is build-time; its origin is added explicitly — there is NO bare
 //   https: allowance, so no other host can be contacted; the loader also
@@ -45,8 +46,8 @@
 // therefore added to script-src / worker-src / child-src below (worker-src
 // also covers the multi build's pthread workers, which load the engine
 // script from the same origin). Static-host header files (vercel.json,
-// netlify.toml, public/_headers) cannot compute this — the README's CDN
-// recipe tells those deployers to add the origin themselves. The service
+// netlify.toml, public/_headers) cannot compute this — the CDN
+// recipe in docs/DEPLOYMENT.md tells those deployers to add the origin themselves. The service
 // worker's injected CSP (src/lib/swCore.mjs) stays static for the same
 // reason; a CDN-mode app shell served FROM the SW cache while offline
 // keeps the static policy, which is documented in the recipe.
@@ -77,7 +78,7 @@ const CONTENT_SECURITY_POLICY = [
   `child-src 'self' blob:${ENGINE_ORIGIN_SUFFIX}`,
   // No bare https: — the only cross-origin connect targets are the two
   // named importer fallbacks plus the configured engine origin (if any).
-  `connect-src 'self' https://lichess.org https://api.chess.com${ENGINE_ORIGIN_SUFFIX}${LOOPBACK_CONNECT_SUFFIX}`,
+  `connect-src 'self' blob: https://lichess.org https://api.chess.com${ENGINE_ORIGIN_SUFFIX}${LOOPBACK_CONNECT_SUFFIX}`,
   "media-src 'self'",
   "manifest-src 'self'",
   "object-src 'none'",
@@ -121,6 +122,10 @@ const nextConfig = {
   env: {
     NEXT_PUBLIC_ENGINE_BASE_URL:
       process.env.NEXT_PUBLIC_ENGINE_BASE_URL ?? process.env.ENGINE_BASE_URL ?? '',
+    // Same rule as scripts/build-sw.mjs; named in error reports.
+    NEXT_PUBLIC_BUILD_ID: (process.env.BUILD_ID || process.env.VERCEL_GIT_COMMIT_SHA || 'local')
+      .replace(/[^\w.-]/g, '')
+      .slice(0, 12),
   },
   ...(NOISO ? { distDir: '.next-noiso' } : {}),
   ...(process.env.CDN ? { distDir: '.next-cdn' } : {}),

@@ -9,9 +9,10 @@
 
 import { Chess } from 'chess.js';
 import { PIECE_VALUES } from '@/lib/constants';
-import type { ClassificationReason, MoveClass } from '@/lib/types';
-import { parseUci } from '@/lib/san';
-import { t, type Locale, type MessageKey } from '@/i18n';
+import type { ClassificationReason, MoveClass, PlyAnalysis } from '@/lib/types';
+import { formatEval } from '@/lib/format';
+import { parseUci, pvToSan } from '@/lib/san';
+import { formatDecimal1, t, type Locale, type MessageKey } from '@/i18n';
 import { reasonText } from '@/i18n/helpers';
 import { seeForMove } from './sacrifice';
 
@@ -192,7 +193,7 @@ function generateFeedbackCore(input: FeedbackInput): Feedback {
       : undefined;
   const swingText =
     input.evalSwingPawns >= 0.5
-      ? t(locale, 'feedback.swing', { pawns: input.evalSwingPawns.toFixed(1) })
+      ? t(locale, 'feedback.swing', { pawns: formatDecimal1(locale, input.evalSwingPawns) })
       : undefined;
   const pvText =
     input.pvSan.length >= 2
@@ -266,4 +267,34 @@ export function generateFeedback(input: FeedbackInput): Feedback {
   const why = reasonExplanation(input.classificationReason, locale);
   if (!why) return core;
   return { headline: core.headline, detail: joinParts([core.detail, why]) };
+}
+
+/** Evaluation the mover gave away with `ply`, in centipawns (negative = gained). */
+export function evalLossCp(prev: PlyAnalysis, ply: PlyAnalysis): number {
+  const clamped = (cp: number) => Math.max(-1000, Math.min(1000, cp));
+  return (ply.color === 'b' ? -1 : 1) * (clamped(prev.evalWhiteCp) - clamped(ply.evalWhiteCp));
+}
+
+/**
+ * Coach text of an analyzed move, made from its data when it is shown or
+ * exported, so that a saved review follows the chosen language.
+ */
+export function plyFeedback(prev: PlyAnalysis, ply: PlyAnalysis, locale: Locale): string {
+  if (!ply.classification || !ply.san) return '';
+  const { headline, detail } = generateFeedback({
+    locale,
+    san: ply.san,
+    classification: ply.classification,
+    classificationReason: ply.reason,
+    bestMoveSan: ply.bestMoveSan,
+    bestEvalText: ply.bestMoveSan ? formatEval(prev.evalWhiteCp, prev.mate) : undefined,
+    epl: ply.epl ?? 0,
+    evalSwingPawns: evalLossCp(prev, ply) / 100,
+    bookName: ply.bookName,
+    bookEco: ply.bookEco,
+    fenBefore: prev.fen,
+    moveUci: ply.uci ?? '',
+    pvSan: prev.lines[0] ? pvToSan(prev.fen, prev.lines[0].pv.slice(0, 5)) : [],
+  });
+  return detail ? `${headline} ${detail}` : headline;
 }

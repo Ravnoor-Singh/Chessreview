@@ -36,6 +36,22 @@ const RETRYABLE: ReadonlySet<ErrorCode> = new Set([
   'INTERNAL',
 ]);
 
+/** Failures on our side or upstream; the others are the visitor's to solve. */
+const LOGGED: ReadonlySet<ErrorCode> = new Set([
+  'UPSTREAM_TIMEOUT',
+  'UPSTREAM_ERROR',
+  'UPSTREAM_RATE_LIMITED',
+  'RESPONSE_TOO_LARGE',
+  'INTERNAL',
+]);
+
+/** Where an unexpected error happened, without its message: that can hold request data. */
+export function logUnexpected(e: unknown): void {
+  const error = e instanceof Error ? e : undefined;
+  const at = error?.stack?.split('\n').filter((line) => /^ {4}at /.test(line));
+  console.error(JSON.stringify({ event: 'api_exception', name: error?.name, at: at?.slice(0, 3) }));
+}
+
 export function isRetryable(code: ErrorCode): boolean {
   return RETRYABLE.has(code);
 }
@@ -61,6 +77,10 @@ export function apiError(
   params?: Record<string, string | number>,
   headers?: Record<string, string>,
 ): NextResponse {
+  // Never the params: they can hold a username.
+  if (LOGGED.has(code)) {
+    console.warn(JSON.stringify({ event: 'api_error', code, reason: messageKey }));
+  }
   return NextResponse.json(apiErrorBody(code, t(locale, messageKey, params)), {
     status,
     headers,

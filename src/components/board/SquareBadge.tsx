@@ -14,17 +14,21 @@ export interface ClassBadgeProps {
   reason?: ClassificationReason;
 }
 
+/** Symbol colours: white is hard to see on every class colour but red. */
+const DARK_INK = '#1d1c1a';
+const LIGHT_INK = '#ffffff';
+
 /** 5-point star centered on (20, 20), outer r≈11, inner r≈4.6 (viewBox 40). */
 const STAR_POINTS =
   '20,9 22.6,16.7 30.7,16.9 24.3,21.8 26.4,29.7 20,25.2 13.6,29.7 15.7,21.8 9.3,16.9 17.4,16.7';
 
 /**
- * Simplified thumbs-up, drawn with two white shapes on the badge circle:
+ * Simplified thumbs-up, drawn with two shapes on the badge circle:
  * a cuff rectangle and a hand/thumb blob.
  */
 function ThumbGlyph(): React.JSX.Element {
   return (
-    <g fill="#ffffff">
+    <g fill={DARK_INK}>
       {/* cuff */}
       <rect x={9.5} y={21} width={7} height={9.5} rx={1.6} />
       {/* hand + thumb */}
@@ -39,7 +43,7 @@ function BookGlyph({ spineColor }: { spineColor: string }): React.JSX.Element {
     <g>
       <path
         d="M20 12.4 C17.2 10.3 13.8 9.6 9.8 10.2 V28.4 C13.8 27.8 17.2 28.5 20 30.6 C22.8 28.5 26.2 27.8 30.2 28.4 V10.2 C26.2 9.6 22.8 10.3 20 12.4 Z"
-        fill="#ffffff"
+        fill={DARK_INK}
       />
       <line x1={20} y1={12.4} x2={20} y2={30.6} stroke={spineColor} strokeWidth={1.6} />
     </g>
@@ -49,7 +53,7 @@ function BookGlyph({ spineColor }: { spineColor: string }): React.JSX.Element {
 /** "Only move" glyph: four corner brackets around a center dot. */
 function ForcedGlyph(): React.JSX.Element {
   const stroke = {
-    stroke: '#ffffff',
+    stroke: DARK_INK,
     strokeWidth: 2.6,
     fill: 'none',
     strokeLinecap: 'round' as const,
@@ -61,7 +65,7 @@ function ForcedGlyph(): React.JSX.Element {
       <path d="M26.5 9.5 H30.5 V13.5" {...stroke} />
       <path d="M13.5 30.5 H9.5 V26.5" {...stroke} />
       <path d="M26.5 30.5 H30.5 V26.5" {...stroke} />
-      <circle cx={20} cy={20} r={2} fill="#ffffff" />
+      <circle cx={20} cy={20} r={2} fill={DARK_INK} />
     </g>
   );
 }
@@ -75,7 +79,7 @@ function Glyph({
 }): React.JSX.Element {
   switch (classification) {
     case 'best':
-      return <polygon points={STAR_POINTS} fill="#ffffff" />;
+      return <polygon points={STAR_POINTS} fill={DARK_INK} />;
     case 'excellent':
       return <ThumbGlyph />;
     case 'book':
@@ -105,7 +109,7 @@ function Glyph({
       y={20.5}
       textAnchor="middle"
       dominantBaseline="central"
-      fill="#ffffff"
+      fill={classification === 'blunder' || classification === 'miss' ? LIGHT_INK : DARK_INK}
       fontSize={fontSize}
       fontWeight={800}
       fontFamily="Inter, Noto Sans, system-ui, sans-serif"
@@ -117,7 +121,7 @@ function Glyph({
 
 /**
  * Circular move-classification badge (chess.com style): a filled circle in
- * the class color with a white glyph — a drawn path for best (star),
+ * the class color with a contrasting glyph — a drawn path for best (star),
  * excellent (thumbs-up), book and forced, a typographic glyph otherwise.
  */
 export function ClassBadge({ classification, size, reason }: ClassBadgeProps): React.JSX.Element {

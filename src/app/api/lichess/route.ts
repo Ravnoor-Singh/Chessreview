@@ -49,7 +49,15 @@ export async function GET(req: NextRequest) {
       return apiError(404, 'GAME_NOT_FOUND', locale, 'errors.lichessNotFound');
     }
     if (upstream.status === 429) {
-      return apiError(429, 'UPSTREAM_RATE_LIMITED', locale, 'errors.lichessRateLimited');
+      const retryAfter = upstream.headers.get('retry-after');
+      return apiError(
+        429,
+        'UPSTREAM_RATE_LIMITED',
+        locale,
+        'errors.lichessRateLimited',
+        undefined,
+        retryAfter ? { 'Retry-After': retryAfter } : undefined,
+      );
     }
     if (upstream.status < 200 || upstream.status >= 300) {
       return apiError(502, 'UPSTREAM_ERROR', locale, 'errors.lichessUpstream', {

@@ -1,5 +1,5 @@
 // Score the screenshot-to-FEN pipeline on ANY folder of images
-// (Round 2, Prompt 8). This is the tool the README points users at for
+// (Round 2, Prompt 8). This is the tool docs/ANALYSIS.md points users at for
 // testing their own screenshots (e.g. chess.com captures, which are never
 // committed to this repo):
 //
@@ -22,7 +22,7 @@
 // confidence reliability table (bucket vs measured square accuracy).
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { buildSync } from 'esbuild';
 import sharp from 'sharp';
 
@@ -50,7 +50,7 @@ buildSync({
   alias: { '@': join(root, 'src') },
   logLevel: 'silent',
 });
-const driver = await import(bundlePath);
+const driver = await import(pathToFileURL(bundlePath));
 const sets = await Promise.all(
   driver.APP_PIECE_SETS.map((set) => driver.buildPieceRasters(root, set)),
 );

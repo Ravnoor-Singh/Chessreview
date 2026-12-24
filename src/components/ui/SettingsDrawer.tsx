@@ -2,12 +2,11 @@
 
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import Link from 'next/link';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import type { EngineBuildPreference } from '@/engine/engineManifest';
 import { formatFileSize } from '@/engine/engineManifest';
 import { DEPTH_PRESETS, type ClassificationProfileName } from '@/lib/constants';
 import type { AnalysisDepth } from '@/lib/types';
-import { budgetRulesSummary } from '@/engine/budget';
 import { getCacheStats, type CacheStats } from '@/engine/cache';
 import { boardThemeTokens } from '@/lib/boardThemes';
 import type { CustomBackgroundSettings } from '@/themes/customBackground';
@@ -18,8 +17,11 @@ import InstallAppButton from '@/components/pwa/InstallAppButton';
 import { LOCALES, LOCALE_NATIVE_NAMES, type Locale, type MessageKey } from '@/i18n';
 import type { UserPreset } from '@/themes/userPresets';
 import { useMessages } from '@/i18n/useMessages';
-import { useEngineAvailability } from '@/hooks/useEngineManifest';
-import { findManifestFile, ENGINE_FILES } from '@/engine/engineManifest';
+import { useModal } from '@/hooks/useModal';
+import Button from '@/components/ui/Button';
+import Icon from '@/components/ui/Icon';
+import EngineOptions from '@/components/settings/EngineOptions';
+import { Row, SELECT_CLASS, Toggle } from '@/components/settings/controls';
 
 /** Where board coordinates render (Prompt 7; replaces the old boolean). */
 export type CoordinatesMode = 'inside' | 'outside' | 'off';
@@ -70,6 +72,8 @@ export interface SettingsState {
   customBackground: CustomBackgroundSettings;
   /** Disable animated page backgrounds (Themes & Presets, Stage B). */
   lowPowerBackgrounds: boolean;
+  /** Send error reports (src/lib/problems.ts). */
+  errorReports: boolean;
   /** Master volume for move sounds, 0..1 (Themes & Presets, Stage C). */
   soundVolume: number;
   /** Hide all pieces on the board (Themes & Presets, Stage C). */
@@ -108,52 +112,6 @@ const QUICK_BOARD_IDS = ['green', 'brown', 'blue', 'grey', 'purple', 'wood'] as 
 /** The drawer stays a quick picker: the original five sets only — the full catalogue lives on the settings page. */
 const QUICK_PIECE_IDS = ['cburnett', 'neo', 'staunton-wood', 'minimal', 'high-contrast'] as const;
 
-function Row({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="flex items-center justify-between gap-3 py-2">
-      <span className="min-w-0 text-sm text-ink">{label}</span>
-      <span className="flex min-w-0 items-center">{children}</span>
-    </div>
-  );
-}
-
-function Toggle({
-  checked,
-  onChange,
-  label,
-}: {
-  checked: boolean;
-  onChange: (v: boolean) => void;
-  label: string;
-}) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      aria-label={label}
-      onClick={() => onChange(!checked)}
-      className={`relative h-6 w-11 rounded-full transition-colors ${
-        checked ? 'bg-accent' : 'bg-panel2 ring-1 ring-inset ring-line'
-      }`}
-    >
-      <span
-        className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${
-          checked ? 'left-[22px]' : 'left-0.5'
-        }`}
-      />
-    </button>
-  );
-}
-
-const SELECT_CLASS =
-  'min-w-0 max-w-full rounded bg-panel2 px-2 py-1.5 text-sm text-ink ring-1 ring-line focus:outline-none focus:ring-accent';
-const NUMBER_CLASS =
-  'w-20 max-w-full rounded bg-panel2 px-2 py-1.5 text-sm tabular-nums text-ink ring-1 ring-line focus:outline-none focus:ring-accent';
-
-/** Build-preference values in display order ('auto' is always offered). */
-const BUILD_OPTIONS = ['auto', 'multi', 'single', 'lite'] as const;
-
 export default function SettingsDrawer({
   open,
   onClose,
@@ -162,29 +120,11 @@ export default function SettingsDrawer({
   onClearCache,
 }: SettingsDrawerProps) {
   const { t, locale } = useMessages();
+  const dialogRef = useModal(open, onClose);
   // prefers-reduced-motion (Prompt 6 audit): framer-motion animations are
   // JS-driven, so the global CSS kill-switch cannot reach them — honor
   // the media query here by removing the slide/fade entirely.
   const reduceMotion = useReducedMotion();
-  // Engine availability for THIS deployment (Prompt 7): the manifest lists
-  // exactly the builds the active ENGINE_BUNDLE profile shipped. Null =
-  // unknown (still loading / manifest unavailable) → offer every build.
-  const engineAvailability = useEngineAvailability();
-  const shippedModes = engineAvailability?.modes ?? null;
-  const liteOnlyDeployment =
-    shippedModes !== null && shippedModes.length === 1 && shippedModes[0] === 'lite';
-  const buildOptionVisible = (value: (typeof BUILD_OPTIONS)[number]): boolean =>
-    value === 'auto' || shippedModes === null || shippedModes.includes(value);
-  const savedBuild = settings.engineBuild ?? 'auto';
-  // A saved preference for a build this deployment did not ship cannot be
-  // honored: display Auto (the loader's manifest-filtered fallback does
-  // the same at runtime) without rewriting the saved setting.
-  const buildSelectValue = buildOptionVisible(savedBuild) ? savedBuild : 'auto';
-  const buildSizeSuffix = (value: (typeof BUILD_OPTIONS)[number]): string => {
-    if (value === 'auto' || !engineAvailability) return '';
-    const entry = findManifestFile(engineAvailability.manifest, ENGINE_FILES[value].wasm);
-    return entry ? ` · ${formatFileSize(entry.size)}` : '';
-  };
   const [cacheStats, setCacheStats] = useState<CacheStats | null>(null);
 
   // Cache statistics (position count + approximate size), refreshed when
@@ -215,6 +155,7 @@ export default function SettingsDrawer({
           <motion.button
             type="button"
             aria-label={t('common.closeSettings')}
+            tabIndex={-1}
             onClick={onClose}
             className="fixed inset-0 z-40 h-full w-full cursor-default bg-black/50"
             initial={{ opacity: 0 }}
@@ -223,10 +164,12 @@ export default function SettingsDrawer({
             transition={reduceMotion ? { duration: 0 } : undefined}
           />
           <motion.div
+            ref={dialogRef}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-label={t('common.settings')}
-            className="fixed right-0 top-0 z-50 flex h-full w-full max-w-sm flex-col bg-panel shadow-2xl ring-1 ring-line"
+            className="fixed right-0 top-0 z-50 flex h-full w-full max-w-sm flex-col bg-panel shadow-2xl outline-none ring-1 ring-line"
             initial={{ x: reduceMotion ? 0 : '100%' }}
             animate={{ x: 0 }}
             exit={{ x: reduceMotion ? 0 : '100%' }}
@@ -236,21 +179,21 @@ export default function SettingsDrawer({
           >
             <div className="flex items-center justify-between border-b border-line px-4 py-3">
               <h2 className="text-lg font-bold text-ink">{t('settings.title')}</h2>
-              <button
-                type="button"
+              <Button
+                variant="ghost"
+                size="sm"
                 onClick={onClose}
                 aria-label={t('common.closeSettings')}
-                className="flex h-8 w-8 items-center justify-center rounded bg-panel2 text-lg text-ink hover:bg-hover"
               >
-                ×
-              </button>
+                <Icon name="close" />
+              </Button>
             </div>
 
             <div className="border-b border-line px-4 py-2.5">
               <Link
                 href="/settings"
                 onClick={onClose}
-                className="text-sm font-semibold text-accent hover:underline"
+                className="inline-flex min-h-11 items-center text-sm font-semibold text-accent hover:underline"
               >
                 {t('settings.fullSettingsPage')}
               </Link>
@@ -345,7 +288,7 @@ export default function SettingsDrawer({
                               }}
                             />
                           </span>
-                          <span className="block bg-panel2 py-1 text-center text-[11px] font-semibold text-ink">
+                          <span className="block bg-panel2 py-1 text-center text-xs font-semibold text-ink">
                             {name}
                           </span>
                         </button>
@@ -365,12 +308,13 @@ export default function SettingsDrawer({
                     ).map((set) => {
                       const tokens = boardThemeTokens(settings.boardTheme);
                       const active = settings.pieceSet === set.id;
+                      const name = t(`themes.pieces.${set.id}` as MessageKey);
                       return (
                         <button
                           key={set.id}
                           type="button"
                           aria-pressed={active}
-                          aria-label={t('settings.pieceSetName', { name: set.name })}
+                          aria-label={t('settings.pieceSetName', { name })}
                           onClick={() => onChange({ pieceSet: set.id })}
                           className={`overflow-hidden rounded ring-2 transition ${
                             active ? 'ring-accent' : 'ring-line hover:ring-muted'
@@ -394,14 +338,14 @@ export default function SettingsDrawer({
                               </span>
                             </span>
                           </span>
-                          <span className="block bg-panel2 px-1 py-1 text-center text-[11px] font-semibold leading-tight text-ink">
-                            {set.name}
+                          <span className="block bg-panel2 px-1 py-1 text-center text-xs font-semibold leading-tight text-ink">
+                            {name}
                           </span>
                         </button>
                       );
                     })}
                   </div>
-                  <p className="mt-1.5 text-[11px] leading-snug text-muted">
+                  <p className="mt-1.5 text-xs leading-snug text-muted">
                     {pieceSetInfo(settings.pieceSet).name} —{' '}
                     {pieceSetInfo(settings.pieceSet).credit}.
                   </p>
@@ -425,7 +369,10 @@ export default function SettingsDrawer({
                     <option value="off">{t('settings.coordOff')}</option>
                   </select>
                 </Row>
-                <Row label={t('settings.boardSize', { px: settings.boardSizePx })}>
+                <Row
+                  label={t('settings.boardSize', { px: settings.boardSizePx })}
+                  hint={t('settings.boardSizeHelp')}
+                >
                   <input
                     type="range"
                     min={320}
@@ -434,10 +381,10 @@ export default function SettingsDrawer({
                     value={settings.boardSizePx}
                     onChange={(e) => onChange({ boardSizePx: Number(e.target.value) })}
                     aria-label={t('settings.boardSizeLabel')}
-                    className="w-36 max-w-full accent-[#81b64c]"
+                    className="w-36 max-w-full accent-accent"
                   />
                 </Row>
-                <Row label={t('settings.bestMoveArrows')}>
+                <Row label={t('settings.bestMoveArrows')} hint={t('settings.arrowsHelp')}>
                   <Toggle
                     checked={settings.showArrows}
                     onChange={(v) => onChange({ showArrows: v })}
@@ -453,7 +400,7 @@ export default function SettingsDrawer({
                     value={settings.animationMs}
                     onChange={(e) => onChange({ animationMs: Number(e.target.value) })}
                     aria-label={t('settings.animationSpeedLabel')}
-                    className="w-36 max-w-full accent-[#81b64c]"
+                    className="w-36 max-w-full accent-accent"
                   />
                 </Row>
               </section>
@@ -462,25 +409,21 @@ export default function SettingsDrawer({
                 <h3 className="mb-1 text-xs font-semibold text-muted">
                   {t('settings.engineSection')}
                 </h3>
-                <Row label={t('settings.analysisDepth')}>
+                <Row label={t('settings.analysisDepth')} hint={t('settings.speedQualityHelp')}>
                   <select
                     className={SELECT_CLASS}
                     value={settings.depth}
                     onChange={(e) => onChange({ depth: e.target.value as SettingsState['depth'] })}
                     aria-label={t('settings.analysisDepth')}
-                    title={budgetRulesSummary(settings.depth, locale)}
                   >
                     {(Object.keys(DEPTH_PRESETS) as AnalysisDepth[]).map((k) => (
-                      <option key={k} value={k} title={budgetRulesSummary(k, locale)}>
+                      <option key={k} value={k}>
                         {t(DEPTH_KEY[k])}
                       </option>
                     ))}
                   </select>
                 </Row>
-                <p className="py-1 text-[11px] leading-relaxed text-muted">
-                  {budgetRulesSummary(settings.depth, locale)} {t('settings.budgetExtra')}
-                </p>
-                <Row label={t('settings.classification')}>
+                <Row label={t('settings.classification')} hint={t('settings.classificationHelp')}>
                   <select
                     className={SELECT_CLASS}
                     value={settings.classification ?? 'balanced'}
@@ -494,115 +437,19 @@ export default function SettingsDrawer({
                     <option value="generous">{t('settings.classificationGenerous')}</option>
                   </select>
                 </Row>
-                <p className="py-1 text-[11px] leading-relaxed text-muted">
-                  {t('settings.classificationHelp')}
-                </p>
-                <Row label={t('settings.engineBuild')}>
-                  <select
-                    className={SELECT_CLASS}
-                    value={buildSelectValue}
-                    onChange={(e) =>
-                      onChange({ engineBuild: e.target.value as SettingsState['engineBuild'] })
-                    }
-                    aria-label={t('settings.engineBuild')}
-                  >
-                    {BUILD_OPTIONS.filter(buildOptionVisible).map((value) => (
-                      <option key={value} value={value}>
-                        {t(
-                          value === 'auto'
-                            ? 'settings.buildAuto'
-                            : value === 'multi'
-                              ? 'settings.buildMulti'
-                              : value === 'single'
-                                ? 'settings.buildSingle'
-                                : 'settings.buildLite',
-                        )}
-                        {buildSizeSuffix(value)}
-                      </option>
-                    ))}
-                  </select>
-                </Row>
-                {liteOnlyDeployment ? (
-                  <p className="py-1 text-[11px] leading-relaxed text-muted" role="note">
-                    {t('settings.engineBundleLiteOnly')}
-                  </p>
-                ) : null}
-                <p className="py-1 text-[11px] leading-relaxed text-muted">
-                  {t('settings.engineBuildHelp')}
-                </p>
-                <Row label={t('settings.linesMultiPv')}>
-                  <input
-                    type="number"
-                    className={NUMBER_CLASS}
-                    min={1}
-                    max={5}
-                    step={1}
-                    value={settings.multiPv}
-                    onChange={(e) =>
-                      onChange({
-                        multiPv: Math.max(1, Math.min(5, Math.trunc(Number(e.target.value) || 1))),
-                      })
-                    }
-                    aria-label={t('settings.linesLabel')}
-                  />
-                </Row>
-                <Row label={t('settings.threads')}>
-                  <input
-                    type="number"
-                    className={NUMBER_CLASS}
-                    min={1}
-                    max={8}
-                    step={1}
-                    value={settings.threads}
-                    onChange={(e) =>
-                      onChange({
-                        threads: Math.max(1, Math.min(8, Math.trunc(Number(e.target.value) || 1))),
-                      })
-                    }
-                    aria-label={t('settings.threadsLabel')}
-                  />
-                </Row>
-                <Row label={t('settings.hash')}>
-                  <input
-                    type="number"
-                    className={NUMBER_CLASS}
-                    min={16}
-                    max={512}
-                    step={16}
-                    value={settings.hashMb}
-                    onChange={(e) =>
-                      onChange({
-                        hashMb: Math.max(
-                          16,
-                          Math.min(512, Math.trunc(Number(e.target.value) || 16)),
-                        ),
-                      })
-                    }
-                    aria-label={t('settings.hashLabel')}
-                  />
-                </Row>
-                <Row label={t('settings.parallelWorkers')}>
-                  <Toggle
-                    checked={settings.parallelWorkers}
-                    onChange={(v) => onChange({ parallelWorkers: v })}
-                    label={t('settings.parallelWorkers')}
-                  />
-                </Row>
-                <div className="py-3">
-                  <button
-                    type="button"
-                    onClick={handleClearCache}
-                    className="rounded bg-panel2 px-3 py-2 text-sm font-semibold text-ink ring-1 ring-line transition-colors hover:bg-hover"
-                  >
-                    {t('settings.clearEngineCache')}
-                  </button>
-                  <p className="mt-1.5 text-[11px] text-muted">
-                    {t('settings.cacheHelp')}
-                    {cacheStats
-                      ? ` ${t('settings.cacheCurrently', { count: cacheStats.count, size: formatFileSize(cacheStats.approxBytes) })}`
-                      : ''}
-                  </p>
-                </div>
+                <EngineOptions settings={settings} onChange={onChange}>
+                  <div className="py-3">
+                    <Button variant="secondary" onClick={handleClearCache}>
+                      {t('settings.clearEngineCache')}
+                    </Button>
+                    <p className="mt-1.5 text-xs text-muted">
+                      {t('settings.cacheHelp')}
+                      {cacheStats
+                        ? ` ${t('settings.cacheCurrently', { count: cacheStats.count, size: formatFileSize(cacheStats.approxBytes, locale) })}`
+                        : ''}
+                    </p>
+                  </div>
+                </EngineOptions>
               </section>
 
               <section className="py-3" aria-label={t('settings.storageSection')}>
@@ -617,9 +464,13 @@ export default function SettingsDrawer({
                   {t('settings.appSection')}
                 </h3>
                 <InstallAppButton />
-                <p className="py-1 text-[11px] leading-relaxed text-muted">
-                  {t('settings.appHelp')}
-                </p>
+                <p className="py-1 text-xs leading-relaxed text-muted">{t('settings.appHelp')}</p>
+                <Link
+                  href="/privacy"
+                  className="inline-flex min-h-11 items-center text-sm font-semibold underline"
+                >
+                  {t('help.privacyLink')}
+                </Link>
               </section>
             </div>
           </motion.div>

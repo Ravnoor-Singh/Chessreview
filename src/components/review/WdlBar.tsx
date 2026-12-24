@@ -20,10 +20,10 @@ export interface WdlBarProps {
  * mid grey = draw, dark = Black wins) and read correctly in both themes.
  */
 export default function WdlBar({ wdl, sideToMove }: WdlBarProps) {
-  const { t } = useMessages();
+  const { t, locale } = useMessages();
   const pct = wdlToWhitePercentages(wdl, sideToMove);
   if (!pct) return null;
-  const label = formatWdl(pct);
+  const label = formatWdl(pct, locale);
   return (
     <div className="min-w-0">
       <div
@@ -36,7 +36,7 @@ export default function WdlBar({ wdl, sideToMove }: WdlBarProps) {
         <div style={{ width: `${pct.d}%`, backgroundColor: '#9a9893' }} aria-hidden />
         <div style={{ width: `${pct.l}%`, backgroundColor: '#403e3c' }} aria-hidden />
       </div>
-      <p className="mt-1 text-[11px] tabular-nums text-muted">{label}</p>
+      <p className="mt-1 text-xs tabular-nums text-muted">{label}</p>
     </div>
   );
 }

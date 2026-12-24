@@ -10,6 +10,8 @@ npm ci        # installs dependencies; postinstall copies the Stockfish
               # engine builds into public/engine/ (generated, gitignored)
 ```
 
+How the code is organised: `docs/ARCHITECTURE.md`.
+
 ## Checks (run before opening a PR)
 
 ```bash
@@ -43,9 +45,11 @@ pushes to `main`, not on every PR (see `.github/workflows/ci.yml`).
 - **User-visible strings go through the i18n catalogues**
   (`src/i18n/`); never hard-code UI copy in a component. `i18n:check`
   must pass.
-- **Update `README.md` and `RELEASE_REPORT.md`** with every change:
-  behaviour, commands, and measured numbers (only numbers from commands
-  you actually ran).
+- **Update the document that describes what you changed** (list in
+  `README.md`), with numbers only from commands you actually ran.
+- **Storage, logging, imports or error reports changed?** Then
+  `docs/PRIVACY.md` and `src/i18n/privacy.ts` change too. Never log or
+  report a game, a name, an address or an error message.
 - **Generated files are not committed**: `public/engine/`,
   `.next*/`, `coverage/`, `*.log` and `PERFORMANCE_BASELINE.raw.json`
   are all gitignored; the hygiene check above fails CI if a tracked

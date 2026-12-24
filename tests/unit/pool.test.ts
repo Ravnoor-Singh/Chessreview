@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { EngineLine } from '@/lib/types';
 import { EnginePool, poolSizeForHardware, type EngineClientLike } from '@/engine/pool';
 import { budgetProfileFor, type BudgetProfile } from '@/engine/budget';
@@ -95,6 +95,11 @@ describe('poolSizeForHardware', () => {
     expect(poolSizeForHardware(2)).toBe(1);
     expect(poolSizeForHardware(1)).toBe(1);
   });
+
+  it('is at most 2 where memory is tight: each engine takes about 430 MB', () => {
+    expect(poolSizeForHardware(8, true)).toBe(2);
+    expect(poolSizeForHardware(2, true)).toBe(1);
+  });
 });
 
 describe('EnginePool ordering', () => {
@@ -178,6 +183,66 @@ describe('EnginePool cancellation', () => {
     expect(delivered).toEqual([0, 1]);
     pool.terminate();
     for (const engine of created) expect(engine.terminated).toBe(true);
+  });
+
+  it('closes an engine that becomes ready after the pool was closed', async () => {
+    let ready: (() => void) | undefined;
+    let terminated = 0;
+    const pool = new EnginePool({
+      size: 1,
+      createClient: async () => {
+        await new Promise<void>((r) => (ready = r));
+        return Object.assign(new FakeEngine(new Map()), { terminate: () => void terminated++ });
+      },
+    });
+    const job = pool.submit({ index: 0, fen: 'f', multiPv: 3, profile: PROFILE });
+    await vi.waitFor(() => expect(ready).toBeDefined());
+    pool.terminate();
+    ready!();
+    expect((await job).cancelled).toBe(true);
+    expect(terminated).toBe(1);
+  });
+
+  it('replaces a crashed worker and repeats its position', async () => {
+    let made = 0;
+    const pool = new EnginePool({
+      size: 1,
+      createClient: async () => {
+        const engine = new FakeEngine(new Map());
+        if (++made === 1) engine.analyze = () => Promise.reject(new Error('crashed'));
+        return engine;
+      },
+    });
+    const got: number[] = [];
+    await pool.analyzeAll(
+      [0, 1].map((index) => ({ index, fen: `f${index}`, multiPv: 3, profile: PROFILE })),
+      { cancelled: false },
+      async (index, result) => {
+        expect(result.lines).toHaveLength(1);
+        got.push(index);
+      },
+    );
+    expect(got).toEqual([0, 1]);
+    expect(made).toBe(2);
+    expect(pool.clientCount).toBe(1);
+  });
+
+  it('fails the run when engines cannot start, instead of reporting empty results', async () => {
+    const pool = new EnginePool({
+      size: 2,
+      createClient: () => Promise.reject(new Error('no memory')),
+    });
+    const token = { cancelled: false };
+    const delivered: number[] = [];
+    await expect(
+      pool.analyzeAll(
+        [0, 1, 2].map((index) => ({ index, fen: `f${index}`, multiPv: 3, profile: PROFILE })),
+        token,
+        async (index) => void delivered.push(index),
+      ),
+    ).rejects.toThrow('no memory');
+    expect(delivered).toEqual([]);
+    expect(token.cancelled).toBe(false);
   });
 
   it('priority submissions (critical re-analysis) work from inside ordered delivery', async () => {

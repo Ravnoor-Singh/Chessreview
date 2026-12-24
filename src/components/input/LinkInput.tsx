@@ -1,5 +1,7 @@
 'use client';
 
+import { INPUT_CLASS } from '@/components/settings/controls';
+import Button from '@/components/ui/Button';
 import { useMessages } from '@/i18n/useMessages';
 
 export interface LinkInputProps {
@@ -10,11 +12,11 @@ export interface LinkInputProps {
   /** When true, show the offline state: link import needs the network (Prompt 9). */
   offline?: boolean;
   /**
-   * When true, show the graceful chess.com fallback panel (Prompt 11):
-   * instructions for exporting the PGN by hand plus a one-click switch
-   * to the PGN tab.
+   * Show the graceful fallback panel (Prompt 11): instructions for
+   * exporting the PGN by hand from chess.com (true) or Lichess, plus a
+   * one-click switch to the PGN tab.
    */
-  showFallback?: boolean;
+  showFallback?: boolean | 'lichess';
   /** One-click switch to the PGN tab (the "paste the PGN instead" path). */
   onSwitchToPgn?: () => void;
 }
@@ -42,7 +44,7 @@ export default function LinkInput({
       {offline && (
         <p
           role="note"
-          className="mb-3 rounded bg-[#7a4b12]/25 px-3 py-2 text-sm font-medium text-[#f5c877]"
+          className="mb-3 rounded-base bg-warnbg px-3 py-2 text-sm font-medium text-warn"
         >
           {t('input.offlineLink')}
         </p>
@@ -59,14 +61,18 @@ export default function LinkInput({
         spellCheck={false}
         autoComplete="off"
         aria-invalid={error ? true : undefined}
-        aria-describedby="link-hint"
-        className="mt-1.5 w-full rounded-base border border-line bg-panel px-3 py-2.5 text-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none"
+        aria-describedby={error ? 'link-error link-hint' : 'link-hint'}
+        className={`mt-1.5 text-sm ${INPUT_CLASS}`}
       />
       <p id="link-hint" className="mt-1.5 text-xs leading-relaxed text-muted">
         {localizedHint}
       </p>
       {error && (
-        <p role="alert" className="mt-2 rounded bg-[#ca3431]/15 px-3 py-2 text-sm text-[#f0938f]">
+        <p
+          id="link-error"
+          role="alert"
+          className="mt-2 rounded-base bg-dangerbg px-3 py-2 text-sm text-danger"
+        >
           {error}
         </p>
       )}
@@ -75,17 +81,23 @@ export default function LinkInput({
           data-testid="chesscom-fallback-panel"
           className="mt-3 rounded-base border border-line bg-panel2 px-3 py-3"
         >
-          <p className="text-sm font-semibold text-ink">{t('input.chesscomFallbackTitle')}</p>
-          <p className="mt-1 text-sm leading-relaxed text-muted">
-            {t('input.chesscomFallbackBody')}
+          <p className="text-sm font-semibold text-ink">
+            {t(
+              showFallback === 'lichess'
+                ? 'input.lichessFallbackTitle'
+                : 'input.chesscomFallbackTitle',
+            )}
           </p>
-          <button
-            type="button"
-            onClick={onSwitchToPgn}
-            className="mt-2 rounded-base bg-accent px-3 py-2 text-sm font-semibold text-white shadow-[0_3px_0_var(--accent-shadow)] active:translate-y-0.5"
-          >
+          <p className="mt-1 text-sm leading-relaxed text-muted">
+            {t(
+              showFallback === 'lichess'
+                ? 'input.lichessFallbackBody'
+                : 'input.chesscomFallbackBody',
+            )}
+          </p>
+          <Button className="mt-3" onClick={onSwitchToPgn}>
             {t('input.switchToPgn')}
-          </button>
+          </Button>
         </div>
       )}
     </div>

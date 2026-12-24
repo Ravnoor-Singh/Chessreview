@@ -3,7 +3,7 @@ import { Chess } from 'chess.js';
 import { decodeChessComMoveList, normalizeArchiveGame } from '@/parsers/chesscom';
 import type { ImportedGameSummary } from '@/lib/types';
 import { detectLocale, type Locale } from '@/i18n';
-import { apiError } from '@/server/errors';
+import { apiError, logUnexpected } from '@/server/errors';
 import { chesscomQuerySchema, searchParamsRecord, type ChesscomQuery } from '@/server/validation';
 import { fetchUpstream, parseUpstreamJson, UpstreamError } from '@/server/upstream';
 import { getServerCache } from '@/server/cache';
@@ -22,8 +22,9 @@ const ARCHIVES_INDEX_MAX_BYTES = 5 * 1024 * 1024;
 const MONTHLY_ARCHIVE_MAX_BYTES = 10 * 1024 * 1024;
 const CALLBACK_MAX_BYTES = 5 * 1024 * 1024;
 
-// Cache policy (see README "API & security"):
-// - server cache TTLs: past-month archive lists are immutable → 1 h;
+// Cache policy (also in docs/PRIVACY.md):
+// - server cache TTLs: past-month archive lists are immutable → 1 h (a
+//   list that includes the current month → 5 min);
 //   a single game (callback) is immutable once finished → 24 h.
 // - Cache-Control: archives list mixes current month → short s-maxage.
 const ARCHIVE_LIST_TTL_S = 3600;
@@ -87,8 +88,10 @@ function upstreamFailure(locale: Locale, e: unknown, archive: boolean): NextResp
   );
 }
 
-function isCurrentMonth(year: number, month: number, now = new Date()): boolean {
-  return year === now.getFullYear() && month === now.getMonth() + 1;
+/** Can the month still gain games? True until a day after it ends in UTC,
+ * so neither the server's nor chess.com's time zone matters. */
+function isCurrentMonth(year: number, month: number): boolean {
+  return Date.now() < Date.UTC(year, month, 2);
 }
 
 /** Username → recent games from the public monthly archives. */
@@ -107,66 +110,23 @@ async function handleUser(query: ChesscomQuery, locale: Locale) {
   const hit = await cache.get<ImportedGameSummary[]>(key);
   if (hit) return jsonCached({ games: hit }, 300, 3600);
 
-  let idx: FetchResult;
-  try {
-    idx = await fetchJson(
-      `https://api.chess.com/pub/player/${encodeURIComponent(username)}/games/archives`,
-      ARCHIVES_INDEX_MAX_BYTES,
-    );
-  } catch (e) {
-    return upstreamFailure(locale, e, true);
-  }
-  if (idx.status === 404) {
-    return apiError(404, 'USER_NOT_FOUND', locale, 'errors.chesscomUserNotFound', { username });
-  }
-  if (idx.status === 429) {
-    return apiError(429, 'UPSTREAM_RATE_LIMITED', locale, 'errors.chesscomRateLimited');
-  }
-  if (idx.status !== 200 || !idx.json || typeof idx.json !== 'object') {
-    return apiError(502, 'UPSTREAM_ERROR', locale, 'errors.chesscomArchiveFailed');
-  }
-  const archives = (idx.json as { archives?: unknown[] }).archives ?? [];
-
-  // Pick the months to read: an explicit ?year=&month= (validated), else
-  // the two most recent archive entries — each CONSTRUCTED, never raw.
-  let months: { url: string; year: number; month: number }[];
-  if (query.year !== undefined && query.month !== undefined) {
-    const mm = String(query.month).padStart(2, '0');
-    months = [
-      {
-        url: `https://api.chess.com/pub/player/${encodeURIComponent(username)}/games/${query.year}/${mm}`,
-        year: query.year,
-        month: query.month,
-      },
-    ];
-  } else {
-    months = archives
-      .slice(-2)
-      .reverse()
-      .map((entry) => constructArchiveMonthUrl(entry, username))
-      .filter((x): x is NonNullable<typeof x> => x !== null);
-  }
+  const idx = await loadArchiveIndex(username, locale);
+  if ('error' in idx) return idx.error;
+  const months =
+    query.year !== undefined && query.month !== undefined
+      ? [explicitMonth(username, query.year, query.month)]
+      : idx.months.slice(0, 2);
 
   const games: ImportedGameSummary[] = [];
-  let touchesCurrentMonth = false;
-  for (const monthRef of months) {
-    if (isCurrentMonth(monthRef.year, monthRef.month)) touchesCurrentMonth = true;
-    let month: FetchResult;
-    try {
-      month = await fetchJson(monthRef.url, MONTHLY_ARCHIVE_MAX_BYTES);
-    } catch (e) {
-      return upstreamFailure(locale, e, true);
-    }
-    if (month.status !== 200 || !month.json || typeof month.json !== 'object') continue;
-    const list = (month.json as { games?: unknown[] }).games ?? [];
-    for (const raw of list) {
-      const g = normalizeArchiveGame(raw);
-      if (g) games.push(g);
-    }
+  for (const ref of months) {
+    const loaded = await loadMonthGames(username, ref, locale);
+    if ('error' in loaded) return loaded.error;
+    games.push(...loaded.games);
   }
+  const touchesCurrentMonth = months.some((ref) => isCurrentMonth(ref.year, ref.month));
   games.sort((a, b) => (a.date < b.date ? 1 : -1));
   const trimmed = games.slice(0, 60);
-  await cache.set(key, trimmed, ARCHIVE_LIST_TTL_S);
+  await cache.set(key, trimmed, touchesCurrentMonth ? CURRENT_MONTH_TTL_S : ARCHIVE_LIST_TTL_S);
   // Current month can still gain games → short s-maxage; a past-month-only
   // (or empty) result is effectively immutable → long s-maxage.
   return touchesCurrentMonth
@@ -176,11 +136,8 @@ async function handleUser(query: ChesscomQuery, locale: Locale) {
 
 // --- Archive search (Round 2, Prompt 2) -----------------------------------
 //
-// PRIVACY: this module never logs usernames or PGNs. No console logging
-// exists in the route at all; upstream failures surface only as taxonomy
-// error codes to the client. If operational logging is ever added it may
-// carry ONLY the error code and a duration in ms — never the username,
-// the game id's owner, or any PGN text. See README "Privacy".
+// PRIVACY: this module never logs usernames or PGNs. The only log lines are
+// the error codes written by src/server/errors.ts. See docs/PRIVACY.md.
 //
 // Etiquette toward the official public API: a descriptive User-Agent on
 // every upstream request (UA above), months are fetched strictly
@@ -205,10 +162,24 @@ function rateLimited(locale: Locale, retryAfter?: string | null): NextResponse {
   );
 }
 
+function explicitMonth(username: string, year: number, month: number): MonthRef {
+  const mm = String(month).padStart(2, '0');
+  return {
+    url: `https://api.chess.com/pub/player/${encodeURIComponent(username)}/games/${year}/${mm}`,
+    year,
+    month,
+  };
+}
+
 type IndexResult = { months: MonthRef[] } | { error: NextResponse };
 
 /** Fetch + parse the player's archive index → months newest-first (max 12). */
 async function loadArchiveIndex(username: string, locale: Locale): Promise<IndexResult> {
+  const cache = getServerCache();
+  const key = `chesscom:index:${username.toLowerCase()}`;
+  const hit = await cache.get<MonthRef[]>(key);
+  if (hit) return { months: hit };
+
   let idx: FetchResult;
   try {
     idx = await fetchJson(
@@ -239,7 +210,9 @@ async function loadArchiveIndex(username: string, locale: Locale): Promise<Index
     months.push(ref);
   }
   months.sort((a, b) => b.year - a.year || b.month - a.month);
-  return { months: months.slice(0, ARCHIVE_SEARCH_MAX_MONTHS) };
+  const recent = months.slice(0, ARCHIVE_SEARCH_MAX_MONTHS);
+  await cache.set(key, recent, CURRENT_MONTH_TTL_S);
+  return { months: recent };
 }
 
 type MonthGamesResult = { games: ImportedGameSummary[] } | { error: NextResponse };
@@ -316,11 +289,7 @@ async function handleSearchArchives(query: ChesscomQuery, locale: Locale) {
 
   // Scoped single-month search (client-driven walk with progress/cancel).
   if (query.year !== undefined && query.month !== undefined) {
-    const ref: MonthRef = {
-      url: `https://api.chess.com/pub/player/${encodeURIComponent(username)}/games/${query.year}/${String(query.month).padStart(2, '0')}`,
-      year: query.year,
-      month: query.month,
-    };
+    const ref = explicitMonth(username, query.year, query.month);
     const loaded = await loadMonthGames(username, ref, locale);
     if ('error' in loaded) return loaded.error;
     const found = loaded.games.find((g) => g.id === id);
@@ -384,9 +353,7 @@ async function handleGame(query: ChesscomQuery, locale: Locale) {
   if (status === 403) {
     return apiError(403, 'GAME_PRIVATE', locale, 'errors.chesscomGamePrivate');
   }
-  if (status === 429) {
-    return apiError(429, 'UPSTREAM_RATE_LIMITED', locale, 'errors.chesscomRateLimited');
-  }
+  if (status === 429) return rateLimited(locale, fetched.retryAfter);
   if (status !== 200 || !json || typeof json !== 'object') {
     return apiError(502, 'UPSTREAM_ERROR', locale, 'errors.chesscomGameFailed');
   }
@@ -478,7 +445,8 @@ export async function GET(req: NextRequest) {
     if (parsed.data.op === 'searchArchives') return await handleSearchArchives(parsed.data, locale);
     if (parsed.data.user) return await handleUser(parsed.data, locale);
     return await handleGame(parsed.data, locale);
-  } catch {
+  } catch (e) {
+    logUnexpected(e);
     return apiError(500, 'INTERNAL', locale, 'errors.internal');
   }
 }

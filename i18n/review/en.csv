@@ -22,6 +22,7 @@ classifications.inaccuracy,Inaccuracy,Inaccuracy,Move classification labels (bad
 classifications.miss,Miss,Miss,Move classification labels (badges),10,,source
 classifications.mistake,Mistake,Mistake,Move classification labels (badges),14,,source
 common.appName,Chess Review,Chess Review,Shared labels used across screens,20,,source
+common.backHome,Back to home,Back to home,Shared labels used across screens,20,,source
 common.black,Black,Black,Shared labels used across screens,11,,source
 common.blackLower,black,black,Shared labels used across screens,11,,source
 common.cancel,Cancel,Cancel,Shared labels used across screens,12,,source
@@ -29,10 +30,16 @@ common.close,Close,Close,Shared labels used across screens,11,,source
 common.closeDialog,Close dialog,Close dialog,Shared labels used across screens,20,,source
 common.closeSettings,Close settings,Close settings,Shared labels used across screens,23,,source
 common.ellipsis,…,…,Shared labels used across screens,6,,source
+common.errorBody,"Your saved reviews are still on this device. Try again, or go back to the home page.","Your saved reviews are still on this device. Try again, or go back to the home page.",Shared labels used across screens,114,,source
+common.errorTitle,Something went wrong,Something went wrong,Shared labels used across screens,30,,source
+common.notFoundBody,The link may be old or mistyped.,The link may be old or mistyped.,Shared labels used across screens,46,,source
+common.notFoundTitle,This page does not exist,This page does not exist,Shared labels used across screens,36,,source
 common.notReported,Not reported by this browser,Not reported by this browser,Shared labels used across screens,41,,source
 common.off,Off,Off,Shared labels used across screens,8,,source
 common.on,On,On,Shared labels used across screens,7,,source
 common.settings,Settings,Settings,Shared labels used across screens,15,,source
+common.tryAgain,Try again,Try again,Shared labels used across screens,16,,source
+common.undo,Undo,Undo,Shared labels used across screens,10,,source
 common.unknown,Unknown,Unknown,Shared labels used across screens,14,,source
 common.vs,vs,vs,Shared labels used across screens,7,,source
 common.white,White,White,Shared labels used across screens,11,,source
@@ -44,23 +51,22 @@ editor.castleBlackShort,Black O-O,Black O-O,Board editor (FEN setup),16,,source
 editor.castleWhiteLong,White O-O-O,White O-O-O,Board editor (FEN setup),19,,source
 editor.castleWhiteShort,White O-O,White O-O,Board editor (FEN setup),16,,source
 editor.castlingRights,Castling rights,Castling rights,Board editor (FEN setup),24,,source
+editor.chooseSideToMove,Choose whose move it is.,Choose whose move it is.,Board editor (FEN setup),36,,source
 editor.clearBoard,Clear board,Clear board,Board editor (FEN setup),19,,source
 editor.done,Done,Done,Board editor (FEN setup),10,,source
-editor.eraser,🧽 Eraser,🧽 Eraser,Board editor (FEN setup),16,,source
+editor.eraser,Eraser,Eraser,Board editor (FEN setup),12,,source
 editor.flipBoard,Flip board,Flip board,Board editor (FEN setup),17,,source
 editor.hint,"Pick a piece, then click a square to place it. Right-click a square to remove its piece.","Pick a piece, then click a square to place it. Right-click a square to remove its piece.",Board editor (FEN setup),119,,source
-editor.invalidPosition,Invalid position.,Invalid position.,Board editor (FEN setup),27,,source
-editor.needBlackKing,Position needs exactly one black king.,Position needs exactly one black king.,Board editor (FEN setup),54,,source
-editor.needWhiteKing,Position needs exactly one white king.,Position needs exactly one white king.,Board editor (FEN setup),54,,source
-editor.pawnOnBackRank,Pawns cannot stand on the first or eighth rank.,Pawns cannot stand on the first or eighth rank.,Board editor (FEN setup),66,,source
 editor.piecePalette,Piece palette,Piece palette,Board editor (FEN setup),21,,source
 editor.placePiece,Place {color} {piece},Place {color} {piece},Board editor (FEN setup),32,,source
 editor.positionValid,Position is valid.,Position is valid.,Board editor (FEN setup),28,,source
 editor.sideToMove,Side to move,Side to move,Board editor (FEN setup),20,,source
 editor.squareEmpty,"{square}, empty","{square}, empty",Board editor (FEN setup),24,,source
-editor.squarePiece,"{square}, {piece}","{square}, {piece}",Board editor (FEN setup),27,,source
+editor.squaresToCheck.one,Check {count} uncertain square: {squares},Check {count} uncertain square: {squares},"Board editor (FEN setup) — plural form ""one""",58,,source
+editor.squaresToCheck.other,Check {count} uncertain squares: {squares},Check {count} uncertain squares: {squares},"Board editor (FEN setup) — plural form ""other""",59,,source
 editor.startPosition,Start position,Start position,Board editor (FEN setup),23,,source
 editor.title,Board editor,Board editor,Board editor (FEN setup),20,,source
+editor.uncertainSquare,"{square} — not certain, please check","{square} — not certain, please check",Board editor (FEN setup),51,,source
 editor.whiteKingName,♔ White,♔ White,Board editor (FEN setup),14,,source
 engine.cancelPromotion,Cancel promotion,Cancel promotion,"Engine status, eval bar/graph, engine lines",25,,source
 engine.chessBoard,Chess board,Chess board,"Engine status, eval bar/graph, engine lines",19,,source
@@ -93,6 +99,7 @@ engine.thinkingDepth,Thinking · depth {depth},Thinking · depth {depth},"Engine
 engine.thinkingDepthNps,Thinking · depth {depth} · {nps} nps,Thinking · depth {depth} · {nps} nps,"Engine status, eval bar/graph, engine lines",51,,source
 engine.toggleEngine,Toggle engine,Toggle engine,"Engine status, eval bar/graph, engine lines",21,,source
 engine.wdlForWhite,"Win, draw, loss chances for White: {label}","Win, draw, loss chances for White: {label}","Engine status, eval bar/graph, engine lines",59,,source
+engine.wdlShort,W {w}% · D {d}% · L {l}%,W {w}% · D {d}% · L {l}%,"Engine status, eval bar/graph, engine lines",36,,source
 engine.wdlSuffix,Win draw loss for White: {wdl},Win draw loss for White: {wdl},"Engine status, eval bar/graph, engine lines",43,,source
 engine.wdlWhitePerspective,White perspective — {label},White perspective — {label},"Engine status, eval bar/graph, engine lines",40,,source
 errors.chesscomArchiveFailed,Chess.com archive index could not be loaded.,Chess.com archive index could not be loaded.,Error messages,62,,source
@@ -114,8 +121,9 @@ errors.couldNotLoadPieceArtwork,Could not load piece artwork ({set}/{key}).,Coul
 errors.decodeMoveList,Could not decode chess.com move list,Could not decode chess.com move list,Error messages,51,,source
 errors.engineFailedToLoad,Engine failed to load,Engine failed to load,Error messages,32,,source
 errors.engineIntegrityFailed,"Engine integrity check failed for {file}: expected SHA-256 {expected}, got {actual}. The download looks corrupted — check your connection and reload the page.","Engine integrity check failed for {file}: expected SHA-256 {expected}, got {actual}. The download looks corrupted — check your connection and reload the page.",Error messages,,,source
-errors.engineLoadAllFailed,"Could not load the Stockfish engine — tried {builds}. {detail} Check your connection and reload; if the engine is hosted on a CDN, verify its CORS headers (see README).","Could not load the Stockfish engine — tried {builds}. {detail} Check your connection and reload; if the engine is hosted on a CDN, verify its CORS headers (see README).",Error messages,,,source
+errors.engineLoadAllFailed,"Could not load the Stockfish engine — tried {builds}. {detail} Check your connection and reload; if the engine is hosted on a CDN, verify its CORS headers (see docs/DEPLOYMENT.md).","Could not load the Stockfish engine — tried {builds}. {detail} Check your connection and reload; if the engine is hosted on a CDN, verify its CORS headers (see docs/DEPLOYMENT.md).",Error messages,,,source
 errors.engineLoadFailed,Engine file failed to load (HTTP {status}): {url},Engine file failed to load (HTTP {status}): {url},Error messages,68,,source
+errors.importNetwork,Could not reach the import service. Check your connection and try again.,Could not reach the import service. Check your connection and try again.,Error messages,98,,source
 errors.internal,Something went wrong while importing. Try again.,Something went wrong while importing. Try again.,Error messages,67,,source
 errors.lichessBadId,That does not look like a Lichess game id.,That does not look like a Lichess game id.,Error messages,59,,source
 errors.lichessEmpty,Lichess returned an empty game.,Lichess returned an empty game.,Error messages,45,,source
@@ -130,6 +138,7 @@ errors.pgnNoGames,Failed to parse PGN: no games found,Failed to parse PGN: no ga
 errors.pgnTruncated,"PGN stopped at ply {ply}: ""{san}"" is not a legal move in that position","PGN stopped at ply {ply}: ""{san}"" is not a legal move in that position",Error messages,95,,source
 errors.rateLimited,Too many import requests. Try again in a moment.,Too many import requests. Try again in a moment.,Error messages,67,,source
 errors.responseTooLarge,The game server sent back too much data to import safely.,The game server sent back too much data to import safely.,Error messages,79,,source
+errors.unsupportedVariant,This is a {variant} game. Only standard chess can be reviewed.,This is a {variant} game. Only standard chess can be reviewed.,Error messages,85,,source
 errors.upstreamTimeout,The game server took too long to respond. Try again shortly.,The game server took too long to respond. Try again shortly.,Error messages,82,,source
 feedback.bestLine,Best line: {line}.,Best line: {line}.,Coach feedback sentences,28,,source
 feedback.bestWas,Best was {best}.,Best was {best}.,Coach feedback sentences,25,,source
@@ -154,7 +163,6 @@ feedback.headlineMiss,{san} misses a winning opportunity.,{san} misses a winning
 feedback.headlineMistake,{san} is a mistake.,{san} is a mistake.,Coach feedback sentences,29,,source
 feedback.keepsOnTrack,It keeps the position on track.,It keeps the position on track.,Coach feedback sentences,45,,source
 feedback.missIntro,Your opponent’s previous move gave you a chance.,Your opponent’s previous move gave you a chance.,Coach feedback sentences,67,,source
-feedback.moveIsPhrase,{san} is {phrase}.,{san} is {phrase}.,Coach feedback sentences,28,,source
 feedback.moveIsPhraseNoPeriod,{san} is {phrase},{san} is {phrase},Coach feedback sentences,27,,source
 feedback.nearlyBest,Nearly as strong as the engine’s top choice.,Nearly as strong as the engine’s top choice.,Coach feedback sentences,62,,source
 feedback.onlyMoveHolds,It is the only move that holds the position together.,It is the only move that holds the position together.,Coach feedback sentences,73,,source
@@ -184,6 +192,13 @@ feedback.reasonWinsPiece,It wins a piece.,It wins a piece.,Coach feedback senten
 feedback.sacrificeApproved,A sacrifice the engine fully approves of.,A sacrifice the engine fully approves of.,Coach feedback sentences,58,,source
 feedback.swing,The evaluation drops by about {pawns} pawns.,The evaluation drops by about {pawns} pawns.,Coach feedback sentences,62,,source
 feedback.whyLabel,Why this label? {text},Why this label? {text},Coach feedback sentences,33,,source
+help.copyDetails,Copy details,Copy details,Section: help,20,,source
+help.details,Technical details,Technical details,Section: help,27,,source
+help.detailsCopied,Details copied.,Details copied.,Section: help,24,,source
+help.openIssue,Report on GitHub,Report on GitHub,Section: help,25,,source
+help.privacyLink,Privacy and error reports,Privacy and error reports,Section: help,37,,source
+help.reportBody,"These technical details help to find the cause. They contain no games, names or pictures, and they are not sent anywhere until you post them yourself.","These technical details help to find the cause. They contain no games, names or pictures, and they are not sent anywhere until you post them yourself.",Section: help,,,source
+help.reportTitle,Report a problem,Report a problem,Section: help,25,,source
 input.analysisDepth,Analysis depth,Analysis depth,Home page: game input (PGN/FEN/link/image tabs),23,,source
 input.archiveSearchEmpty,"Archive search found no public games for ""{username}"". Check the username, or paste the PGN instead.","Archive search found no public games for ""{username}"". Check the username, or paste the PGN instead.",Home page: game input (PGN/FEN/link/image tabs),134,,source
 input.archiveSearchFailed,"Archive search step failed: {message} Next: check your connection and try again, or paste the PGN instead.","Archive search step failed: {message} Next: check your connection and try again, or paste the PGN instead.",Home page: game input (PGN/FEN/link/image tabs),,,source
@@ -199,9 +214,12 @@ input.clearFilters,Clear filters,Clear filters,Home page: game input (PGN/FEN/li
 input.couldNotParsePgn,Could not parse that PGN.,Could not parse that PGN.,Home page: game input (PGN/FEN/link/image tabs),37,,source
 input.couldNotReadFile,Could not read {name}.,Could not read {name}.,Home page: game input (PGN/FEN/link/image tabs),33,,source
 input.deleteReview,Delete review {white} vs {black},Delete review {white} vs {black},Home page: game input (PGN/FEN/link/image tabs),46,,source
-input.depthDeep,Deep (adaptive · target depth 22 · ≤4 s),Deep (adaptive · target depth 22 · ≤4 s),Home page: game input (PGN/FEN/link/image tabs),56,,source
-input.depthQuick,Quick (adaptive · target depth 14 · ≤600 ms),Quick (adaptive · target depth 14 · ≤600 ms),Home page: game input (PGN/FEN/link/image tabs),62,,source
-input.depthStandard,Standard (adaptive · target depth 18 · ≤1.5 s),Standard (adaptive · target depth 18 · ≤1.5 s),Home page: game input (PGN/FEN/link/image tabs),64,,source
+input.depthDeep,Deep · most thorough,Deep · most thorough,Home page: game input (PGN/FEN/link/image tabs),30,,source
+input.depthHelpDeep,For games that matter. It takes the longest and gives the most reliable labels.,For games that matter. It takes the longest and gives the most reliable labels.,Home page: game input (PGN/FEN/link/image tabs),107,,source
+input.depthHelpQuick,"For a first look. It finds the big mistakes, but close decisions are judged less reliably.","For a first look. It finds the big mistakes, but close decisions are judged less reliably.",Home page: game input (PGN/FEN/link/image tabs),121,,source
+input.depthHelpStandard,The right choice for most games.,The right choice for most games.,Home page: game input (PGN/FEN/link/image tabs),46,,source
+input.depthQuick,Quick · fastest,Quick · fastest,Home page: game input (PGN/FEN/link/image tabs),24,,source
+input.depthStandard,Standard · balanced,Standard · balanced,Home page: game input (PGN/FEN/link/image tabs),29,,source
 input.fenEmpty,FEN is empty,FEN is empty,Home page: game input (PGN/FEN/link/image tabs),20,,source
 input.fenHint,"Paste a full FEN (placement, side to move, castling, en passant, clocks).","Paste a full FEN (placement, side to move, castling, en passant, clocks).",Home page: game input (PGN/FEN/link/image tabs),99,,source
 input.fenLabel,FEN position,FEN position,Home page: game input (PGN/FEN/link/image tabs),20,,source
@@ -216,12 +234,20 @@ input.footerCredits,"Powered by Stockfish.js (Stockfish engine, GPLv3) running e
 input.gameInputLabel,Game input,Game input,Home page: game input (PGN/FEN/link/image tabs),17,,source
 input.gameLabel,{white} vs {black} · {result} · {date} {event} (game {n}),{white} vs {black} · {result} · {date} {event} (game {n}),Home page: game input (PGN/FEN/link/image tabs),79,,source
 input.gameLabelNoEvent,{white} vs {black} · {result} · {date}  (game {n}),{white} vs {black} · {result} · {date}  (game {n}),Home page: game input (PGN/FEN/link/image tabs),69,,source
-input.heroSubtitle,"Stockfish runs locally in your browser — accuracy, brilliancies, blunders and engine lines for every move. No uploads, no account.","Stockfish runs locally in your browser — accuracy, brilliancies, blunders and engine lines for every move. No uploads, no account.",Home page: game input (PGN/FEN/link/image tabs),,,source
+input.helpFen,"FEN is one line of text that describes a single position, not a whole game.","FEN is one line of text that describes a single position, not a whole game.",Home page: game input (PGN/FEN/link/image tabs),102,,source
+input.helpImage,Turn a picture of a board into a position you can check and analyze.,Turn a picture of a board into a position you can check and analyze.,Home page: game input (PGN/FEN/link/image tabs),93,,source
+input.helpLink,"Open a game from its link, or enter a username to choose from recent games.","Open a game from its link, or enter a username to choose from recent games.",Home page: game input (PGN/FEN/link/image tabs),102,,source
+input.helpPgn,PGN is the text record of a whole game. Every chess site can export it.,PGN is the text record of a whole game. Every chess site can export it.,Home page: game input (PGN/FEN/link/image tabs),97,,source
+input.heroSubtitle,"Stockfish runs locally in your browser — accuracy, brilliancies, blunders and engine lines for every move. Games you paste stay on your device. No account needed.","Stockfish runs locally in your browser — accuracy, brilliancies, blunders and engine lines for every move. Games you paste stay on your device. No account needed.",Home page: game input (PGN/FEN/link/image tabs),,,source
 input.heroTitleAccent,Grandmaster,Grandmaster,Home page: game input (PGN/FEN/link/image tabs),19,,source
 input.heroTitlePrefix,Review your game like a,Review your game like a,Home page: game input (PGN/FEN/link/image tabs),34,,source
+input.importCancelled,Import cancelled.,Import cancelled.,Home page: game input (PGN/FEN/link/image tabs),27,,source
 input.importFailed,Import failed.,Import failed.,Home page: game input (PGN/FEN/link/image tabs),23,,source
+input.importing,Importing…,Importing…,Home page: game input (PGN/FEN/link/image tabs),17,,source
 input.inputMethodLabel,Game input method,Game input method,Home page: game input (PGN/FEN/link/image tabs),27,,source
 input.invalidFen,Invalid FEN,Invalid FEN,Home page: game input (PGN/FEN/link/image tabs),19,,source
+input.lichessFallbackBody,"Try again, or open the game on Lichess, copy its PGN from the ""Share & export"" tab under the board, and paste it in the PGN tab.","Try again, or open the game on Lichess, copy its PGN from the ""Share & export"" tab under the board, and paste it in the PGN tab.",Home page: game input (PGN/FEN/link/image tabs),,,source
+input.lichessFallbackTitle,Import from Lichess did not work,Import from Lichess did not work,Home page: game input (PGN/FEN/link/image tabs),46,,source
 input.lichessImportFailed,Lichess import failed.,Lichess import failed.,Home page: game input (PGN/FEN/link/image tabs),33,,source
 input.linkHintLong,"Accepted: a chess.com game link (chess.com/game/live/… or /game/daily/…), a Lichess game link (lichess.org/…), or just a Chess.com / Lichess username to browse recent games.","Accepted: a chess.com game link (chess.com/game/live/… or /game/daily/…), a Lichess game link (lichess.org/…), or just a Chess.com / Lichess username to browse recent games.",Home page: game input (PGN/FEN/link/image tabs),,,source
 input.linkHintShort,"Works with chess.com game links (live/daily), chess.com usernames, and Lichess game links.","Works with chess.com game links (live/daily), chess.com usernames, and Lichess game links.",Home page: game input (PGN/FEN/link/image tabs),121,,source
@@ -233,10 +259,13 @@ input.multiGames.other,This file has {count} games — pick one:,This file has {
 input.noCompleteGame,No complete game found in that PGN.,No complete game found in that PGN.,Home page: game input (PGN/FEN/link/image tabs),50,,source
 input.noGamesMatchFilters,No games match these filters.,No games match these filters.,Home page: game input (PGN/FEN/link/image tabs),42,,source
 input.noRecentGamesFor,"No recent games found for ""{username}"".","No recent games found for ""{username}"".",Home page: game input (PGN/FEN/link/image tabs),55,,source
+input.noRecentReviews,"No reviews yet. A finished review appears here, saved on this device only.","No reviews yet. A finished review appears here, saved on this device only.",Home page: game input (PGN/FEN/link/image tabs),101,,source
 input.offlineLink,You're offline — link import needs internet; paste a PGN or use the editor instead,You're offline — link import needs internet; paste a PGN or use the editor instead,Home page: game input (PGN/FEN/link/image tabs),111,,source
 input.openBoardEditor,Open board editor,Open board editor,Home page: game input (PGN/FEN/link/image tabs),27,,source
 input.pastePgnOrSample,"Paste a PGN, or load the sample game.","Paste a PGN, or load the sample game.",Home page: game input (PGN/FEN/link/image tabs),53,,source
 input.pgnDragHint,Drag & drop a .pgn / .txt file anywhere on the box.,Drag & drop a .pgn / .txt file anywhere on the box.,Home page: game input (PGN/FEN/link/image tabs),71,,source
+input.pgnFound.one,{count} game found. Press Review to start.,{count} game found. Press Review to start.,"Home page: game input (PGN/FEN/link/image tabs) — plural form ""one""",59,,source
+input.pgnFound.other,{count} games found. Press Review to choose one.,{count} games found. Press Review to choose one.,"Home page: game input (PGN/FEN/link/image tabs) — plural form ""other""",67,,source
 input.pgnPlaceholder,"Paste a PGN here, or drop a .pgn file…
 
 [Event ""Casual game""]
@@ -245,22 +274,28 @@ input.pgnPlaceholder,"Paste a PGN here, or drop a .pgn file…
 [Event ""Casual game""]
 1. e4 e5 2. Nf3 Nc6 …",Home page: game input (PGN/FEN/link/image tabs),112,,source
 input.pgnTextLabel,PGN text,PGN text,Home page: game input (PGN/FEN/link/image tabs),15,,source
+input.pgnTooLarge,"This PGN is too large (the limit is {size} MB). Split the file, or paste a single game.","This PGN is too large (the limit is {size} MB). Split the file, or paste a single game.",Home page: game input (PGN/FEN/link/image tabs),118,,source
 input.recentGamesPick,Recent games — pick one to review:,Recent games — pick one to review:,Home page: game input (PGN/FEN/link/image tabs),49,,source
 input.recentReviews,Recent reviews,Recent reviews,Home page: game input (PGN/FEN/link/image tabs),23,,source
 input.recentReviewsLabel,Recent reviews,Recent reviews,Home page: game input (PGN/FEN/link/image tabs),23,,source
+input.recentReviewsNote,Saved on this device only.,Saved on this device only.,Home page: game input (PGN/FEN/link/image tabs),38,,source
 input.resultBlackWins,Black wins,Black wins,Home page: game input (PGN/FEN/link/image tabs),17,,source
 input.resultDraw,Draw,Draw,Home page: game input (PGN/FEN/link/image tabs),10,,source
 input.resultWhiteWins,White wins,White wins,Home page: game input (PGN/FEN/link/image tabs),17,,source
 input.review,Review,Review,Home page: game input (PGN/FEN/link/image tabs),12,,source
+input.reviewDeleted,Deleted: {white} vs {black}.,Deleted: {white} vs {black}.,Home page: game input (PGN/FEN/link/image tabs),41,,source
 input.searchArchives,Search archives,Search archives,Home page: game input (PGN/FEN/link/image tabs),24,,source
 input.searchCancelled,"Search cancelled. Try another username, or paste the PGN instead.","Search cancelled. Try another username, or paste the PGN instead.",Home page: game input (PGN/FEN/link/image tabs),89,,source
-input.searchingMonth,Searching {month}…,Searching {month}…,Home page: game input (PGN/FEN/link/image tabs),28,,source
-input.setupInEditor,"Set up the position in the board editor, then analyze it.","Set up the position in the board editor, then analyze it.",Home page: game input (PGN/FEN/link/image tabs),79,,source
+input.searchingMonth,Searching {month}… ({n} of {total}),Searching {month}… ({n} of {total}),Home page: game input (PGN/FEN/link/image tabs),50,,source
 input.switchToPgn,Paste the PGN instead,Paste the PGN instead,Home page: game input (PGN/FEN/link/image tabs),32,,source
 input.tabFen,FEN,FEN,Home page: game input (PGN/FEN/link/image tabs),8,,source
 input.tabImage,Image,Image,Home page: game input (PGN/FEN/link/image tabs),11,,source
 input.tabLink,Link / Username,Link / Username,Home page: game input (PGN/FEN/link/image tabs),24,,source
 input.tabPgn,PGN,PGN,Home page: game input (PGN/FEN/link/image tabs),8,,source
+input.timeBlitz,Blitz,Blitz,Home page: game input (PGN/FEN/link/image tabs),11,,source
+input.timeBullet,Bullet,Bullet,Home page: game input (PGN/FEN/link/image tabs),12,,source
+input.timeDaily,Daily,Daily,Home page: game input (PGN/FEN/link/image tabs),11,,source
+input.timeRapid,Rapid,Rapid,Home page: game input (PGN/FEN/link/image tabs),11,,source
 input.unrecognizedInput,"Could not recognize that input. Paste a chess.com or Lichess game link, a username, a PGN, or a FEN.","Could not recognize that input. Paste a chess.com or Lichess game link, a username, a PGN, or a FEN.",Home page: game input (PGN/FEN/link/image tabs),134,,source
 input.uploadPgn,Upload .pgn file,Upload .pgn file,Home page: game input (PGN/FEN/link/image tabs),25,,source
 meta.description,"Chess.com-style game review powered by Stockfish running locally in your browser. Accuracy, move classifications, engine lines and opening detection.","Chess.com-style game review powered by Stockfish running locally in your browser. Accuracy, move classifications, engine lines and opening detection.",Browser tab title and search/social description,,,source
@@ -313,6 +348,7 @@ review.adaptiveDepthNote,"Adaptive presets stop early on stable positions, so Qu
 review.analysisComplete,✓ Analysis complete,✓ Analysis complete,Review screen header and progress,29,,source
 review.analysisFailed,Analysis failed.,Analysis failed.,Review screen header and progress,25,,source
 review.analysisProgress,Analysis progress,Analysis progress,Review screen header and progress,27,,source
+review.analysisStopped,Analysis stopped.,Analysis stopped.,Review screen header and progress,27,,source
 review.analyzedAtDepthAvg,Analyzed at depth {depth} (avg),Analyzed at depth {depth} (avg),Review screen header and progress,45,,source
 review.analyzingEta,Move {done} of {total} — classifications appear as I go. · ~{eta} left,Move {done} of {total} — classifications appear as I go. · ~{eta} left,Review screen header and progress,95,,source
 review.analyzingGame,Analyzing your game…,Analyzing your game…,Review screen header and progress,30,,source
@@ -321,7 +357,6 @@ review.analyzingProgress,Move {done} of {total} — classifications appear as I 
 review.annotatedDownloaded,Annotated PGN downloaded,Annotated PGN downloaded,Review screen header and progress,36,,source
 review.backToGame,Back to game,Back to game,Review screen header and progress,20,,source
 review.backToInput,Back to input,Back to input,Review screen header and progress,21,,source
-review.backToSummary,Back to summary,Back to summary,Review screen header and progress,24,,source
 review.bestWas,Best was {best}.,Best was {best}.,Review screen header and progress,25,,source
 review.bookContinuations,Book continuations:,Book continuations:,Review screen header and progress,29,,source
 review.cancelAnalysis,Cancel analysis,Cancel analysis,Review screen header and progress,24,,source
@@ -333,31 +368,33 @@ review.copyPgn,Copy PGN,Copy PGN,Review screen header and progress,15,,source
 review.couldNotParsePgn,Could not parse that PGN.,Could not parse that PGN.,Review screen header and progress,37,,source
 review.couldNotStart,Could not start the review,Could not start the review,Review screen header and progress,38,,source
 review.deeperResult,Deeper analysis (depth {depth}),Deeper analysis (depth {depth}),Review screen header and progress,45,,source
+review.details,Analysis details,Analysis details,Review screen header and progress,25,,source
 review.downloadPgn,Download PGN,Download PGN,Review screen header and progress,20,,source
 review.engineBadge,{name} · depth {depth} · {mode},{name} · depth {depth} · {mode},Review screen header and progress,45,,source
 review.engineBadgeDegraded,Engine: {mode},Engine: {mode},Review screen header and progress,23,,source
 review.engineCacheCleared,Engine cache cleared,Engine cache cleared,Review screen header and progress,30,,source
 review.engineDegradedTitle,"This browser cannot run the multi-threaded engine (cross-origin isolation unavailable), so analysis uses a single-threaded build.","This browser cannot run the multi-threaded engine (cross-origin isolation unavailable), so analysis uses a single-threaded build.",Review screen header and progress,,,source
+review.engineDownloadCancelled,Engine download cancelled.,Engine download cancelled.,Review screen header and progress,38,,source
+review.engineDownloading,Downloading the chess engine ({size}): {pct}%. It runs on your device and is kept for next time.,Downloading the chess engine ({size}): {pct}%. It runs on your device and is kept for next time.,Review screen header and progress,129,,source
 review.engineExplanation,Engine explanation,Engine explanation,Review screen header and progress,28,,source
 review.engineFailedToLoad,Engine failed to load: {error},Engine failed to load: {error},Review screen header and progress,43,,source
 review.engineFooter,{name}{version} · {build}{file} · {size} WASM · analysis ran locally in your browser,{name}{version} · {build}{file} · {size} WASM · analysis ran locally in your browser,Review screen header and progress,114,,source
 review.engineFooterNoSize,{name}{version} · {build}{file} · analysis ran locally in your browser,{name}{version} · {build}{file} · analysis ran locally in your browser,Review screen header and progress,95,,source
-review.engineLines,Engine lines,Engine lines,Review screen header and progress,20,,source
 review.engineModeLite,lite single-thread mode,lite single-thread mode,Review screen header and progress,34,,source
 review.engineModeMulti,multi-thread,multi-thread,Review screen header and progress,20,,source
 review.engineModeSingle,single-thread mode,single-thread mode,Review screen header and progress,28,,source
 review.engineNameDepth,{name} · depth {depth},{name} · depth {depth},Review screen header and progress,33,,source
-review.enginePrefix,Engine: {error},Engine: {error},Review screen header and progress,24,,source
 review.engineSection,Engine,Engine,Review screen header and progress,12,,source
-review.explain,💡 Explain,💡 Explain,Review screen header and progress,17,,source
+review.explain,Explain,Explain,Review screen header and progress,14,,source
+review.exploring,You are trying your own moves.,You are trying your own moves.,Review screen header and progress,43,,source
 review.fenCopied,FEN copied,FEN copied,Review screen header and progress,17,,source
 review.findBetterMove,Find a better move!,Find a better move!,Review screen header and progress,29,,source
-review.finish,Finish ✓,Finish ✓,Review screen header and progress,15,,source
+review.finish,Finish,Finish,Review screen header and progress,12,,source
 review.firstMove,First move,First move,Review screen header and progress,17,,source
 review.flipBoard,Flip board,Flip board,Review screen header and progress,17,,source
-review.flipShort,⇅ Flip,⇅ Flip,Review screen header and progress,12,,source
 review.fullSummaryLater,The full summary appears here when the analysis finishes.,The full summary appears here when the analysis finishes.,Review screen header and progress,79,,source
 review.gettingReady,Getting your review ready…,Getting your review ready…,Review screen header and progress,38,,source
+review.graphHelp,"The higher the light area, the better for White. Click or drag to go to a move.","The higher the light area, the better for White. Click or drag to go to a move.",Review screen header and progress,107,,source
 review.hideBestMove,Hide best move,Hide best move,Review screen header and progress,23,,source
 review.lastMove,Last move,Last move,Review screen header and progress,16,,source
 review.leftBookAtMove,Left book at move {move},Left book at move {move},Review screen header and progress,36,,source
@@ -365,11 +402,11 @@ review.leftBookPlayed,Left book at move {move} — played {san}.,Left book at mo
 review.liveMove,Move {move}: {san},Move {move}: {san},Review screen header and progress,28,,source
 review.liveMoveClassified,"Move {move}: {san}, classified {classification}","Move {move}: {san}, classified {classification}",Review screen header and progress,66,,source
 review.loadingEngine,Loading engine…,Loading engine…,Review screen header and progress,24,,source
-review.loadingEnginePct,Loading engine… {pct}%,Loading engine… {pct}%,Review screen header and progress,33,,source
 review.loadingReview,Loading review…,Loading review…,Review screen header and progress,24,,source
+review.materialLead,Ahead in material by {count},Ahead in material by {count},Review screen header and progress,41,,source
 review.navigationControls,Navigation controls,Navigation controls,Review screen header and progress,29,,source
 review.newGame,New game,New game,Review screen header and progress,15,,source
-review.next,Next →,Next →,Review screen header and progress,12,,source
+review.next,Next,Next,Review screen header and progress,10,,source
 review.nextCriticalMoment,Next critical moment,Next critical moment,Review screen header and progress,30,,source
 review.nextMove,Next move,Next move,Review screen header and progress,16,,source
 review.noBookContinuations,No book continuations in the dataset for this position.,No book continuations in the dataset for this position.,Review screen header and progress,76,,source
@@ -391,33 +428,33 @@ review.reanalyzingDeeper,Re-analyzing at depth {depth}…,Re-analyzing at depth 
 review.retryAgain,Try again — still not good enough.,Try again — still not good enough.,Review screen header and progress,49,,source
 review.retryBest,That's the best move!,That's the best move!,Review screen header and progress,32,,source
 review.retryBetter,Good — that's better!,Good — that's better!,Review screen header and progress,32,,source
-review.retryThisMove,⟳ Retry this move,⟳ Retry this move,Review screen header and progress,27,,source
+review.retryThisMove,Retry this move,Retry this move,Review screen header and progress,24,,source
 review.retryWeak,That move was weak. Play a stronger one on the board.,That move was weak. Play a stronger one on the board.,Review screen header and progress,73,,source
-review.reviewNavigation,Review navigation,Review navigation,Review screen header and progress,27,,source
 review.savedReviewNotFound,That saved review could not be found.,That saved review could not be found.,Review screen header and progress,53,,source
-review.share,↗ Share,↗ Share,Review screen header and progress,14,,source
 review.shareLink,Share link,Share link,Review screen header and progress,17,,source
 review.shareLinkCopied,Share link copied,Share link copied,Review screen header and progress,27,,source
 review.showBestMove,Show best move,Show best move,Review screen header and progress,23,,source
 review.showSolution,Show solution,Show solution,Review screen header and progress,21,,source
 review.skip,Skip,Skip,Review screen header and progress,10,,source
-review.startReview,▶ Start Review,▶ Start Review,Review screen header and progress,23,,source
+review.startReview,Start Review,Start Review,Review screen header and progress,20,,source
 review.startingHint,"Press Next and I'll walk you through the game, move by move.","Press Next and I'll walk you through the game, move by move.",Review screen header and progress,82,,source
 review.startingPosition,Starting position,Starting position,Review screen header and progress,27,,source
-review.summary,★ Summary,★ Summary,Review screen header and progress,16,,source
-review.thinking,Thinking…,Thinking…,Review screen header and progress,16,,source
-review.thinkingNps,Thinking… {nps}k nodes/s,Thinking… {nps}k nodes/s,Review screen header and progress,36,,source
+review.summary,Summary,Summary,Review screen header and progress,14,,source
 review.title,Game Review,Game Review,Review screen header and progress,19,,source
 review.variations,Variations,Variations,Review screen header and progress,17,,source
+review.viewLabel,Summary or moves,Summary or moves,Review screen header and progress,25,,source
+settings.advancedEngine,Advanced engine options,Advanced engine options,Settings drawer,34,,source
 settings.analysisDepth,Analysis depth,Analysis depth,Settings drawer,23,,source
 settings.animationSpeed,Animation speed · {ms} ms,Animation speed · {ms} ms,Settings drawer,37,,source
 settings.animationSpeedLabel,Animation speed in milliseconds,Animation speed in milliseconds,Settings drawer,45,,source
 settings.appHelp,"Installed or not, Chess Review works offline after one online visit — reviews, the board editor and analysis all run on this device.","Installed or not, Chess Review works offline after one online visit — reviews, the board editor and analysis all run on this device.",Settings drawer,,,source
 settings.appSection,App,App,Settings drawer,8,,source
 settings.appearance,Appearance,Appearance,Settings drawer,17,,source
+settings.arrowsHelp,Draws the engine's best move on the board.,Draws the engine's best move on the board.,Settings drawer,59,,source
 settings.bestMoveArrows,Best-move arrows,Best-move arrows,Settings drawer,25,,source
 settings.boardCoordinates,Board coordinates,Board coordinates,Settings drawer,27,,source
 settings.boardSize,Board size · {px} px,Board size · {px} px,Settings drawer,30,,source
+settings.boardSizeHelp,The largest size. On a small window the board shrinks to fit.,The largest size. On a small window the board shrinks to fit.,Settings drawer,84,,source
 settings.boardSizeLabel,Board size in pixels,Board size in pixels,Settings drawer,30,,source
 settings.boardTheme,Board theme,Board theme,Settings drawer,19,,source
 settings.boardThemeName,Board theme {name},Board theme {name},Settings drawer,28,,source
@@ -445,23 +482,28 @@ settings.coordOutside,Outside,Outside,Settings drawer,14,,source
 settings.countAndSize,{count} · ~{size},{count} · ~{size},Settings drawer,27,,source
 settings.darkMode,Dark mode,Dark mode,Settings drawer,16,,source
 settings.engineBuild,Engine build,Engine build,Settings drawer,20,,source
-settings.engineBuildHelp,"Auto picks the fastest build this device supports. Full needs cross-origin isolation, SharedArrayBuffer, at least 4 GB of reported memory and a non-mobile browser — it cannot be forced when those are missing and falls back automatically. Lite is a ~1.8 MB build always used on devices reporting 2 GB or less. Takes effect after a reload.","Auto picks the fastest build this device supports. Full needs cross-origin isolation, SharedArrayBuffer, at least 4 GB of reported memory and a non-mobile browser — it cannot be forced when those are missing and falls back automatically. Lite is a ~1.8 MB build always used on devices reporting 2 GB or less. Takes effect after a reload.",Settings drawer,,,source
+settings.engineBuildHelp,"Auto picks the fastest build this device supports. Full needs cross-origin isolation, SharedArrayBuffer, at least 4 GB of reported memory and a non-mobile browser — it cannot be forced when those are missing and falls back automatically. Lite is a much smaller (~1.8 MB) and weaker build, always used on devices reporting 2 GB or less. Takes effect after a reload.","Auto picks the fastest build this device supports. Full needs cross-origin isolation, SharedArrayBuffer, at least 4 GB of reported memory and a non-mobile browser — it cannot be forced when those are missing and falls back automatically. Lite is a much smaller (~1.8 MB) and weaker build, always used on devices reporting 2 GB or less. Takes effect after a reload.",Settings drawer,,,source
 settings.engineBundleLiteOnly,"This deployment ships only the Lite engine build (~1.8 MB) — a smaller, weaker Stockfish chosen to keep the deployment tiny. Analysis works as usual; the full builds are not available on this host.","This deployment ships only the Lite engine build (~1.8 MB) — a smaller, weaker Stockfish chosen to keep the deployment tiny. Analysis works as usual; the full builds are not available on this host.",Settings drawer,,,source
 settings.engineSection,Engine,Engine,Settings drawer,12,,source
+settings.fullSettingsPage,Open the full settings page,Open the full settings page,Settings drawer,40,,source
 settings.hash,Hash (MB),Hash (MB),Settings drawer,16,,source
+settings.hashHelp,Memory the engine may use. Auto suits most devices.,Memory the engine may use. Auto suits most devices.,Settings drawer,71,,source
 settings.hashLabel,"Engine hash size in megabytes, 16 to 512","Engine hash size in megabytes, 16 to 512",Settings drawer,56,,source
 settings.keepPersistent,Keep storage persistent,Keep storage persistent,Settings drawer,34,,source
 settings.language,Language,Language,Settings drawer,15,,source
 settings.languageLabel,Language,Language,Settings drawer,15,,source
 settings.lightMode,Light mode,Light mode,Settings drawer,17,,source
+settings.linesHelp,How many of the best moves the engine shows. More lines take longer.,How many of the best moves the engine shows. More lines take longer.,Settings drawer,93,,source
 settings.linesLabel,"Number of engine lines, 1 to 5","Number of engine lines, 1 to 5",Settings drawer,43,,source
 settings.linesMultiPv,Lines (MultiPV),Lines (MultiPV),Settings drawer,24,,source
 settings.machineAssisted,Machine-assisted translation,Machine-assisted translation,Settings drawer,41,,source
 settings.machineAssistedShort,machine-assisted,machine-assisted,Settings drawer,25,,source
 settings.parallelWorkers,Parallel workers,Parallel workers,Settings drawer,25,,source
+settings.parallelWorkersHelp,Analyzes several positions at the same time. Uses more memory.,Analyzes several positions at the same time. Uses more memory.,Settings drawer,85,,source
 settings.pieceSet,Piece set,Piece set,Settings drawer,16,,source
 settings.pieceSetName,Piece set {name},Piece set {name},Settings drawer,25,,source
 settings.sounds,Sounds,Sounds,Settings drawer,12,,source
+settings.speedQualityHelp,"Quick gives the fastest review. Standard and Deep search each position longer, so their evaluations and labels are more reliable. A faster device gets deeper in the same time.","Quick gives the fastest review. Standard and Deep search each position longer, so their evaluations and labels are more reliable. A faster device gets deeper in the same time.",Settings drawer,,,source
 settings.storageClearHelp,"Clearing removes the cached Stockfish downloads; the engine will re-download (~95 MB for the full build, ~1.8 MB for lite) on the next analysis. Saved reviews and the position cache are not touched.","Clearing removes the cached Stockfish downloads; the engine will re-download (~95 MB for the full build, ~1.8 MB for lite) on the next analysis. Saved reviews and the position cache are not touched.",Settings drawer,,,source
 settings.storageEngineFiles,Downloaded engine files,Downloaded engine files,Settings drawer,34,,source
 settings.storagePersistent,Persistent storage,Persistent storage,Settings drawer,28,,source
@@ -483,8 +525,106 @@ settings.themeLight,Light,Light,Settings drawer,11,,source
 settings.themePurple,Purple,Purple,Settings drawer,12,,source
 settings.themeWood,Wood,Wood,Settings drawer,10,,source
 settings.threads,Threads,Threads,Settings drawer,14,,source
+settings.threadsHelp,How much of the processor the engine may use. Auto suits most devices.,How much of the processor the engine may use. Auto suits most devices.,Settings drawer,95,,source
 settings.threadsLabel,"Engine threads, 1 to 8","Engine threads, 1 to 8",Settings drawer,33,,source
 settings.title,Settings,Settings,Settings drawer,15,,source
+settingsPage.accessibilityHelp,Options that make the board easier to read and use.,Options that make the board easier to read and use.,Section: settingsPage,71,,source
+settingsPage.animationSpeed,Piece animation speed,Piece animation speed,Section: settingsPage,32,,source
+settingsPage.animationStyle,Animation style,Animation style,Section: settingsPage,24,,source
+settingsPage.applyPreset,Apply preset {name},Apply preset {name},Section: settingsPage,29,,source
+settingsPage.backgroundNote,Backgrounds sit behind the board and panels. A readability overlay is applied automatically so text stays legible.,Backgrounds sit behind the board and panels. A readability overlay is applied automatically so text stays legible.,Section: settingsPage,,,source
+settingsPage.blindfoldHint,Hide all pieces on the board — play and review from memory.,Hide all pieces on the board — play and review from memory.,Section: settingsPage,81,,source
+settingsPage.blindfoldMode,Blindfold mode,Blindfold mode,Section: settingsPage,23,,source
+settingsPage.boardOptions,Board options,Board options,Section: settingsPage,21,,source
+settingsPage.categoryFilterLabel,Filter by category,Filter by category,Section: settingsPage,28,,source
+settingsPage.createPreset,Create preset,Create preset,Section: settingsPage,21,,source
+settingsPage.curatedPresets,Curated presets,Curated presets,Section: settingsPage,24,,source
+settingsPage.customColorLabel,Color,Color,Section: settingsPage,11,,source
+settingsPage.customEditorTitle,Customize,Customize,Section: settingsPage,16,,source
+settingsPage.deletePreset,Delete,Delete,Section: settingsPage,12,,source
+settingsPage.discardConfirm,Discard your unsaved changes?,Discard your unsaved changes?,Section: settingsPage,42,,source
+settingsPage.duplicatePreset,Duplicate,Duplicate,Section: settingsPage,16,,source
+settingsPage.exportPreset,Export,Export,Section: settingsPage,12,,source
+settingsPage.favoriteAdd,Add to favorites,Add to favorites,Section: settingsPage,25,,source
+settingsPage.favoriteRemove,Remove from favorites,Remove from favorites,Section: settingsPage,32,,source
+settingsPage.favoritesOnly,Favorites only,Favorites only,Section: settingsPage,23,,source
+settingsPage.gameplayHelp,Analysis options that also live in the quick settings drawer.,Analysis options that also live in the quick settings drawer.,Section: settingsPage,84,,source
+settingsPage.gradientAngle,Angle,Angle,Section: settingsPage,11,,source
+settingsPage.gradientFrom,From,From,Section: settingsPage,10,,source
+settingsPage.gradientTo,To,To,Section: settingsPage,7,,source
+settingsPage.highlightRing,Ring,Ring,Section: settingsPage,10,,source
+settingsPage.highlightSolid,Solid square,Solid square,Section: settingsPage,20,,source
+settingsPage.highlightStyle,Last-move highlight,Last-move highlight,Section: settingsPage,29,,source
+settingsPage.hintsDots,Dots,Dots,Section: settingsPage,10,,source
+settingsPage.hintsNone,None,None,Section: settingsPage,10,,source
+settingsPage.hintsRings,Rings,Rings,Section: settingsPage,11,,source
+settingsPage.imageFailed,That image could not be read.,That image could not be read.,Section: settingsPage,42,,source
+settingsPage.imageHint,"PNG, JPEG or WebP, up to 5 MB. Stored only on this device — never uploaded.","PNG, JPEG or WebP, up to 5 MB. Stored only on this device — never uploaded.",Section: settingsPage,102,,source
+settingsPage.imageStored,Image stored on this device.,Image stored on this device.,Section: settingsPage,41,,source
+settingsPage.imageTooLarge,That image is over 5 MB.,That image is over 5 MB.,Section: settingsPage,36,,source
+settingsPage.imageWrongType,"Please choose a PNG, JPEG or WebP image.","Please choose a PNG, JPEG or WebP image.",Section: settingsPage,56,,source
+settingsPage.importError,That file is not a valid preset.,That file is not a valid preset.,Section: settingsPage,46,,source
+settingsPage.importPartial,Preset imported — some unknown items were replaced with defaults.,Preset imported — some unknown items were replaced with defaults.,Section: settingsPage,89,,source
+settingsPage.importPreset,Import preset,Import preset,Section: settingsPage,21,,source
+settingsPage.importPresetLabel,Import a preset JSON file,Import a preset JSON file,Section: settingsPage,37,,source
+settingsPage.importSuccess,Preset imported.,Preset imported.,Section: settingsPage,25,,source
+settingsPage.interfaceHelp,App-wide appearance.,App-wide appearance.,Section: settingsPage,30,,source
+settingsPage.languageHelp,Language for the whole app. Non-English translations are machine-assisted.,Language for the whole app. Non-English translations are machine-assisted.,Section: settingsPage,101,,source
+settingsPage.lowPowerBackgrounds,Reduce background motion,Reduce background motion,Section: settingsPage,36,,source
+settingsPage.lowReadabilityBadge,Lower readability,Lower readability,Section: settingsPage,27,,source
+settingsPage.moveHints,Move hints,Move hints,Section: settingsPage,17,,source
+settingsPage.myPresets,My presets,My presets,Section: settingsPage,17,,source
+settingsPage.navAccessibility,Accessibility,Accessibility,Section: settingsPage,21,,source
+settingsPage.navBoardPieces,Board & Pieces,Board & Pieces,Section: settingsPage,23,,source
+settingsPage.navGameplay,Gameplay,Gameplay,Section: settingsPage,15,,source
+settingsPage.navInterface,Interface,Interface,Section: settingsPage,16,,source
+settingsPage.navLabel,Settings sections,Settings sections,Section: settingsPage,27,,source
+settingsPage.navLanguage,Language,Language,Section: settingsPage,15,,source
+settingsPage.navSounds,Sounds,Sounds,Section: settingsPage,12,,source
+settingsPage.noResultsForFilter,Nothing matches this filter yet.,Nothing matches this filter yet.,Section: settingsPage,46,,source
+settingsPage.noUserPresets,"No custom presets yet — tune the board, then save it as a preset.","No custom presets yet — tune the board, then save it as a preset.",Section: settingsPage,89,,source
+settingsPage.originalArtNote,"The Classic pieces are by Colin M.L. Burnett. All other boards, pieces and backgrounds are original artwork made for this project.","The Classic pieces are by Colin M.L. Burnett. All other boards, pieces and backgrounds are original artwork made for this project.",Section: settingsPage,,,source
+settingsPage.presetApplied,Preset applied — review and Save to keep it.,Preset applied — review and Save to keep it.,Section: settingsPage,62,,source
+settingsPage.presetNameLabel,Preset name,Preset name,Section: settingsPage,19,,source
+settingsPage.presetNamePlaceholder,e.g. My tournament look,e.g. My tournament look,Section: settingsPage,34,,source
+settingsPage.presetsHelp,"A preset changes the board, pieces, background, sounds and animation together. Your other settings stay as they are.","A preset changes the board, pieces, background, sounds and animation together. Your other settings stay as they are.",Section: settingsPage,,,source
+settingsPage.preview,Preview,Preview,Section: settingsPage,14,,source
+settingsPage.randomizeAfterGame,Randomize after every game,Randomize after every game,Section: settingsPage,38,,source
+settingsPage.removeImage,Remove image,Remove image,Section: settingsPage,20,,source
+settingsPage.renamePreset,Rename,Rename,Section: settingsPage,12,,source
+settingsPage.resetDefaults,Reset to defaults,Reset to defaults,Section: settingsPage,27,,source
+settingsPage.resetHelp,"Language, favorites and your own presets are kept.","Language, favorites and your own presets are kept.",Section: settingsPage,69,,source
+settingsPage.resetNotice,Default settings are filled in. Press Save to keep them or Cancel to go back.,Default settings are filled in. Press Save to keep them or Cancel to go back.,Section: settingsPage,105,,source
+settingsPage.samplePresets,Sample presets,Sample presets,Section: settingsPage,23,,source
+settingsPage.save,Save,Save,Section: settingsPage,10,,source
+settingsPage.saveCurrentAsPreset,Save current as preset,Save current as preset,Section: settingsPage,33,,source
+settingsPage.saved,Settings saved.,Settings saved.,Section: settingsPage,24,,source
+settingsPage.scrimLabel,Readability overlay,Readability overlay,Section: settingsPage,29,,source
+settingsPage.searchLabel,Search settings,Search settings,Section: settingsPage,24,,source
+settingsPage.searchNoResults,No settings match your search.,No settings match your search.,Section: settingsPage,43,,source
+settingsPage.searchPlaceholder,Search settings…,Search settings…,Section: settingsPage,25,,source
+settingsPage.searchThemes,Search themes…,Search themes…,Section: settingsPage,23,,source
+settingsPage.searchThemesLabel,Search themes,Search themes,Section: settingsPage,21,,source
+settingsPage.selectedBadge,Selected,Selected,Section: settingsPage,15,,source
+settingsPage.showAll,Show all {count},Show all {count},Section: settingsPage,25,,source
+settingsPage.showCoordinates,Show board coordinates,Show board coordinates,Section: settingsPage,33,,source
+settingsPage.soundTheme,Sound theme,Sound theme,Section: settingsPage,19,,source
+settingsPage.soundVolume,Sound volume,Sound volume,Section: settingsPage,20,,source
+settingsPage.soundsHelp,Move sounds play during review and in the board editor.,Move sounds play during review and in the board editor.,Section: settingsPage,76,,source
+settingsPage.speedFast,Fast,Fast,Section: settingsPage,10,,source
+settingsPage.speedNormal,Normal,Normal,Section: settingsPage,12,,source
+settingsPage.speedOff,Off,Off,Section: settingsPage,8,,source
+settingsPage.speedSlow,Slow,Slow,Section: settingsPage,10,,source
+settingsPage.surpriseMe,Surprise me,Surprise me,Section: settingsPage,19,,source
+settingsPage.tabBackground,Background,Background,Section: settingsPage,17,,source
+settingsPage.tabBoards,Boards,Boards,Section: settingsPage,12,,source
+settingsPage.tabPieces,Pieces,Pieces,Section: settingsPage,12,,source
+settingsPage.tabPresets,Presets,Presets,Section: settingsPage,14,,source
+settingsPage.tabsLabel,Board and pieces settings,Board and pieces settings,Section: settingsPage,37,,source
+settingsPage.testSound,Test,Test,Section: settingsPage,10,,source
+settingsPage.title,Settings,Settings,Section: settingsPage,15,,source
+settingsPage.unsavedChanges,You have unsaved changes.,You have unsaved changes.,Section: settingsPage,37,,source
+settingsPage.uploadImage,Choose image…,Choose image…,Section: settingsPage,21,,source
 summary.accuracyLabel,Accuracy,Accuracy,"Review summary panel (accuracy, classifications)",15,,source
 summary.accuracyPercent,Accuracy {value} percent,Accuracy {value} percent,"Review summary panel (accuracy, classifications)",36,,source
 summary.accuracyUnavailable,Accuracy unavailable,Accuracy unavailable,"Review summary panel (accuracy, classifications)",30,,source
@@ -495,6 +635,7 @@ summary.classificationSummary,Move classification summary,Move classification su
 summary.eplBarJump,Move {move} {san}: expected points lost {epl}. Jump to this move.,Move {move} {san}: expected points lost {epl}. Jump to this move.,"Review summary panel (accuracy, classifications)",89,,source
 summary.eplBarLabel,Move {move} {san}: expected points lost {epl},Move {move} {san}: expected points lost {epl},"Review summary panel (accuracy, classifications)",63,,source
 summary.eplBars,EPL bars,EPL bars,"Review summary panel (accuracy, classifications)",15,,source
+summary.eplHelp,"A taller bar is a bigger mistake. Light bars are White, dark bars are Black. Click a bar to see the move.","A taller bar is a bigger mistake. Light bars are White, dark bars are Black. Click a bar to see the move.","Review summary panel (accuracy, classifications)",,,source
 summary.eplPerMove,Expected points lost per move,Expected points lost per move,"Review summary panel (accuracy, classifications)",42,,source
 summary.filtering,Filtering: {label} — click the row again to clear.,Filtering: {label} — click the row again to clear.,"Review summary panel (accuracy, classifications)",69,,source
 summary.gameStatistics,Game statistics,Game statistics,"Review summary panel (accuracy, classifications)",24,,source
@@ -542,15 +683,170 @@ termination.finalResult,Final result: {result},Final result: {result},Game-endin
 termination.parseErrorBody.one,"The move ""{san}"" is not legal in that position, so only the first move could be read. You can analyze the valid part of the game.","The move ""{san}"" is not legal in that position, so only the first move could be read. You can analyze the valid part of the game.","Game-ending banners — plural form ""one""",,,source
 termination.parseErrorBody.other,"The move ""{san}"" is not legal in that position, so only the first {count} moves could be read. You can analyze the valid part of the game.","The move ""{san}"" is not legal in that position, so only the first {count} moves could be read. You can analyze the valid part of the game.","Game-ending banners — plural form ""other""",,,source
 termination.parseErrorTitle,This PGN stopped at ply {ply},This PGN stopped at ply {ply},Game-ending banners,42,,source
+themes.animations.arcade,Arcade,Arcade,Section: themes,12,,source
+themes.animations.off,Off,Off,Section: themes,8,,source
+themes.animations.slide,Slide,Slide,Section: themes,11,,source
+themes.animations.spring,Spring,Spring,Section: themes,12,,source
+themes.backgrounds.8-bit,8-Bit,8-Bit,Section: themes,11,,source
+themes.backgrounds.bubblegum,Bubblegum,Bubblegum,Section: themes,16,,source
+themes.backgrounds.charcoal,Charcoal,Charcoal,Section: themes,15,,source
+themes.backgrounds.classic,Classic,Classic,Section: themes,14,,source
+themes.backgrounds.confetti,Confetti,Confetti,Section: themes,15,,source
+themes.backgrounds.cosmos,Cosmos,Cosmos,Section: themes,12,,source
+themes.backgrounds.custom-color,Custom Color,Custom Color,Section: themes,20,,source
+themes.backgrounds.custom-gradient,Custom Gradient,Custom Gradient,Section: themes,24,,source
+themes.backgrounds.custom-image,Custom Image,Custom Image,Section: themes,20,,source
+themes.backgrounds.felt,Felt,Felt,Section: themes,10,,source
+themes.backgrounds.forest,Forest,Forest,Section: themes,12,,source
+themes.backgrounds.glass,Glass,Glass,Section: themes,11,,source
+themes.backgrounds.gothic,Gothic,Gothic,Section: themes,12,,source
+themes.backgrounds.graffiti,Graffiti,Graffiti,Section: themes,15,,source
+themes.backgrounds.icy-sea,Icy Sea,Icy Sea,Section: themes,14,,source
+themes.backgrounds.light,Light,Light,Section: themes,11,,source
+themes.backgrounds.marble,Marble,Marble,Section: themes,12,,source
+themes.backgrounds.metal,Metal,Metal,Section: themes,11,,source
+themes.backgrounds.midnight,Midnight Blue,Midnight Blue,Section: themes,21,,source
+themes.backgrounds.nature,Nature,Nature,Section: themes,12,,source
+themes.backgrounds.neon-grid,Neon Grid,Neon Grid,Section: themes,16,,source
+themes.backgrounds.newspaper,Newspaper,Newspaper,Section: themes,16,,source
+themes.backgrounds.ocean,Ocean,Ocean,Section: themes,11,,source
+themes.backgrounds.paper,Paper,Paper,Section: themes,11,,source
+themes.backgrounds.space,Space,Space,Section: themes,11,,source
+themes.backgrounds.standard,Standard,Standard,Section: themes,15,,source
+themes.backgrounds.stone,Stone,Stone,Section: themes,11,,source
+themes.backgrounds.wood,Wood,Wood,Section: themes,10,,source
+themes.boards.8-bit,8-Bit,8-Bit,Section: themes,11,,source
+themes.boards.blue,Blue,Blue,Section: themes,10,,source
+themes.boards.blueprint,Blueprint,Blueprint,Section: themes,16,,source
+themes.boards.brown,Brown,Brown,Section: themes,11,,source
+themes.boards.bubblegum,Bubblegum,Bubblegum,Section: themes,16,,source
+themes.boards.burled-wood,Burled Wood,Burled Wood,Section: themes,19,,source
+themes.boards.checkers,Checkers,Checkers,Section: themes,15,,source
+themes.boards.contrast,High Contrast,High Contrast,Section: themes,21,,source
+themes.boards.dark-green,Dark Green,Dark Green,Section: themes,17,,source
+themes.boards.dark-wood,Dark Wood,Dark Wood,Section: themes,16,,source
+themes.boards.glass,Glass,Glass,Section: themes,11,,source
+themes.boards.glitter,Glitter,Glitter,Section: themes,14,,source
+themes.boards.green,Green,Green,Section: themes,11,,source
+themes.boards.grey,Grey,Grey,Section: themes,10,,source
+themes.boards.icy-sea,Icy Sea,Icy Sea,Section: themes,14,,source
+themes.boards.marble,Marble,Marble,Section: themes,12,,source
+themes.boards.marble-dark,Marble Dark,Marble Dark,Section: themes,19,,source
+themes.boards.metal,Metal,Metal,Section: themes,11,,source
+themes.boards.neon,Neon,Neon,Section: themes,10,,source
+themes.boards.newspaper,Newspaper,Newspaper,Section: themes,16,,source
+themes.boards.orange,Orange,Orange,Section: themes,12,,source
+themes.boards.overlay,Overlay,Overlay,Section: themes,14,,source
+themes.boards.parchment,Parchment,Parchment,Section: themes,16,,source
+themes.boards.pink,Pink,Pink,Section: themes,10,,source
+themes.boards.purple,Purple,Purple,Section: themes,12,,source
+themes.boards.red,Red,Red,Section: themes,8,,source
+themes.boards.sand,Sand,Sand,Section: themes,10,,source
+themes.boards.sandstone,Sandstone,Sandstone,Section: themes,16,,source
+themes.boards.sky,Sky,Sky,Section: themes,8,,source
+themes.boards.stone,Stone,Stone,Section: themes,11,,source
+themes.boards.teal,Teal,Teal,Section: themes,10,,source
+themes.boards.translucent,Translucent,Translucent,Section: themes,19,,source
+themes.boards.walnut,Walnut,Walnut,Section: themes,12,,source
+themes.boards.wood,Wood,Wood,Section: themes,10,,source
+themes.categories.accessibility,Accessibility,Accessibility,Section: themes,21,,source
+themes.categories.all,All,All,Section: themes,8,,source
+themes.categories.classic,Classic,Classic,Section: themes,14,,source
+themes.categories.custom,Custom,Custom,Section: themes,12,,source
+themes.categories.fun,Fun & fantasy,Fun & fantasy,Section: themes,21,,source
+themes.categories.material,Material looks,Material looks,Section: themes,23,,source
+themes.categories.modern,Modern,Modern,Section: themes,12,,source
+themes.categories.paper,Paper & print,Paper & print,Section: themes,21,,source
+themes.categories.pixel,Pixel & retro,Pixel & retro,Section: themes,21,,source
+themes.categories.plain,Plain,Plain,Section: themes,11,,source
+themes.categories.playful,Playful & bold,Playful & bold,Section: themes,23,,source
+themes.categories.polished,Polished materials,Polished materials,Section: themes,28,,source
+themes.categories.scenic,Scenic & stylized,Scenic & stylized,Section: themes,27,,source
+themes.categories.shape,Shape-based,Shape-based,Section: themes,19,,source
+themes.categories.solid,Solid colors,Solid colors,Section: themes,20,,source
+themes.categories.texture,Textures,Textures,Section: themes,15,,source
+themes.categories.traditional,Traditional,Traditional,Section: themes,19,,source
+themes.categories.wood,Wood & natural,Wood & natural,Section: themes,23,,source
+themes.pieces.3d-look,3D Look,3D Look,Section: themes,14,,source
+themes.pieces.8bit,8-Bit,8-Bit,Section: themes,11,,source
+themes.pieces.animals,Animals,Animals,Section: themes,14,,source
+themes.pieces.arcade,Arcade,Arcade,Section: themes,12,,source
+themes.pieces.bases,Bases,Bases,Section: themes,11,,source
+themes.pieces.bubblegum,Bubblegum,Bubblegum,Section: themes,16,,source
+themes.pieces.cases,Cases,Cases,Section: themes,11,,source
+themes.pieces.cburnett,Classic,Classic,Section: themes,14,,source
+themes.pieces.club,Club,Club,Section: themes,10,,source
+themes.pieces.colorblind-safe,Colorblind Safe,Colorblind Safe,Section: themes,24,,source
+themes.pieces.dash,Dash,Dash,Section: themes,10,,source
+themes.pieces.figurine,Figurine,Figurine,Section: themes,15,,source
+themes.pieces.glass,Glass,Glass,Section: themes,11,,source
+themes.pieces.gothic,Gothic,Gothic,Section: themes,12,,source
+themes.pieces.graffiti,Graffiti,Graffiti,Section: themes,15,,source
+themes.pieces.high-contrast,High Contrast,High Contrast,Section: themes,21,,source
+themes.pieces.icy,Icy,Icy,Section: themes,8,,source
+themes.pieces.large,Large,Large,Section: themes,11,,source
+themes.pieces.letters,Letters,Letters,Section: themes,14,,source
+themes.pieces.lolz,Lolz,Lolz,Section: themes,10,,source
+themes.pieces.marble,Marble,Marble,Section: themes,12,,source
+themes.pieces.medieval,Medieval,Medieval,Section: themes,15,,source
+themes.pieces.metal,Metal,Metal,Section: themes,11,,source
+themes.pieces.minimal,Minimal,Minimal,Section: themes,14,,source
+themes.pieces.modern-soft,Modern Soft,Modern Soft,Section: themes,19,,source
+themes.pieces.nature,Nature,Nature,Section: themes,12,,source
+themes.pieces.neo,Neo,Neo,Section: themes,8,,source
+themes.pieces.neon,Neon,Neon,Section: themes,10,,source
+themes.pieces.newspaper,Newspaper,Newspaper,Section: themes,16,,source
+themes.pieces.outline,Outline,Outline,Section: themes,14,,source
+themes.pieces.space,Space,Space,Section: themes,11,,source
+themes.pieces.staunton,Staunton,Staunton,Section: themes,15,,source
+themes.pieces.staunton-wood,Staunton Wood,Staunton Wood,Section: themes,21,,source
+themes.pieces.symbols,Symbols,Symbols,Section: themes,14,,source
+themes.pieces.tigers,Tigers,Tigers,Section: themes,12,,source
+themes.pieces.wood,Wood,Wood,Section: themes,10,,source
+themes.presets.8bit-arcade,8-Bit Arcade,8-Bit Arcade,Section: themes,20,,source
+themes.presets.bubblegum,Bubblegum,Bubblegum,Section: themes,16,,source
+themes.presets.burled-study,Burled Study,Burled Study,Section: themes,20,,source
+themes.presets.classic-green,Classic Green,Classic Green,Section: themes,21,,source
+themes.presets.colorblind-safe,Colorblind Safe,Colorblind Safe,Section: themes,24,,source
+themes.presets.cosmos,Cosmos,Cosmos,Section: themes,12,,source
+themes.presets.dark-tournament,Dark Tournament,Dark Tournament,Section: themes,24,,source
+themes.presets.focus,Focus,Focus,Section: themes,11,,source
+themes.presets.glass-night,Glass Night,Glass Night,Section: themes,19,,source
+themes.presets.gothic-castle,Gothic Castle,Gothic Castle,Section: themes,21,,source
+themes.presets.high-contrast,High Contrast,High Contrast,Section: themes,21,,source
+themes.presets.icy-sea,Icy Sea,Icy Sea,Section: themes,14,,source
+themes.presets.marble-hall,Marble Hall,Marble Hall,Section: themes,19,,source
+themes.presets.midnight-blue,Midnight Blue,Midnight Blue,Section: themes,21,,source
+themes.presets.minimal-light,Minimal Light,Minimal Light,Section: themes,21,,source
+themes.presets.neon-arcade,Neon Arcade,Neon Arcade,Section: themes,19,,source
+themes.presets.newspaper-print,Newspaper Print,Newspaper Print,Section: themes,24,,source
+themes.presets.ocean-breeze,Ocean Breeze,Ocean Breeze,Section: themes,20,,source
+themes.presets.parchment,Parchment,Parchment,Section: themes,16,,source
+themes.presets.space-voyage,Space Voyage,Space Voyage,Section: themes,20,,source
+themes.presets.walnut-library,Walnut Library,Walnut Library,Section: themes,23,,source
+themes.presets.warm-wood,Warm Wood,Warm Wood,Section: themes,16,,source
+themes.sounds.arcade,Arcade,Arcade,Section: themes,12,,source
+themes.sounds.glass,Glass,Glass,Section: themes,11,,source
+themes.sounds.marble,Marble,Marble,Section: themes,12,,source
+themes.sounds.metal,Metal,Metal,Section: themes,11,,source
+themes.sounds.playful,Playful,Playful,Section: themes,14,,source
+themes.sounds.silent,Silent,Silent,Section: themes,12,,source
+themes.sounds.soft,Soft,Soft,Section: themes,10,,source
+themes.sounds.standard,Standard,Standard,Section: themes,15,,source
 vision.analyzePosition,Analyze this position,Analyze this position,Screenshot import flow,32,,source
+vision.assumptionCastling,Castling: assumed possible wherever king and rook stand on their home squares. Turn it off if one of them has already moved.,Castling: assumed possible wherever king and rook stand on their home squares. Turn it off if one of them has already moved.,Screenshot import flow,,,source
+vision.assumptionHistory,"Earlier moves: unknown. En passant, repetition and the fifty-move count are left out, and only this single position is analyzed, not the game.","Earlier moves: unknown. En passant, repetition and the fifty-move count are left out, and only this single position is analyzed, not the game.",Screenshot import flow,,,source
+vision.assumptionTurn,Side to move: please choose it below.,Side to move: please choose it below.,Screenshot import flow,53,,source
+vision.assumptionsTitle,What a screenshot cannot show,What a screenshot cannot show,Screenshot import flow,42,,source
 vision.betaLabel,Beta,Beta,Screenshot import flow,10,,source
 vision.canvasUnavailable,Canvas 2D is not available in this browser.,Canvas 2D is not available in this browser.,Screenshot import flow,60,,source
 vision.chooseScreenshot,Choose screenshot…,Choose screenshot…,Screenshot import flow,28,,source
 vision.confidenceLabel,Recognition confidence:,Recognition confidence:,Screenshot import flow,34,,source
 vision.confidenceMeta,(mean of the 64 square confidences · took {seconds}s · {side} at the bottom),(mean of the 64 square confidences · took {seconds}s · {side} at the bottom),Screenshot import flow,103,,source
 vision.couldNotLoadArtwork,Could not load piece artwork ({set}/{key}).,Could not load piece artwork ({set}/{key}).,Screenshot import flow,60,,source
+vision.fileTooLarge,The file is too large (the limit is {size} MB).,The file is too large (the limit is {size} MB).,Screenshot import flow,66,,source
 vision.importIntro,Upload a screenshot of a chess board and the position is recognized on this device by template matching against this app's own piece sets — then you review and fix it square-by-square before anything is analyzed.,Upload a screenshot of a chess board and the position is recognized on this device by template matching against this app's own piece sets — then you review and fix it square-by-square before anything is analyzed.,Screenshot import flow,,,source
-vision.importIntroTail,": recognition runs locally in a Web Worker, with no uploads and no network calls.",": recognition runs locally in a Web Worker, with no uploads and no network calls.",Screenshot import flow,110,,source
+vision.importIntroTail,": recognition runs locally in a Web Worker, and the picture is never uploaded.",": recognition runs locally in a Web Worker, and the picture is never uploaded.",Screenshot import flow,106,,source
 vision.importTitle,Import from a screenshot,Import from a screenshot,Screenshot import flow,36,,source
 vision.kingsAdjacent,"The two kings are next to each other, which is never legal.","The two kings are next to each other, which is never legal.",Screenshot import flow,81,,source
 vision.lowConfidence,"Recognition confidence is low — check every highlighted square against your screenshot before analyzing. Orange rings mark the least certain squares, yellow rings uncertain ones.","Recognition confidence is low — check every highlighted square against your screenshot before analyzing. Orange rings mark the least certain squares, yellow rings uncertain ones.",Screenshot import flow,,,source
@@ -565,7 +861,6 @@ vision.noBoardBody,"Recognition works best on screenshots when the board fills m
 vision.noBoardTitle,No board could be detected in this image.,No board could be detected in this image.,Screenshot import flow,58,,source
 vision.openEditorManual,Open board editor to set up a position manually,Open board editor to set up a position manually,Screenshot import flow,66,,source
 vision.pawnOnSquare,A pawn cannot stand on {square} (rank {rank}).,A pawn cannot stand on {square} (rank {rank}).,Screenshot import flow,64,,source
-vision.positionProblems,The recognized position has problems:,The recognized position has problems:,Screenshot import flow,53,,source
 vision.recognitionFailedPrefix,Recognition failed:,Recognition failed:,Screenshot import flow,29,,source
 vision.recognitionFailedSuffix,You can still set a position up with the board editor.,You can still set a position up with the board editor.,Screenshot import flow,75,,source
 vision.recognitionFailedUnexpected,Recognition failed unexpectedly.,Recognition failed unexpectedly.,Screenshot import flow,46,,source
@@ -576,10 +871,13 @@ vision.stageDetecting,Detecting the board…,Detecting the board…,Screenshot i
 vision.stageLoadingPieces,Loading piece templates…,Loading piece templates…,Screenshot import flow,36,,source
 vision.stageRecognizing,Recognizing pieces…,Recognizing pieces…,Screenshot import flow,29,,source
 vision.startOver,Start over,Start over,Screenshot import flow,17,,source
-vision.swapHint,Screenshots are assumed to show White at the bottom — swap if yours shows Black at the bottom. Side to move and castling rights are set in the editor (castling was inferred from the king/rook squares).,Screenshots are assumed to show White at the bottom — swap if yours shows Black at the bottom. Side to move and castling rights are set in the editor (castling was inferred from the king/rook squares).,Screenshot import flow,,,source
+vision.swapHint,Screenshots are assumed to show White at the bottom — swap if yours shows Black at the bottom.,Screenshots are assumed to show White at the bottom — swap if yours shows Black at the bottom.,Screenshot import flow,127,,source
 vision.swapOrientation,Swap orientation (rotate board 180°),Swap orientation (rotate board 180°),Screenshot import flow,51,,source
 vision.tooManyPawns,{side} has {count} pawns — a side never has more than 8.,{side} has {count} pawns — a side never has more than 8.,Screenshot import flow,77,,source
 vision.tooManyPieces,{side} has {count} pieces — more than the 16 a side starts with.,{side} has {count} pieces — more than the 16 a side starts with.,Screenshot import flow,88,,source
+vision.tooManyPixels,The image is too large (the limit is {size} megapixels). Crop it to the board.,The image is too large (the limit is {size} megapixels). Crop it to the board.,Screenshot import flow,106,,source
+vision.unreadableImage,The image could not be opened. It may be damaged.,The image could not be opened. It may be damaged.,Screenshot import flow,68,,source
+vision.unsupportedType,"This file type is not supported. Use a PNG, JPEG, WebP, GIF, BMP or AVIF image.","This file type is not supported. Use a PNG, JPEG, WebP, GIF, BMP or AVIF image.",Screenshot import flow,107,,source
 vision.uploadedAlt,Uploaded board screenshot: {name},Uploaded board screenshot: {name},Screenshot import flow,47,,source
 vision.uploadedAltPlain,Uploaded board screenshot,Uploaded board screenshot,Screenshot import flow,37,,source
 vision.workerFailed,The recognition worker failed to start.,The recognition worker failed to start.,Screenshot import flow,55,,source

@@ -163,6 +163,9 @@ export const DEPTH_PRESETS = {
 // depth, and the last book position is verified at the full budget — see
 // src/engine/budget.ts (bookProfileFor) and budgetRules.mjs.
 
+/** Largest PGN text or file the input screen accepts. */
+export const MAX_PGN_MB = 2;
+
 /** IndexedDB position-cache LRU cap (spec 5.3). */
 export const CACHE_MAX_ENTRIES = 50000;
 

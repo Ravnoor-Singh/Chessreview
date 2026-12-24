@@ -10,7 +10,7 @@
 // With --write, the samples are saved to
 // tests/fixtures/rating-dataset/dataset.json (the committed evidence
 // behind the app's qualitative performance band — see
-// src/analysis/rating.ts and README "How accuracy is computed").
+// src/analysis/rating.ts and docs/ANALYSIS.md).
 //
 // Measured on the committed dataset (250 games, 493 samples, ratings
 // 949–3362): best model (OLS on accuracy + ACPL + accuracy²) residual
@@ -122,7 +122,7 @@ if (write) {
   const out = {
     description:
       'Rating-vs-(accuracy, ACPL) dataset from Lichess analysed games (Prompt 5, requirement 3). ' +
-      'Evidence for the qualitative-rating decision: see README "How accuracy is computed". ' +
+      'Evidence for the qualitative-rating decision: see docs/ANALYSIS.md. ' +
       'Regenerate with scripts/make-rating-dataset.mjs.',
     source:
       'GET https://lichess.org/api/games/user/{username}?analysed=true&accuracy=true for users ' +

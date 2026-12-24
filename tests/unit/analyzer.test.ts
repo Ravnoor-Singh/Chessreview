@@ -97,6 +97,14 @@ const SCHOLARS_MATE = `[Event "Test"]
 1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7# 1-0
 `;
 
+describe('analyzeGame — engine without an answer', () => {
+  it('fails instead of scoring the position 0.0', async () => {
+    const client = new FakeClient(new Map());
+    client.analyze = async () => ({ best: '', lines: [], stopped: false });
+    await expect(run(SCHOLARS_MATE, client)).rejects.toThrow('Analysis failed.');
+  });
+});
+
 describe('analyzeGame — terminal positions', () => {
   it('never searches a terminal (checkmate) position and scores it exactly', async () => {
     const client = new FakeClient(new Map());
@@ -366,4 +374,15 @@ describe('analyzeGame — Round 2 depth alignment', () => {
     expect(callsAfter[1].depth).toBe(18);
     expect(callsAfter[1].movetimeMs).toBe(3000);
   });
+});
+
+it('average loss: a side that keeps its advantage loses nothing, a blunder costs what it drops', async () => {
+  const pgn = '[Event "T"]\n[Result "*"]\n\n1. e4 e5 2. Nf3 Nc6 *\n';
+  const { fens } = parsePgn(pgn)[0];
+  // White is a pawn up until 2. Nf3, which gives 4 pawns away.
+  const forWhite = [100, 100, 100, -300, -300];
+  const scores = new Map(fens.map((fen, i) => [fen, i % 2 ? -forWhite[i] : forWhite[i]]));
+  const review = await run(pgn, new FakeClient(scores));
+  expect(review.plies.map((p) => p.evalWhiteCp)).toEqual(forWhite);
+  expect(review.acpl).toEqual({ white: 200, black: 0 });
 });

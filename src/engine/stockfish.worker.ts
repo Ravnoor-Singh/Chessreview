@@ -34,8 +34,14 @@ import {
   resolveEngineUrls,
   type EngineBuildPreference,
 } from './engineManifest';
+import { reportProblem } from '@/lib/problems';
 import { EngineLoadError, type EngineBuildFailure } from './engineErrors';
-import { loadEngineManifest, prepareEngineBuild, type LoadProgressFn } from './engineLoader';
+import {
+  loadEngineManifest,
+  prepareEngineBuild,
+  type LoadProgressFn,
+  type PreparedEngine,
+} from './engineLoader';
 
 export type EngineRequest =
   | { type: 'init' }
@@ -162,11 +168,10 @@ export function selectEngineBuild(env: EngineEnv): EngineBuildChoice {
 }
 
 /**
- * Construct the engine worker for a choice. Same-origin bases use the direct
- * URL (the proven path). Cross-origin bases (CDN) cannot be constructed
- * directly in some browsers, so a same-origin Blob wrapper worker
- * `importScripts` the engine script and carries the WASM URL in its location
- * hash, which is how the packaged builds resolve their .wasm.
+ * Construct the engine worker for a choice. The WASM URL travels in the
+ * location hash, which is where the packaged builds look for it. Cross-origin
+ * bases (CDN) cannot be constructed directly in some browsers, so there a
+ * same-origin Blob wrapper worker `importScripts` the engine script.
  */
 export function createEngineWorker(choice: EngineBuildChoice): Worker {
   if (isCrossOriginEngineBase(choice.baseUrl)) {
@@ -174,8 +179,11 @@ export function createEngineWorker(choice: EngineBuildChoice): Worker {
     const blobUrl = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));
     return new Worker(`${blobUrl}#${encodeURIComponent(choice.wasmUrl)}`);
   }
-  return new Worker(choice.jsUrl);
+  return new Worker(`${choice.jsUrl}#${encodeURIComponent(choice.wasmUrl)}`);
 }
+
+/** Builds verified in this page, by file URL: pool workers reuse the bytes. */
+const preparedBuilds = new Map<string, PreparedEngine>();
 
 export interface EngineInitResult {
   engineName: string;
@@ -196,6 +204,7 @@ interface ActiveSearch {
   stopping: boolean;
   done: Promise<{ best: string; ponder?: string; lines: EngineLine[]; stopped: boolean }>;
   resolve: (r: { best: string; ponder?: string; lines: EngineLine[]; stopped: boolean }) => void;
+  reject: (e: Error) => void;
   onInfo?: (lines: EngineLine[], depth: number, nodes: number, nps: number) => void;
 }
 
@@ -222,6 +231,8 @@ export class StockfishClient {
   baseUrl: string | null = null;
   /** WASM download progress (0–100, or null when indeterminate) during init. */
   onLoadProgress: LoadProgressFn | null = null;
+  /** Aborting it cancels the download during init (init rejects with AbortError). */
+  loadSignal: AbortSignal | null = null;
   /** Details of the build that actually started (for the footer). */
   buildFile = '';
   wasmFile = '';
@@ -281,13 +292,18 @@ export class StockfishClient {
     for (const mode of order) {
       const choice = mode === initial.mode ? initial : choiceForMode(mode, env);
       try {
-        const prepared = await prepareEngineBuild(
-          baseUrl,
-          mode,
-          this.onLoadProgress ?? undefined,
-          manifest,
-        );
-        await this.startWorker(choice);
+        const prepared =
+          preparedBuilds.get(choice.wasmUrl) ??
+          (await prepareEngineBuild(
+            baseUrl,
+            mode,
+            this.onLoadProgress ?? undefined,
+            manifest,
+            this.loadSignal,
+          ));
+        preparedBuilds.set(choice.wasmUrl, prepared);
+        this.loadSignal?.throwIfAborted();
+        await this.startWorker({ ...choice, wasmUrl: prepared.wasmUrl });
         this.buildFile = choice.jsFile;
         this.wasmFile = choice.wasmFile;
         this.wasmSize = prepared.wasmSize;
@@ -302,7 +318,9 @@ export class StockfishClient {
         return ready;
       } catch (e) {
         this.teardownWorker();
-        if (e instanceof EngineIntegrityError) throw e;
+        if (e instanceof EngineIntegrityError || this.loadSignal?.aborted) throw e;
+        // The visitor gets the next build, so nobody else would notice.
+        reportProblem('engine/fallback', e);
         failures.push({
           mode,
           file: choice.jsFile,
@@ -347,6 +365,11 @@ export class StockfishClient {
         this.uciOkWaiter = null;
         reject(err);
       } else {
+        // A crashed engine never answers again: fail its search, don't hang.
+        const active = this.active;
+        this.active = null;
+        this.teardownWorker();
+        active?.reject(err);
         this.emit({ type: 'error', message: err.message });
       }
     };
@@ -472,26 +495,38 @@ export class StockfishClient {
     if (!this.worker) throw new Error('Engine not initialized');
     // Never interleave searches: stop any running one and wait for its
     // bestmove so a stale bestmove can't be mistaken for this search's.
-    if (this.active) {
+    // `while`: another waiting caller may have started its search first.
+    while (this.active) {
       const prev = this.active;
       this.stop();
-      await prev.done;
+      await prev.done.catch(() => {});
     }
+    if (!this.worker) throw new Error('Engine not initialized');
     const id = `search-${++searchSeq}`;
     if (req.multiPv !== this.currentMultiPv) {
       this.setOption('MultiPV', req.multiPv);
       this.currentMultiPv = req.multiPv;
     }
     let resolveFn!: ActiveSearch['resolve'];
+    let rejectFn!: ActiveSearch['reject'];
     const done = new Promise<{
       best: string;
       ponder?: string;
       lines: EngineLine[];
       stopped: boolean;
-    }>((res) => {
+    }>((res, rej) => {
       resolveFn = res;
+      rejectFn = rej;
     });
-    this.active = { id, lines: [], stopping: false, done, resolve: resolveFn, onInfo };
+    this.active = {
+      id,
+      lines: [],
+      stopping: false,
+      done,
+      resolve: resolveFn,
+      reject: rejectFn,
+      onInfo,
+    };
     this.send(buildPositionCommand(req.fen, req.history));
     const movetime = req.movetimeMs ? ` movetime ${req.movetimeMs}` : '';
     this.send(`go depth ${req.depth}${movetime}`);

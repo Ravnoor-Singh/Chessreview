@@ -20,7 +20,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Chess } from 'chess.js';
 import { buildSync } from 'esbuild';
 
@@ -50,7 +50,7 @@ buildSync({
   alias: { '@': join(root, 'src') },
   logLevel: 'silent',
 });
-const { classifySnapshot } = await import(bundlePath);
+const { classifySnapshot } = await import(pathToFileURL(bundlePath));
 
 function positionsOf(pgn) {
   const chess = new Chess();

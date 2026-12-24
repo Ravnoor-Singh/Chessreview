@@ -17,8 +17,21 @@
 //
 // It must stay dependency-free and import-free so the inlining works.
 
-/** Bump on any SW/precache change; old app/runtime caches are dropped on activate. */
+/** Bump when the layout of the caches changes; content is covered by the stamps below. */
 const SW_VERSION = '1';
+
+/**
+ * Stamped by `scripts/build-sw.mjs`, like ENGINE_FINGERPRINT below: a hash of
+ * the files that precacheUrls() lists. They are served cache-first under
+ * names that never change, so a corrected file needs a new cache.
+ */
+const ASSETS_FINGERPRINT = 'fc0083701c344d2e';
+
+/**
+ * Stamped by `scripts/build-sw.mjs`: the release (see next.config.js). It
+ * makes sw.js differ between releases, which is what offers the update.
+ */
+const BUILD_ID = 'local';
 
 /**
  * Stockfish package version the dedicated engine cache is keyed by. MUST
@@ -57,8 +70,11 @@ const ENGINE_FINGERPRINT = '3ceda91bae3ddbd8';
  */
 const ENGINE_FILE_NAMES = ["stockfish-19-lite-single.js","stockfish-19-lite-single.wasm","stockfish-19-single.js","stockfish-19-single.wasm","stockfish-19.js","stockfish-19.wasm"];
 
-const APP_CACHE = 'chess-review-app-v' + SW_VERSION;
-const RUNTIME_CACHE = 'chess-review-runtime-v' + SW_VERSION;
+/** Pieces, openings, sounds, icons. */
+const APP_CACHE = 'chess-review-app-v' + SW_VERSION + '-' + ASSETS_FINGERPRINT;
+const RUNTIME_CACHE_PREFIX = 'chess-review-runtime-v';
+/** Pages and their scripts, styles and fonts. */
+const RUNTIME_CACHE = RUNTIME_CACHE_PREFIX + SW_VERSION + '-' + BUILD_ID;
 const ENGINE_CACHE_PREFIX = 'chess-review-sw-engine-v';
 /** The engine loader's own Cache API caches (cross-origin/CDN path only). */
 const LOADER_ENGINE_CACHE_PREFIX = 'chess-review-engine-v';
@@ -140,9 +156,16 @@ function engineEntriesToPurge(cachedUrls, currentFileNames) {
  * namespace that is not a current cache and not a loader engine cache
  * (the loader manages those itself; the Settings storage panel can clear
  * them explicitly). Stale SW engine caches for old versions ARE deleted.
+ * The newest earlier runtime cache stays: until this worker took over, the
+ * old one stored the new release's lazily loaded files there (a language,
+ * for example). `existingNames` is in order of creation, as caches.keys() is.
  */
 function cachesToDelete(existingNames) {
   const keep = new Set(currentCacheNames());
+  const earlier = (existingNames || []).filter(
+    (name) => String(name).startsWith(RUNTIME_CACHE_PREFIX) && !keep.has(name),
+  );
+  keep.add(earlier[earlier.length - 1]);
   return (existingNames || []).filter(
     (name) =>
       typeof name === 'string' &&
@@ -209,16 +232,19 @@ const ICON_FILES = [
   'apple-touch-icon.png',
 ];
 
+/** Pages that open offline without having been visited. */
+const DOCUMENT_URLS = ['/', '/review', '/settings', '/privacy'];
+
 /**
  * URLs precached on install. The hashed /_next/static/* chunks are NOT
  * listed here (their names change every build) — the install handler in
- * build-sw.mjs discovers them from the served / and /review documents and
+ * build-sw.mjs discovers them from the served DOCUMENT_URLS and
  * precaches those too; anything still missed is runtime-cached cache-first
  * on first use. The ~95 MB engine WASM is NOT precached either (runtime-
  * cached in the dedicated engine cache on first analysis).
  */
 function precacheUrls() {
-  const urls = ['/', '/review', '/manifest.webmanifest'];
+  const urls = [...DOCUMENT_URLS, '/manifest.webmanifest'];
   for (const file of ICON_FILES) urls.push('/icons/' + file);
   for (const set of PIECE_SET_IDS) {
     for (const code of PIECE_CODES) urls.push('/pieces/' + set + '/' + code + '.svg');
@@ -271,7 +297,7 @@ function classifyRequest(rawUrl, options) {
  * tests/unit/sw-core.test.ts asserts the two are equal.
  */
 const SW_CONTENT_SECURITY_POLICY =
-  "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; font-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; connect-src 'self' https://lichess.org https://api.chess.com; media-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+  "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; font-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; connect-src 'self' blob: https://lichess.org https://api.chess.com; media-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
 
 /** Isolation headers every SW-served response must carry (see sw.js header). */
 const ISOLATION_HEADERS = {
@@ -320,75 +346,59 @@ function injectIsolationHeaders(response) {
 // (classification, cache names, header injection) come from swCore.
 // ---------------------------------------------------------------------------
 
-var PRECACHE_URLS = precacheUrls();
-
-async function precacheBuildAssets() {
-  // Hashed chunk names change every build, so they cannot be listed in
-  // swCore. Instead, discover the CURRENT build's assets from the served
-  // documents themselves: every /_next/static/* URL referenced by / and
-  // /review, plus url() assets (the self-hosted fonts) inside their CSS.
-  // Anything still missed (lazily loaded chunks) is runtime-cached on
-  // first use — see the README's one-visit caveat.
-  var runtime = await caches.open(RUNTIME_CACHE);
-  var assets = new Set();
-  var cssAssets = [];
-  for (var doc of ['/', '/review']) {
-    try {
-      var res = await fetch(doc);
-      if (!res.ok) continue;
-      var html = await res.text();
-      var re = new RegExp('(?:src|href)="(/_next/static/[^"]+)"', 'g');
-      var m;
-      while ((m = re.exec(html)) !== null) {
-        assets.add(m[1]);
-        if (m[1].endsWith('.css')) cssAssets.push(m[1]);
-      }
-    } catch (err) {
-      // Document unreachable — runtime caching will cover it later.
-    }
-  }
-  for (var css of cssAssets) {
-    try {
-      var cssRes = await fetch(css);
-      if (!cssRes.ok) continue;
-      var cssText = await cssRes.text();
-      var urlRe = new RegExp('url\((/?_next/static/[^)]+)\)', 'g');
-      var um;
-      while ((um = urlRe.exec(cssText)) !== null) {
-        assets.add(um[1].startsWith('/') ? um[1] : '/' + um[1]);
-      }
-    } catch (err) {
-      // Non-fatal.
-    }
-  }
+async function precacheFiles() {
+  // The cache is named after the content of these files, so one that is
+  // already there is current. no-cache: the HTTP cache may still hold the
+  // file of an earlier release under the same name.
+  var cache = await caches.open(APP_CACHE);
   await Promise.all(
-    Array.from(assets).map(async function (url) {
+    precacheUrls().map(async function (url) {
+      if (DOCUMENT_URLS.includes(url) || (await cache.match(url))) return;
       try {
-        await runtime.add(url);
+        await cache.add(new Request(url, { cache: 'no-cache' }));
       } catch (err) {
-        // Non-fatal: runtime cache-first populates on first real request.
+        // One missing picture must not fail the install: the runtime cache
+        // fills it on first use.
       }
     }),
   );
 }
 
-self.addEventListener('install', function (event) {
-  event.waitUntil(
-    (async function () {
-      var cache = await caches.open(APP_CACHE);
-      // Add one by one: a single 404 must not fail the whole install.
-      await Promise.all(
-        PRECACHE_URLS.map(async function (url) {
-          try {
-            await cache.add(url);
-          } catch (err) {
-            // Optional asset missing — the runtime cache will fill it later.
-          }
-        }),
-      );
-      await precacheBuildAssets();
-    })(),
+async function precachePages() {
+  // Hashed chunk names change every build, so they cannot be listed in
+  // swCore. Instead, discover them from the served documents: every
+  // /_next/static/* URL they reference, plus url() assets (the self-hosted
+  // fonts) inside their CSS. Lazily loaded chunks are cached on first use.
+  //
+  // Everything here is required. A failure rejects the install, so the old
+  // worker and its complete caches stay, and the browser tries again on the
+  // next visit.
+  var runtime = await caches.open(RUNTIME_CACHE);
+  var assets = new Set();
+  await Promise.all(
+    DOCUMENT_URLS.map(async function (doc) {
+      var res = await fetch(doc, { cache: 'no-cache' });
+      if (!res.ok) throw new Error('precache: ' + doc + ' answered ' + res.status);
+      var html = await res.clone().text();
+      await runtime.put(doc, res);
+      for (var m of html.matchAll(new RegExp('(?:src|href)="(/_next/static/[^"]+)"', 'g'))) {
+        assets.add(m[1]);
+      }
+    }),
   );
+  await runtime.addAll(Array.from(assets));
+  var fonts = new Set();
+  for (var css of Array.from(assets).filter(function (url) { return url.endsWith('.css'); })) {
+    var text = await (await runtime.match(css)).text();
+    for (var u of text.matchAll(new RegExp('url\\((/?_next/static/[^)]+)\\)', 'g'))) {
+      fonts.add(u[1].startsWith('/') ? u[1] : '/' + u[1]);
+    }
+  }
+  await runtime.addAll(Array.from(fonts));
+}
+
+self.addEventListener('install', function (event) {
+  event.waitUntil(precachePages().then(precacheFiles));
 });
 
 self.addEventListener('activate', function (event) {
@@ -436,12 +446,8 @@ async function putInCache(cacheName, request, response) {
   }
 }
 
-async function cacheFirst(request, cacheName, searchAllCaches) {
-  var hit = searchAllCaches ? await caches.match(request) : undefined;
-  if (!hit) {
-    var own = await caches.open(cacheName);
-    hit = await own.match(request);
-  }
+async function cacheFirst(request, cacheName, hit) {
+  if (!hit) hit = await caches.match(request, { cacheName: cacheName });
   if (hit) return injectIsolationHeaders(hit);
   var response = await fetch(request);
   if (response && response.ok) putInCache(cacheName, request, response.clone());
@@ -470,12 +476,12 @@ async function networkFirstEngineManifest(request) {
 async function networkFirstNavigation(request) {
   try {
     var response = await fetch(request);
-    if (response && response.ok) putInCache(APP_CACHE, request, response.clone());
+    if (response && response.ok) putInCache(RUNTIME_CACHE, request, response.clone());
     return injectIsolationHeaders(response);
   } catch (err) {
-    var hit = await caches.match(request);
+    var hit = await caches.match(request, { cacheName: RUNTIME_CACHE });
     if (hit) return injectIsolationHeaders(hit);
-    var shell = await caches.match('/');
+    var shell = await caches.match('/', { cacheName: RUNTIME_CACHE });
     if (shell) return injectIsolationHeaders(shell);
     throw err;
   }
@@ -492,14 +498,21 @@ self.addEventListener('fetch', function (event) {
   if (kind === 'engine-manifest') {
     event.respondWith(networkFirstEngineManifest(request));
   } else if (kind === 'engine') {
-    event.respondWith(cacheFirst(request, engineSwCurrentCacheName(), false));
+    event.respondWith(cacheFirst(request, engineSwCurrentCacheName()));
   } else if (kind === 'static') {
-    event.respondWith(cacheFirst(request, RUNTIME_CACHE, false));
+    // Hashed names: a hit in the previous release's cache is just as good.
+    event.respondWith(
+      caches.match(request).then(function (hit) { return cacheFirst(request, RUNTIME_CACHE, hit); }),
+    );
   } else if (kind === 'navigation') {
     event.respondWith(networkFirstNavigation(request));
   } else {
-    // runtime: pieces/openings/sounds/icons/manifest are precached, so a
-    // hit in ANY cache wins; otherwise network + populate the runtime cache.
-    event.respondWith(cacheFirst(request, RUNTIME_CACHE, true));
+    // runtime: precached files first, then the runtime cache, then network.
+    // Never an older cache: these names do not change with their content.
+    event.respondWith(
+      caches.match(request, { cacheName: APP_CACHE }).then(function (hit) {
+        return cacheFirst(request, RUNTIME_CACHE, hit);
+      }),
+    );
   }
 });

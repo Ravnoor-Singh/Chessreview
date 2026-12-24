@@ -1,0 +1,20 @@
+name: Something does not work
+description: Report a problem in Chess Review
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: This page is public. Leave out names, usernames and private games.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what did you see?
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Technical details
+      description: On the privacy page of the app, choose "Copy details" and paste them here.
+      render: text

@@ -1,0 +1,4 @@
+# LF everywhere, on every OS: prettier, the piece-set check and the SW build compare bytes.
+* text=auto eol=lf
+# These fixtures test line endings themselves.
+tests/fixtures/broken/** -text

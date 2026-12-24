@@ -87,20 +87,6 @@ const ACC_BY_CLASS = {
   forced: 95,
 };
 
-const FEEDBACK = {
-  brilliant: 'A brilliant sacrifice — the engine agrees this is the strongest idea.',
-  great: 'A great move, finding the strongest continuation.',
-  best: 'The best move in the position.',
-  excellent: 'An excellent move, keeping the pressure on.',
-  good: 'A good, solid move.',
-  book: 'A known book move.',
-  inaccuracy: 'A slight inaccuracy — a more precise move was available.',
-  mistake: 'A mistake that gives the opponent chances.',
-  blunder: 'A blunder — this loses material by force.',
-  miss: 'A missed opportunity.',
-  forced: 'The only move.',
-};
-
 const CLASSES_ALL = [
   'brilliant',
   'great',
@@ -172,7 +158,6 @@ history.forEach((move, i) => {
     epl: Math.round((100 - accuracy) * 0.9),
     accuracy,
     classification: cls,
-    feedback: FEEDBACK[cls],
     bestMoveSan: move.san,
     bestMoveUci: `${move.from}${move.to}${move.promotion ?? ''}`,
   });

@@ -9,6 +9,7 @@ import {
   leafPlaceholders,
   pseudoTransform,
   t,
+  getDictionary,
 } from '@/i18n';
 import { generateFeedback } from '@/analysis/feedback';
 import { migrateSettings } from '@/store/settingsStore';
@@ -177,4 +178,15 @@ describe('settings migration for the locale field (Prompt 10)', () => {
     expect(migrateSettings({}).locale).toBe('en');
     expect(migrateSettings({ boardTheme: 'grey' }).locale).toBe('en');
   });
+});
+
+it('no translated word mixes two scripts', () => {
+  for (const locale of ['hi', 'pa'] as const) {
+    const text = JSON.stringify(getDictionary(locale)).replace(/\{\w+\}/g, ' ');
+    expect(
+      text.match(
+        /[\p{L}\p{M}]*(?:[\u0900-\u0963\u0a00-\u0a7f][A-Za-z]|[A-Za-z][\u0900-\u0963\u0a00-\u0a7f])[\p{L}\p{M}]*/gu,
+      ),
+    ).toBeNull();
+  }
 });

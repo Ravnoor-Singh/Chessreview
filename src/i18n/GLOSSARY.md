@@ -36,10 +36,10 @@ through `i18n/review/<locale>.csv` is the expected source of changes).
 | Key                          | en           | hi             | es                     | pa              |
 | ---------------------------- | ------------ | -------------- | ---------------------- | --------------- |
 | `classifications.brilliant`  | Brilliant    | शानदार         | Brillante              | ਸ਼ਾਨਦਾਰ         |
-| `classifications.great`      | Great        | बहुत बढ़िया    | Excelente jugada       | ਬਹੁਤ ਵਧੀਆ       |
+| `classifications.great`      | Great        | बहुत बढ़िया    | Gran jugada            | ਬਹੁਤ ਵਧੀਆ       |
 | `classifications.best`       | Best         | सर्वश्रेष्ठ    | La mejor               | ਸਰਵੋਤਮ          |
 | `classifications.excellent`  | Excellent    | उत्कृष्ट       | Excelente              | ਉੱਤਮ            |
-| `classifications.good`       | Good         | अच्छा          | Buena                  | ਚੰਗਾ            |
+| `classifications.good`       | Good         | अच्छी          | Buena                  | ਚੰਗੀ            |
 | `classifications.book`       | Book         | किताबी         | De libro               | ਕਿਤਾਬੀ          |
 | `classifications.inaccuracy` | Inaccuracy   | अशुद्धि        | Imprecisión            | ਅਸ਼ੁੱਧੀ         |
 | `classifications.mistake`    | Mistake      | गलती           | Error                  | ਗਲਤੀ            |

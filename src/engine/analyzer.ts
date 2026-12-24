@@ -32,6 +32,7 @@ import {
   type ClassificationProfile,
   type ClassificationProfileName,
 } from '@/lib/constants';
+import { t } from '@/i18n';
 import { scoreToWhiteCp, winProb } from '@/analysis/winProbability';
 import {
   blockedLabelReason,
@@ -41,11 +42,11 @@ import {
 } from '@/analysis/classify';
 import { accuracyWinPercent, computeGameAccuracies, moveAccuracy } from '@/analysis/accuracy';
 import { epdOf, findOpening, type OpeningIndex } from '@/analysis/openings';
-import { generateFeedback } from '@/analysis/feedback';
+import { evalLossCp } from '@/analysis/feedback';
 import { performanceLabel } from '@/analysis/rating';
-import { pvToSan, uciToSan } from '@/lib/san';
+import { uciToSan } from '@/lib/san';
 import { computeTimeSpentMs, parseTimeControl } from '@/lib/clocks';
-import { formatEval, hashString } from '@/lib/format';
+import { hashString } from '@/lib/format';
 import type { StockfishClient } from './stockfish.worker';
 import { getCachedPositionForRequest, positionKeyV2, putCachedPosition } from './cache';
 import {
@@ -85,7 +86,7 @@ export interface AnalyzeOptions {
   budgetProfile?: BudgetProfile;
   /** Classification profile (Prompt 4); defaults to 'balanced'. */
   classificationProfile?: ClassificationProfile | ClassificationProfileName;
-  /** UI locale for generated coach feedback / performance labels (Prompt 10). */
+  /** UI locale for error messages and performance labels (Prompt 10). */
   locale?: import('@/i18n').Locale;
   /**
    * Long-game option (Round 2): analyze only the first N plies (moves)
@@ -270,6 +271,9 @@ export async function analyzeGame(
     term: TerminalEval | null,
   ): void => {
     const fen = parsed.fens[idx];
+    // No lines means the engine failed; scoring that 0.0 would invent a review.
+    if (!term && lines.length === 0)
+      throw new Error(t(opts.locale ?? 'en', 'review.analysisFailed'));
     const evalWhite: TerminalEval = term ?? topLineEvalWhite(lines, fen);
     const ply: PlyAnalysis = {
       ply: idx,
@@ -360,11 +364,7 @@ export async function analyzeGame(
       }
       if (cls === 'brilliant') window.push(idx);
       counts[mover === 'w' ? 'white' : 'black'][cls]++;
-      // Approximate centipawn loss from mover-perspective eval swing.
-      const sign = mover === 'w' ? 1 : -1;
-      const cpBefore = clampCp(sign * prev.evalWhiteCp);
-      const cpAfter = clampCp(-sign * ply.evalWhiteCp);
-      cpLoss[mover].push(Math.min(1000, Math.max(0, cpBefore - cpAfter)));
+      cpLoss[mover].push(Math.min(1000, Math.max(0, evalLossCp(prev, ply))));
 
       const bestUci = prev.lines[0]?.pv[0];
       if (bestUci) {
@@ -378,22 +378,6 @@ export async function analyzeGame(
           ply.bookEco = entry.eco;
         }
       }
-      const fb = generateFeedback({
-        locale: opts.locale ?? 'en',
-        san: ply.san!,
-        classification: cls,
-        classificationReason: ply.reason,
-        bestMoveSan: ply.bestMoveSan,
-        bestEvalText: ply.bestMoveSan ? formatEval(prev.evalWhiteCp, prev.mate) : undefined,
-        epl,
-        evalSwingPawns: Math.abs(cpBefore - cpAfter) / 100,
-        bookName: ply.bookName,
-        bookEco: ply.bookEco,
-        fenBefore: prev.fen,
-        moveUci: ply.uci!,
-        pvSan: prev.lines[0] ? pvToSan(prev.fen, prev.lines[0].pv.slice(0, 5)) : [],
-      });
-      ply.feedback = fb.detail ? `${fb.headline} ${fb.detail}` : fb.headline;
     }
   };
 
@@ -851,13 +835,10 @@ function moverColor(startFen: string, plyIdx: number): 'w' | 'b' {
   return plyIdx % 2 === 1 ? startTurn : other(startTurn);
 }
 
-function clampCp(cp: number): number {
-  return Math.max(-1000, Math.min(1000, cp));
-}
-
 /** One live analysis session for explored/custom positions (spec 10.8). */
 export class LiveSession {
   private stopped = false;
+  private running = false;
 
   constructor(private client: StockfishClient) {}
 
@@ -868,17 +849,23 @@ export class LiveSession {
   ): Promise<EngineLine[]> {
     this.stopped = false;
     if (terminalEval(fen)) return [];
-    const res = await this.client.analyze(
-      { fen, depth: 24, movetimeMs: 15000, multiPv },
-      (lines, depth, _nodes, nps) => {
-        if (!this.stopped) onUpdate(lines, depth, nps);
-      },
-    );
-    return res.lines;
+    this.running = true;
+    try {
+      const res = await this.client.analyze(
+        { fen, depth: 24, movetimeMs: 15000, multiPv },
+        (lines, depth, _nodes, nps) => {
+          if (!this.stopped) onUpdate(lines, depth, nps);
+        },
+      );
+      return res.lines;
+    } finally {
+      this.running = false;
+    }
   }
 
   stop(): void {
     this.stopped = true;
-    this.client.stop();
+    // The client is shared: once finished, a stop would hit another search.
+    if (this.running) this.client.stop();
   }
 }

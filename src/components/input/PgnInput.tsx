@@ -1,7 +1,12 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useDeferredValue, useMemo, useRef, useState } from 'react';
+import { INPUT_CLASS } from '@/components/settings/controls';
+import Button from '@/components/ui/Button';
 import { useMessages } from '@/i18n/useMessages';
+import { MAX_PGN_MB } from '@/lib/constants';
+import { detectInput } from '@/parsers/links';
+import { splitPgnGames } from '@/parsers/pgn';
 
 export interface PgnInputProps {
   value: string;
@@ -18,6 +23,10 @@ export default function PgnInput({ value, onChange, onFile, onSample, error }: P
   const [fileError, setFileError] = useState<string | null>(null);
 
   const readFile = (file: File) => {
+    if (file.size > MAX_PGN_MB * 1024 * 1024) {
+      setFileError(t('input.pgnTooLarge', { size: MAX_PGN_MB }));
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       setFileError(null);
@@ -28,9 +37,18 @@ export default function PgnInput({ value, onChange, onFile, onSample, error }: P
   };
 
   const shownError = error ?? fileError ?? undefined;
+  // Deferred, so that typing stays smooth in a file with thousands of games.
+  const text = useDeferredValue(value);
+  const found = useMemo(
+    () => (detectInput(text.trim()).type === 'pgn' ? splitPgnGames(text).length : 0),
+    [text],
+  );
 
   return (
     <div>
+      <label htmlFor="pgn-input" className="text-sm font-semibold text-ink">
+        {t('input.pgnTextLabel')}
+      </label>
       <div
         onDragOver={(e) => {
           e.preventDefault();
@@ -43,35 +61,37 @@ export default function PgnInput({ value, onChange, onFile, onSample, error }: P
           const file = e.dataTransfer.files?.[0];
           if (file) readFile(file);
         }}
-        className={`rounded-base transition-shadow ${dragging ? 'ring-2 ring-accent' : ''}`}
+        className={`mt-1.5 rounded-base transition-shadow ${dragging ? 'ring-2 ring-accent' : ''}`}
       >
         <textarea
+          id="pgn-input"
           value={value}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={(e) => {
+            setFileError(null);
+            onChange(e.target.value);
+          }}
           placeholder={t('input.pgnPlaceholder')}
           spellCheck={false}
-          aria-label={t('input.pgnTextLabel')}
+          aria-describedby={shownError ? 'pgn-error pgn-hint' : 'pgn-hint'}
           aria-invalid={shownError ? true : undefined}
-          className="min-h-[160px] w-full resize-y rounded-base border border-line bg-panel p-3 font-mono text-[13px] leading-relaxed text-ink placeholder:text-muted focus:border-accent focus:outline-none"
+          className={`block min-h-36 resize-y font-mono text-[13px] leading-relaxed ${INPUT_CLASS}`}
         />
       </div>
-      <p className="mt-1.5 text-[11px] text-muted">{t('input.pgnDragHint')}</p>
+      <p id="pgn-hint" role="status" className="mt-1.5 text-xs text-muted">
+        {found > 0 && !shownError ? (
+          <span className="font-semibold text-accent">{t('input.pgnFound', { count: found })}</span>
+        ) : (
+          t('input.pgnDragHint')
+        )}
+      </p>
 
       <div className="mt-2 flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={() => fileRef.current?.click()}
-          className="rounded bg-panel2 px-3 py-1.5 text-sm font-semibold text-ink hover:bg-hover"
-        >
+        <Button variant="secondary" onClick={() => fileRef.current?.click()}>
           {t('input.uploadPgn')}
-        </button>
-        <button
-          type="button"
-          onClick={onSample}
-          className="rounded bg-panel2 px-3 py-1.5 text-sm font-semibold text-ink hover:bg-hover"
-        >
+        </Button>
+        <Button variant="secondary" onClick={onSample}>
           {t('input.loadSample')}
-        </button>
+        </Button>
         <input
           ref={fileRef}
           type="file"
@@ -86,7 +106,11 @@ export default function PgnInput({ value, onChange, onFile, onSample, error }: P
       </div>
 
       {shownError && (
-        <p role="alert" className="mt-3 rounded bg-[#ca3431]/15 px-3 py-2 text-sm text-[#f0938f]">
+        <p
+          id="pgn-error"
+          role="alert"
+          className="mt-3 rounded-base bg-dangerbg px-3 py-2 text-sm text-danger"
+        >
           {shownError}
         </p>
       )}

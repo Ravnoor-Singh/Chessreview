@@ -49,7 +49,7 @@ function PhaseCell({ stats }: { stats: PlayerStatistics }) {
  * computeGameStatistics module.
  */
 export default function StatisticsPanel({ review, onJump }: StatisticsPanelProps) {
-  const { t } = useMessages();
+  const { t, formatNumber } = useMessages();
   const [open, setOpen] = useState(false);
   const stats = useMemo(
     () =>
@@ -64,25 +64,25 @@ export default function StatisticsPanel({ review, onJump }: StatisticsPanelProps
   ];
 
   return (
-    <section className="px-4 py-2" aria-label={t('summary.gameStatistics')}>
+    <section className="border-t px-4 py-1" aria-label={t('summary.gameStatistics')}>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls="statistics-panel-body"
-        className="flex w-full items-center justify-between rounded px-1 py-1.5 text-left text-[15px] font-semibold text-ink hover:bg-hover/50"
+        className="flex min-h-10 w-full items-center gap-2 rounded text-left text-sm font-semibold text-ink hover:bg-hover/50"
       >
-        <span>{t('summary.statistics')}</span>
-        <span aria-hidden className="text-muted">
-          {open ? '▾' : '▸'}
+        <span aria-hidden className={`text-muted transition-transform ${open ? 'rotate-90' : ''}`}>
+          ▸
         </span>
+        <span>{t('summary.statistics')}</span>
       </button>
       {open && (
         <div id="statistics-panel-body" className="px-1 pb-2">
           <div className="grid grid-cols-[1fr_1fr_1fr] gap-x-2 gap-y-2 text-[13px]">
             <span />
             {players.map((p) => (
-              <span key={p.s.color} className="truncate text-center font-semibold">
+              <span key={p.s.color} className="self-end break-words text-center font-semibold">
                 {p.name}
               </span>
             ))}
@@ -109,7 +109,7 @@ export default function StatisticsPanel({ review, onJump }: StatisticsPanelProps
                     type="button"
                     onClick={() => onJump(p.s.biggestSwing!.ply)}
                     className="rounded px-1 font-semibold text-accent hover:underline"
-                    aria-label={t('summary.jumpToSwing', {
+                    title={t('summary.jumpToSwing', {
                       name: p.name,
                       move: p.s.biggestSwing.moveNumber,
                       san: p.s.biggestSwing.san,
@@ -117,7 +117,11 @@ export default function StatisticsPanel({ review, onJump }: StatisticsPanelProps
                   >
                     {p.s.biggestSwing.moveNumber}
                     {p.s.color === 'b' ? '…' : '.'} {p.s.biggestSwing.san} (−
-                    {p.s.biggestSwing.epl.toFixed(2)})
+                    {formatNumber(p.s.biggestSwing.epl, {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}
+                    )
                   </button>
                 </span>
               ) : (
@@ -131,7 +135,7 @@ export default function StatisticsPanel({ review, onJump }: StatisticsPanelProps
               <>
                 <span className="text-muted">
                   {t('summary.timeByPhase')}
-                  <span className="block text-[11px]">{t('summary.timeByPhaseSub')}</span>
+                  <span className="block text-xs">{t('summary.timeByPhaseSub')}</span>
                 </span>
                 {players.map((p) => (
                   <span key={p.s.color} className="text-center">

@@ -3,7 +3,7 @@
 import { useMessages } from '@/i18n/useMessages';
 import { reasonText } from '@/i18n/helpers';
 
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState, type RefObject } from 'react';
 import { formatEval } from '@/lib/format';
 import { formatSpentTime, isTimeTrouble } from '@/lib/clocks';
 import type { MoveClass, PlyAnalysis } from '@/lib/types';
@@ -25,33 +25,41 @@ const ROW_TINT: Partial<Record<MoveClass, string>> = {
   brilliant: 'rgba(27,172,166,0.12)',
 };
 
-function MoveCell({
+/** Memoized: stepping through a game must not redraw every move. */
+const MoveCell = memo(function MoveCell({
   ply,
-  currentPly,
+  active,
   onSelect,
   filterClass,
   showEval,
   baseTimeMs,
   cellRef,
+  total,
 }: {
   ply: PlyAnalysis | undefined;
-  currentPly: number;
+  active: boolean;
   onSelect: (ply: number) => void;
   filterClass: MoveClass | null;
   showEval: boolean;
   baseTimeMs?: number | null;
-  cellRef?: (el: HTMLButtonElement | null) => void;
+  cellRef?: RefObject<HTMLButtonElement | null>;
+  /** Moves in the whole game: a long list mounts only a window of them. */
+  total: number;
 }) {
   const { t, locale } = useMessages();
   if (!ply || !ply.san) return <span className="block px-2 py-1.5" aria-hidden />;
-  const active = ply.ply === currentPly;
   const dimmed = filterClass !== null && ply.classification !== filterClass;
   return (
     <button
       type="button"
       ref={cellRef}
+      id={`move-${ply.ply}`}
+      tabIndex={-1}
       onClick={() => onSelect(ply.ply)}
-      aria-current={active ? 'true' : undefined}
+      role="option"
+      aria-selected={active}
+      aria-setsize={total}
+      aria-posinset={ply.ply}
       className={`flex w-full items-center gap-1 rounded px-2 py-1.5 text-left text-sm transition-opacity ${
         active ? 'bg-hover font-bold text-ink' : 'text-ink hover:bg-hover/60'
       }`}
@@ -60,7 +68,7 @@ function MoveCell({
       <span className="min-w-0 flex-1 truncate">{ply.san}</span>
       {ply.timeSpentMs !== undefined && (
         <span
-          className="shrink-0 text-[10px] tabular-nums text-muted"
+          className="shrink-0 text-xs tabular-nums text-muted"
           title={t('moves.timeSpent', { time: formatSpentTime(ply.timeSpentMs) })}
         >
           {formatSpentTime(ply.timeSpentMs)}
@@ -77,7 +85,7 @@ function MoveCell({
         </span>
       )}
       {showEval && (
-        <span className="shrink-0 font-mono text-[10px] tabular-nums text-muted">
+        <span className="shrink-0 font-mono text-xs tabular-nums text-muted">
           {formatEval(ply.evalWhiteCp, ply.mate)}
         </span>
       )}
@@ -95,7 +103,7 @@ function MoveCell({
       )}
     </button>
   );
-}
+});
 
 /** Stable row height (px) used by the virtualized rendering path. */
 export const MOVE_ROW_HEIGHT = 36;
@@ -116,6 +124,12 @@ export default function MoveList({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [scrollTop, setScrollTop] = useState(0);
   const [viewportH, setViewportH] = useState(480);
+  // Touch buttons are 44px tall (globals.css); shorter rows would overlap.
+  const [rowHeight] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
+      ? 44
+      : MOVE_ROW_HEIGHT,
+  );
 
   // plies[0] is the start position; move i (1-based): white = plies[2i-1], black = plies[2i].
   const moveCount = Math.ceil(Math.max(0, plies.length - 1) / 2);
@@ -131,14 +145,14 @@ export default function MoveList({
       // The active row may not be mounted: scroll by row arithmetic.
       if (currentPly < 1) return;
       const rowIdx = Math.floor((currentPly - 1) / 2);
-      const rowTop = rowIdx * MOVE_ROW_HEIGHT;
+      const rowTop = rowIdx * rowHeight;
       const viewTop = box.scrollTop;
       const viewBottom = viewTop + box.clientHeight;
-      if (rowTop < viewTop || rowTop + MOVE_ROW_HEIGHT > viewBottom) {
+      if (rowTop < viewTop || rowTop + rowHeight > viewBottom) {
         if (typeof box.scrollTo === 'function') {
-          box.scrollTo({ top: Math.max(0, rowTop - box.clientHeight / 2 + MOVE_ROW_HEIGHT / 2) });
+          box.scrollTo({ top: Math.max(0, rowTop - box.clientHeight / 2 + rowHeight / 2) });
         } else {
-          box.scrollTop = Math.max(0, rowTop - box.clientHeight / 2 + MOVE_ROW_HEIGHT / 2);
+          box.scrollTop = Math.max(0, rowTop - box.clientHeight / 2 + rowHeight / 2);
         }
       }
       return;
@@ -149,7 +163,7 @@ export default function MoveList({
     const target = elTop - box.clientHeight / 2 + el.clientHeight / 2;
     if (typeof box.scrollTo === 'function') box.scrollTo({ top: Math.max(0, target) });
     else box.scrollTop = Math.max(0, target);
-  }, [currentPly, virtualized]);
+  }, [currentPly, virtualized, rowHeight]);
 
   useEffect(() => {
     const box = containerRef.current;
@@ -172,26 +186,31 @@ export default function MoveList({
   let startRow = 0;
   let endRow = allRows.length;
   if (virtualized) {
-    startRow = Math.max(0, Math.floor(scrollTop / MOVE_ROW_HEIGHT) - OVERSCAN_ROWS);
+    startRow = Math.max(0, Math.floor(scrollTop / rowHeight) - OVERSCAN_ROWS);
     endRow = Math.min(
       allRows.length,
-      Math.ceil((scrollTop + viewportH) / MOVE_ROW_HEIGHT) + OVERSCAN_ROWS,
+      Math.ceil((scrollTop + viewportH) / rowHeight) + OVERSCAN_ROWS,
     );
   }
   const rows = allRows.slice(startRow, endRow);
 
   return (
-    // aria-rowcount/aria-rowindex expose the FULL row count to assistive
-    // tech while only a window is mounted (virtualization, Round 2);
-    // jsx-a11y's role table doesn't list them for listbox/listitem, hence
-    // the two targeted disables below and on the row element.
-    // eslint-disable-next-line jsx-a11y/role-supports-aria-props
     <div
       ref={containerRef}
-      className="h-full overflow-y-auto p-1.5"
+      className="h-full overflow-y-auto p-1.5 focus-visible:-outline-offset-2"
       role="listbox"
       aria-label={t('moves.movesLabel')}
-      aria-rowcount={virtualized ? moveCount : undefined}
+      // The list keeps the focus and points at the current move, because a long
+      // list unmounts the rows that scroll away. Left, Right, Home and End are
+      // page shortcuts.
+      tabIndex={0}
+      aria-activedescendant={plies[currentPly]?.san ? `move-${currentPly}` : undefined}
+      onKeyDown={(e) => {
+        const to = { ArrowUp: currentPly - 1, ArrowDown: currentPly + 1 }[e.key];
+        if (to === undefined) return;
+        e.preventDefault();
+        if (plies[to]) onSelect(to);
+      }}
       onScroll={
         virtualized
           ? (e) => {
@@ -204,9 +223,10 @@ export default function MoveList({
       {allRows.length === 0 ? (
         <p className="px-2 py-3 text-sm text-muted">{t('moves.noMovesYet')}</p>
       ) : (
-        <ol>
+        // The list elements only lay out the rows; a listbox holds options.
+        <ol role="none">
           {virtualized && startRow > 0 && (
-            <li aria-hidden style={{ height: startRow * MOVE_ROW_HEIGHT }} />
+            <li role="none" style={{ height: startRow * rowHeight }} />
           )}
           {rows.map(({ moveNo, white, black }) => {
             const tint: MoveClass | undefined =
@@ -216,52 +236,43 @@ export default function MoveList({
                   ? black.classification
                   : undefined;
             return (
-              // eslint-disable-next-line jsx-a11y/role-supports-aria-props
               <li
                 key={moveNo}
+                role="none"
                 className="grid grid-cols-[2.25rem_1fr_1fr] items-center rounded"
                 style={{
                   ...(tint ? { backgroundColor: ROW_TINT[tint] } : undefined),
-                  ...(virtualized ? { height: MOVE_ROW_HEIGHT } : undefined),
+                  ...(virtualized ? { height: rowHeight } : undefined),
                 }}
-                aria-rowindex={virtualized ? moveNo : undefined}
               >
-                <span className="px-1 text-center text-xs tabular-nums text-muted">{moveNo}.</span>
+                <span aria-hidden className="px-1 text-center text-xs tabular-nums text-muted">
+                  {moveNo}.
+                </span>
                 <MoveCell
                   ply={white}
-                  currentPly={currentPly}
+                  total={plies.length - 1}
+                  active={white?.ply === currentPly}
                   onSelect={onSelect}
                   filterClass={filterClass}
                   showEval={showEval}
                   baseTimeMs={baseTimeMs}
-                  cellRef={
-                    white?.ply === currentPly
-                      ? (el) => {
-                          activeRef.current = el;
-                        }
-                      : undefined
-                  }
+                  cellRef={white?.ply === currentPly ? activeRef : undefined}
                 />
                 <MoveCell
                   ply={black}
-                  currentPly={currentPly}
+                  total={plies.length - 1}
+                  active={black?.ply === currentPly}
                   onSelect={onSelect}
                   filterClass={filterClass}
                   showEval={showEval}
                   baseTimeMs={baseTimeMs}
-                  cellRef={
-                    black?.ply === currentPly
-                      ? (el) => {
-                          activeRef.current = el;
-                        }
-                      : undefined
-                  }
+                  cellRef={black?.ply === currentPly ? activeRef : undefined}
                 />
               </li>
             );
           })}
           {virtualized && endRow < allRows.length && (
-            <li aria-hidden style={{ height: (allRows.length - endRow) * MOVE_ROW_HEIGHT }} />
+            <li role="none" style={{ height: (allRows.length - endRow) * rowHeight }} />
           )}
         </ol>
       )}

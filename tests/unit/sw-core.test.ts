@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   APP_CACHE,
+  DOCUMENT_URLS,
   ENGINE_FILE_NAMES,
   ENGINE_VERSION,
   RUNTIME_CACHE,
@@ -53,6 +54,7 @@ describe('sw cache names', () => {
       engineSwCurrentCacheName(),
       'chess-review-app-v0',
       'chess-review-runtime-v0',
+      'chess-review-runtime-v1',
       'chess-review-sw-engine-v18.0.0',
       'chess-review-engine-v19.0.1', // loader-owned: SW must not delete it
       'someone-elses-cache',
@@ -61,6 +63,17 @@ describe('sw cache names', () => {
       ['chess-review-app-v0', 'chess-review-runtime-v0', 'chess-review-sw-engine-v18.0.0'].sort(),
     );
     expect(currentCacheNames()).toContain(APP_CACHE);
+  });
+
+  it('keeps the page files of one previous release: lazily loaded ones arrived there', () => {
+    const releases = ['a', 'b', 'c'].map((id) => `chess-review-runtime-v1-${id}`);
+    expect(cachesToDelete([...releases, RUNTIME_CACHE])).toEqual(releases.slice(0, 2));
+  });
+
+  it('the generated worker names its file cache after the content of the files', () => {
+    const sw = readFileSync(join(process.cwd(), 'public', 'sw.js'), 'utf8');
+    expect(sw).toMatch(/const ASSETS_FINGERPRINT = '[0-9a-f]{16}';/);
+    expect(sw).toMatch(/const BUILD_ID = '[\w.-]+';/);
   });
 
   it('the current engine cache name carries the payload fingerprint (Prompt 7)', () => {
@@ -197,9 +210,9 @@ describe('precache list', () => {
     expect(new Set(urls).size).toBe(urls.length);
   });
 
-  it('every precache URL exists under public/ (except the two document routes)', () => {
+  it('every precache URL exists under public/ (except the document routes)', () => {
     for (const url of urls) {
-      if (url === '/' || url === '/review') continue;
+      if (DOCUMENT_URLS.includes(url)) continue;
       const onDisk = readFileSync(join(__dirname, '..', '..', 'public', url));
       expect(onDisk.length).toBeGreaterThan(0);
     }
@@ -283,13 +296,13 @@ describe('isolation header injection', () => {
     expect(out.get('Permissions-Policy')).toContain('camera=()');
   });
 
-  it('SW CSP connect-src is exactly self + the two named importer hosts', () => {
+  it('SW CSP connect-src is exactly self + blob: + the two named importer hosts', () => {
     // CSP tightening: no bare https:, no loopback — the SW must never be
     // able to widen the production policy for cached responses.
     const connect = SW_CONTENT_SECURITY_POLICY.split(';')
       .map((d) => d.trim())
       .find((d) => d.startsWith('connect-src'));
-    expect(connect).toBe("connect-src 'self' https://lichess.org https://api.chess.com");
+    expect(connect).toBe("connect-src 'self' blob: https://lichess.org https://api.chess.com");
   });
 
   it('SW CSP is byte-identical to the next.config.js CSP (single source)', async () => {

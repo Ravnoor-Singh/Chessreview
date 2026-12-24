@@ -54,7 +54,7 @@ export const FIXTURE_THEMES = {
 /** Eight varied, structurally legal positions (script asserts via chess.js). */
 export const FIXTURE_FENS = [
   ['start', 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'],
-  ['italian', 'r1bqk2r/pppp1ppp/2n2n2/2B1p3/2B1P3/2P2N2/PP1P1PPP/RNBQK2R b KQkq - 0 5'],
+  ['italian', 'r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2P2N2/PP1P1PPP/RNBQK2R b KQkq - 0 5'],
   ['sicilian', 'r2qkb1r/pp1bpppp/2n2n2/2pP4/2B1P3/5N2/PP3PPP/RNBQ1RK1 b kq - 0 7'],
   ['qgd-middlegame', 'r1b2rk1/pp1p1ppp/2n1pn2/q2P4/2B1P3/2N2N2/PP3PPP/R1BQ1RK1 w - - 0 9'],
   ['castling-home', 'r3k2r/pppppppp/8/8/8/8/PPPPPPPP/R3K2R w KQkq - 0 1'],

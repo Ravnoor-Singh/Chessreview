@@ -44,8 +44,9 @@ export const viewport: Viewport = {
   themeColor: '#262522',
 };
 
-// Set the theme before first paint to avoid a flash.
-const themeScript = `(function(){try{var s=JSON.parse(localStorage.getItem('chess-review-settings')||'null');var t=(s&&s.state&&s.state.settings&&s.state.settings.theme)||(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='dark';}})();`;
+// Set the theme before first paint to avoid a flash. The fallback must be the
+// default of settingsStore, or a first visit starts in one theme and jumps.
+const themeScript = `(function(){try{var s=JSON.parse(localStorage.getItem('chess-review-settings')||'null');var t=(s&&s.state&&s.state.settings&&s.state.settings.theme)||'dark';document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='dark';}})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

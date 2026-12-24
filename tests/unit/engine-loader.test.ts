@@ -48,6 +48,20 @@ describe('fetchWasmBytes', () => {
     expect(progress).toContain(99); // capped at 99 while streaming; 100 on completion
   });
 
+  it('measures progress against the real size when the transfer is compressed', async () => {
+    // Content-Length counts compressed bytes (3), the stream yields 6.
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => streamResponse(['ab', 'cd', 'ef'], 3)),
+    );
+    const progress: Array<number | null> = [];
+    await fetchWasmBytes('/engine/x.wasm', {
+      expectedSize: 6,
+      onProgress: (p) => progress.push(p),
+    });
+    expect(progress.slice(0, 2)).toEqual([33, 67]);
+  });
+
   it('throws a clear error on HTTP failure', async () => {
     vi.stubGlobal(
       'fetch',
@@ -105,6 +119,21 @@ describe('prepareEngineBuild', () => {
       EngineIntegrityError,
     );
     await expect(prepareEngineBuild('/engine', 'single')).rejects.toThrow(/integrity check failed/);
+  });
+
+  it('drops damaged bytes from every cache, so a retry downloads them again', async () => {
+    stubFetch('b'.repeat(64));
+    const deleted: string[] = [];
+    vi.stubGlobal('caches', {
+      keys: async () => ['sw-engine'],
+      open: async (name: string) => ({
+        delete: async (url: string) => deleted.push(`${name} ${url}`),
+      }),
+    });
+    await expect(prepareEngineBuild('/engine', 'single')).rejects.toBeInstanceOf(
+      EngineIntegrityError,
+    );
+    expect(deleted).toEqual(['sw-engine /engine/stockfish-19-single.wasm']);
   });
 
   it('throws EngineBuildNotShippedError BEFORE any file request when the manifest omits the build (Prompt 7)', async () => {

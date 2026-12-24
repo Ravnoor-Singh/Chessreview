@@ -10,7 +10,7 @@
 //   sessionStorage for the session), t() returns an accented, lengthened
 //   transform of the ENGLISH string wrapped in ⟦~ … ~⟧, whatever the
 //   active locale — untranslated hardcoded text stays readable English
-//   and layout overflow becomes visible. See README "Internationalization".
+//   and layout overflow becomes visible.
 
 import { en } from './en';
 

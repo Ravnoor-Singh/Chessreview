@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import TerminationBanner from '@/components/review/TerminationBanner';
 import { EvalBar } from '@/components/eval/EvalBar';
@@ -65,7 +65,7 @@ describe('EvalBar result marker', () => {
 });
 
 describe('MoveList virtualization (400-ply game)', () => {
-  it('windows the rows, exposes aria-rowcount, and keeps the current move reachable', () => {
+  it('windows the rows, exposes the full move count, and keeps the current move reachable', () => {
     const sans: string[] = [];
     const cycle = ['Nf3', 'Nf6', 'Ng1', 'Ng8'];
     for (let i = 0; i < 100; i++) sans.push(...cycle);
@@ -74,17 +74,16 @@ describe('MoveList virtualization (400-ply game)', () => {
       sans.map(() => ({})),
     );
     const started = performance.now();
-    const { container } = render(
+    render(
       <MoveList plies={plies} currentPly={400} onSelect={() => {}} filterClass={null} showEval />,
     );
     const elapsed = performance.now() - started;
     console.log(`[bench] MoveList 400-ply render: ${elapsed.toFixed(1)}ms`);
-    const listbox = screen.getByRole('listbox');
-    expect(listbox).toHaveAttribute('aria-rowcount', '200');
-    const renderedRows = container.querySelectorAll('li[aria-rowindex]').length;
-    // Only a window of rows is mounted — far fewer than the 200 move rows.
-    expect(renderedRows).toBeGreaterThan(0);
-    expect(renderedRows).toBeLessThan(60);
+    const options = within(screen.getByRole('listbox')).getAllByRole('option');
+    // Only a window of rows is mounted — far fewer than the 400 moves.
+    expect(options.length).toBeLessThan(120);
+    expect(options[0]).toHaveAttribute('aria-setsize', '400');
+    expect(screen.getByRole('option', { selected: true })).toHaveAttribute('aria-posinset', '400');
   });
 
   it('does not virtualize short games', () => {
@@ -92,7 +91,7 @@ describe('MoveList virtualization (400-ply game)', () => {
     render(
       <MoveList plies={plies} currentPly={0} onSelect={() => {}} filterClass={null} showEval />,
     );
-    expect(screen.getByRole('listbox')).not.toHaveAttribute('aria-rowcount');
+    expect(screen.getAllByRole('option')).toHaveLength(4);
     expect(screen.getByText('Nf3')).toBeInTheDocument();
   });
 });

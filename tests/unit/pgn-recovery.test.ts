@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { parsePgn } from '@/parsers/pgn';
 
 function promoGame(san: string): string {
-  return `[Event "Promo"]\n[SetUp "1"]\n[FEN "1k6/P7/8/8/8/8/8/K7 w - - 0 1"]\n[Result "*"]\n\n1. ${san} *\n`;
+  return `[Event "Promo"]\n[SetUp "1"]\n[FEN "8/P6k/8/8/8/8/8/K7 w - - 0 1"]\n[Result "*"]\n\n1. ${san} *\n`;
 }
 
 describe('PGN recovery — truncated / corrupt movetext', () => {

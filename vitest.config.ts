@@ -25,6 +25,9 @@ export default defineConfig({
     // option, not a per-project `test` key — placing it inside a project
     // fails tsc. At the root it caps every project's pool.
     maxWorkers: 2,
+    // Node 25+ ships its own `localStorage` global, which is undefined
+    // without a backing file and shadows the jsdom one.
+    poolOptions: { forks: { execArgv: ['--no-experimental-webstorage'] } },
     projects: [
       {
         resolve: { alias },

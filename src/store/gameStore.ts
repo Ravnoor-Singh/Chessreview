@@ -49,7 +49,7 @@ interface GameStore {
 let nodeSeq = 0;
 const nextId = (): string => `var-${++nodeSeq}-${Date.now().toString(36)}`;
 
-function findNode(
+export function findNode(
   nodes: VariationNode[],
   id: string,
 ): { node: VariationNode; path: string[] } | null {

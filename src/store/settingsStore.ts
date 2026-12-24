@@ -40,6 +40,7 @@ export const DEFAULT_SETTINGS: SettingsState = {
   // Themes & Presets (Stage B): custom backgrounds + motion reduction.
   customBackground: DEFAULT_CUSTOM_BACKGROUND,
   lowPowerBackgrounds: false,
+  errorReports: true,
   // Themes & Presets (Stage C): sound volume + blindfold mode.
   soundVolume: 0.5,
   blindfoldMode: false,
@@ -118,6 +119,7 @@ export function migrateSettings(persisted: PersistedSettings | undefined): Setti
   merged.randomizeThemesAfterGame = merged.randomizeThemesAfterGame === true;
   merged.customBackground = sanitizeCustomBackground(merged.customBackground);
   merged.lowPowerBackgrounds = merged.lowPowerBackgrounds === true;
+  merged.errorReports = merged.errorReports !== false;
   const volume = Number(merged.soundVolume);
   merged.soundVolume = Number.isFinite(volume) ? Math.min(1, Math.max(0, volume)) : 0.5;
   merged.blindfoldMode = merged.blindfoldMode === true;

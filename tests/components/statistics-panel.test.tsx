@@ -39,7 +39,9 @@ describe('StatisticsPanel', () => {
     ]);
     render(<StatisticsPanel review={review} onJump={onJump} />);
     fireEvent.click(screen.getByRole('button', { name: /statistics/i }));
-    fireEvent.click(screen.getByRole('button', { name: /biggest eval swing.*Nc6/i }));
+    const swing = screen.getByRole('button', { name: '2… Nc6 (−0.43)' });
+    expect(swing).toHaveAccessibleDescription(/biggest eval swing/i);
+    fireEvent.click(swing);
     expect(onJump).toHaveBeenCalledWith(4);
   });
 
@@ -63,14 +65,16 @@ describe('EplChart', () => {
       { epl: 0.03 },
       { epl: 0.01 },
     ]);
-    render(<EplChart plies={plies} onJump={onJump} />);
+    render(<EplChart currentPly={0} plies={plies} onJump={onJump} />);
     const bar = screen.getByRole('button', { name: /Nc6.*0\.43/i });
     fireEvent.click(bar);
     expect(onJump).toHaveBeenCalledWith(4);
   });
 
   it('renders nothing for a moveless game', () => {
-    const { container } = render(<EplChart plies={buildPlies([])} onJump={() => {}} />);
+    const { container } = render(
+      <EplChart currentPly={0} plies={buildPlies([])} onJump={() => {}} />,
+    );
     expect(container).toBeEmptyDOMElement();
   });
 });

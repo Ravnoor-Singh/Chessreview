@@ -7,6 +7,8 @@ import { useMessages } from '@/i18n/useMessages';
 import { useSound } from '@/hooks/useSound';
 import { SOUND_THEME_DEFS } from '@/themes/sounds';
 import type { DraftProps } from './BoardPiecesTabs';
+import Button from '@/components/ui/Button';
+import EngineOptions from './EngineOptions';
 import { Row, Segmented, SELECT_CLASS, Toggle } from './controls';
 
 export type SettingsSection =
@@ -23,7 +25,7 @@ export function GameplaySection({ draft, patch }: DraftProps): React.JSX.Element
   return (
     <div>
       <p className="mb-2 text-sm text-muted">{t('settingsPage.gameplayHelp')}</p>
-      <Row label={t('settings.analysisDepth')}>
+      <Row label={t('settings.analysisDepth')} hint={t('settings.speedQualityHelp')}>
         <select
           className={SELECT_CLASS}
           value={draft.depth}
@@ -37,7 +39,7 @@ export function GameplaySection({ draft, patch }: DraftProps): React.JSX.Element
           ))}
         </select>
       </Row>
-      <Row label={t('settings.classification')}>
+      <Row label={t('settings.classification')} hint={t('settings.classificationHelp')}>
         <select
           className={SELECT_CLASS}
           value={draft.classification ?? 'balanced'}
@@ -49,20 +51,14 @@ export function GameplaySection({ draft, patch }: DraftProps): React.JSX.Element
           <option value="generous">{t('settings.classificationGenerous')}</option>
         </select>
       </Row>
-      <Row label={t('settings.bestMoveArrows')}>
+      <Row label={t('settings.bestMoveArrows')} hint={t('settings.arrowsHelp')}>
         <Toggle
           checked={draft.showArrows}
           onChange={(v) => patch({ showArrows: v })}
           label={t('settings.bestMoveArrows')}
         />
       </Row>
-      <Row label={t('settings.parallelWorkers')}>
-        <Toggle
-          checked={draft.parallelWorkers}
-          onChange={(v) => patch({ parallelWorkers: v })}
-          label={t('settings.parallelWorkers')}
-        />
-      </Row>
+      <EngineOptions settings={draft} onChange={patch} />
     </div>
   );
 }
@@ -101,20 +97,20 @@ export function SoundsSection({ draft, patch }: DraftProps): React.JSX.Element {
         />
       </Row>
       <Row label={t('settingsPage.soundTheme')}>
-        <span className="flex items-center gap-2">
+        <span className="flex flex-wrap items-center gap-2">
           <Segmented
             label={t('settingsPage.soundTheme')}
             value={draft.soundThemeId}
             options={SOUND_THEME_DEFS.map((d) => ({ value: d.id, label: t(d.labelKey) }))}
             onChange={(v) => patch({ soundThemeId: v })}
           />
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={() => playPreview('move', draft.soundThemeId, draft.soundVolume)}
-            className="rounded bg-panel2 px-2.5 py-1.5 text-sm font-medium text-ink ring-1 ring-line hover:bg-hover"
           >
             {t('settingsPage.testSound')}
-          </button>
+          </Button>
         </span>
       </Row>
       <Row label={t('settingsPage.soundVolume')}>
@@ -126,7 +122,7 @@ export function SoundsSection({ draft, patch }: DraftProps): React.JSX.Element {
           value={Math.round(draft.soundVolume * 100)}
           onChange={(e) => patch({ soundVolume: Number(e.target.value) / 100 })}
           aria-label={t('settingsPage.soundVolume')}
-          className="w-44 max-w-full accent-[#81b64c]"
+          className="w-44 max-w-full accent-accent"
         />
       </Row>
     </div>

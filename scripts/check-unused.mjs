@@ -102,10 +102,13 @@ function edgesOf(file) {
   return targets;
 }
 
+// Forward slashes on every OS, so the path rule below also holds on Windows.
+const rel = (f) => relative(ROOT, f).replaceAll('\\', '/');
+
 // Entries: everything under src/app plus the vision worker (it is also
 // imported as a type by client.ts, but its runtime entry is the URL).
 const entries = codeFiles.filter(
-  (f) => relative(SRC, f).startsWith('app/') || f.endsWith('vision.worker.ts'),
+  (f) => rel(f).startsWith('src/app/') || f.endsWith('vision.worker.ts'),
 );
 
 const reachable = new Set(entries);
@@ -121,7 +124,6 @@ while (queue.length) {
   }
 }
 
-const rel = (f) => relative(ROOT, f);
 const unused = codeFiles.filter((f) => !reachable.has(f));
 const allowlisted = new Set(ALLOWLIST.map((a) => join(ROOT, a.file)));
 const violations = unused.filter((f) => !allowlisted.has(f));

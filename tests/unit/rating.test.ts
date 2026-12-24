@@ -12,7 +12,7 @@ import {
 // → rating fit left an 80% band of ≈ ±490 Elo, far too wide for a
 // number to be honest. These tests pin the qualitative replacement:
 // bands from accuracy, demoted by ACPL, monotonic in both inputs, and
-// never a number. See README "How accuracy is computed".
+// never a number. See docs/ANALYSIS.md.
 
 const ORDER = ['beginner', 'club', 'strong-club', 'expert', 'master'] as const;
 const rank = (label: string | undefined): number => ORDER.indexOf(label as (typeof ORDER)[number]);
@@ -27,7 +27,7 @@ describe('performanceEstimateNote (localized tooltip text)', () => {
 
   it('follows the selected locale', () => {
     expect(performanceEstimateNote('hi')).toBe(
-      'सटीकता और औसत सेंटिपawn हानि से मोटा एकल-गेम अनुमान — यह रेटिंग नहीं है।',
+      'सटीकता और औसत सेंटीपॉन हानि से मोटा एकल-गेम अनुमान — यह रेटिंग नहीं है।',
     );
     expect(performanceEstimateNote('pa')).toBe(
       'ਸ਼ੁੱਧਤਾ ਅਤੇ ਔਸਤ ਸੈਂਟੀਪਾਓਨ ਨੁਕਸਾਨ ਤੋਂ ਮੋਟਾ ਇੱਕ-ਖੇਡ ਅਨੁਮਾਨ — ਇਹ ਰੇਟਿੰਗ ਨਹੀਂ ਹੈ।',

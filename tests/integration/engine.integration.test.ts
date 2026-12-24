@@ -403,7 +403,7 @@ describe('engine integration (real Stockfish 19, app budget pipeline)', () => {
   it('Chess960 is cleanly rejected by the parser layer (no silent standard-chess analysis)', () => {
     // The app never enables UCI_Chess960 on its engine client and
     // chess.js cannot even load a Shredder-FEN castling field, so the
-    // documented behaviour (README "Chess960") is an honest rejection:
+    // documented behaviour (docs/ANALYSIS.md) is an honest rejection:
     // the parser flags the game and the UI refuses to analyze it. This
     // test pins that rejection path — it deliberately does NOT feed a
     // 960 position to the engine, whose castling semantics would be

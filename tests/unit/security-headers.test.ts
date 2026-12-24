@@ -159,12 +159,14 @@ describe('Content-Security-Policy', () => {
     expect(directives.get('script-src')).toContain("'wasm-unsafe-eval'");
     expect(directives.get('worker-src')).toEqual(expect.arrayContaining(["'self'", 'blob:']));
     // Client fallbacks (Lichess direct) + engine CDN mode. CSP tightening:
-    // connect-src is EXACTLY these three in production — no bare https:
+    // connect-src is EXACTLY these four in production — blob: because the
+    // engine workers read the verified WASM from memory; no bare https:
     // (any other host is unreachable, matching "all analysis is local")
     // and no loopback entries; a configured engine CDN contributes its
     // exact origin only (unset in this test environment).
     expect(directives.get('connect-src')).toEqual([
       "'self'",
+      'blob:',
       'https://lichess.org',
       'https://api.chess.com',
     ]);
@@ -215,6 +217,7 @@ describe('Content-Security-Policy', () => {
     expect(headers.get('Permissions-Policy')).toContain('camera=()');
     expect(headers.get('Cross-Origin-Opener-Policy')).toBe('same-origin');
     expect(headers.get('Cross-Origin-Embedder-Policy')).toBe('require-corp');
+    expect(headers.get('Cross-Origin-Resource-Policy')).toBe('same-origin');
   });
 
   it("script-src has NO sha256 (a hash makes browsers ignore 'unsafe-inline')", async () => {

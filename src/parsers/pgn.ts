@@ -7,10 +7,11 @@
 // harvested BEFORE stripping — each one annotates the move played just
 // before it, and clocksMs[i] is that move's remaining clock.
 
-import { Chess } from 'chess.js';
+import { Chess, validateFen as chessValidateFen } from 'chess.js';
 import { t, type Locale } from '@/i18n';
 import type { ParsedGame, PgnParseErrorInfo, TerminationMetadata } from '@/lib/types';
 import { resolveTermination } from '@/analysis/termination';
+import { fenToSquares, possibleCastling, validatePosition } from '@/vision/validate';
 
 export interface ParsedGameWithPgn extends ParsedGame {
   /** The original text of this single game, exactly as split out. */
@@ -257,9 +258,10 @@ function reserializePrefix(gameText: string, startFen: string, sans: string[]): 
 }
 
 /**
- * Split a PGN text into its individual games. A new game starts at an
- * [Event tag encountered outside any variation or comment when a game is
- * already in progress.
+ * Split a PGN text into its individual games. Outside any variation or
+ * comment, a new game starts at an [Event tag when a game is already in
+ * progress, and at any tag line that follows moves (some exporters leave
+ * the [Event tag out).
  */
 export function splitPgnGames(text: string): string[] {
   const normalised = text.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
@@ -267,6 +269,7 @@ export function splitPgnGames(text: string): string[] {
   const state = makeState();
   let current = '';
   let currentHasEvent = false;
+  let currentHasMoves = false;
 
   const isEventBoundary = (pos: number): boolean => {
     if (!normalised.startsWith('[Event', pos)) return false;
@@ -279,12 +282,26 @@ export function splitPgnGames(text: string): string[] {
 
   for (let i = 0; i < normalised.length; i += 1) {
     const ch = normalised[i];
-    if (!state.inBrace && !state.inSemi && state.depth === 0 && isEventBoundary(i)) {
-      if (currentHasEvent && current.trim().length > 0) {
-        games.push(current.trim());
-        current = '';
+    if (!state.inBrace && !state.inSemi && state.depth === 0) {
+      const isEvent = isEventBoundary(i);
+      const lineStart = i === 0 || normalised[i - 1] === '\n';
+      if (lineStart && ch === '[' && /^\[\w+\s+"/.test(normalised.slice(i, i + 60))) {
+        if (currentHasMoves) {
+          games.push(current.trim());
+          current = '';
+          currentHasMoves = false;
+          currentHasEvent = false;
+        }
+      } else if (lineStart && /[^\s[]/.test(ch)) {
+        currentHasMoves = true;
       }
-      currentHasEvent = true;
+      if (isEvent) {
+        if (currentHasEvent && current.trim().length > 0) {
+          games.push(current.trim());
+          current = '';
+        }
+        currentHasEvent = true;
+      }
     }
     current += ch;
     if (state.inSemi) {
@@ -304,7 +321,35 @@ export function splitPgnGames(text: string): string[] {
   return games;
 }
 
-function parseSingleGame(gameText: string, locale: Locale = 'en'): ParsedGameWithPgn {
+/** Same pieces and notation, other rules. Chess960 has its own screen. */
+const OTHER_VARIANTS =
+  /crazyhouse|bughouse|atomic|horde|antichess|giveaway|suicide|(three|3).?check|king of the hill|racing kings/i;
+
+/**
+ * Refuse other variants, and check a custom start position before anything uses it: Stockfish crashes
+ * on some illegal positions that chess.js accepts, and chess.js castles
+ * without a rook when the FEN claims the right. Returns the corrected text.
+ */
+function checkGameStart(gameText: string, locale: Locale): string {
+  const headers = parseTagSection(gameText);
+  if (OTHER_VARIANTS.test(headers.Variant ?? '')) {
+    throw new Error(t(locale, 'errors.unsupportedVariant', { variant: headers.Variant }));
+  }
+  const fen = headers.FEN;
+  if (!fen || detectChess960(headers, fen) || !chessValidateFen(fen).ok) return gameText;
+  const fields = fen.split(/\s+/);
+  const squares = fenToSquares(fen);
+  const { errors } = validatePosition(squares, fields[1] === 'b' ? 'b' : 'w', locale);
+  if (errors.length > 0) {
+    throw new Error(t(locale, 'errors.pgnFailed', { detail: errors.join(' ') }));
+  }
+  const castling = possibleCastling(fields[2], squares);
+  if (castling === fields[2]) return gameText;
+  return gameText.replace(fen, [...fields.slice(0, 2), castling, ...fields.slice(3)].join(' '));
+}
+
+function parseSingleGame(originalText: string, locale: Locale = 'en'): ParsedGameWithPgn {
+  const gameText = checkGameStart(originalText, locale);
   const { movetext } = splitTagsAndMovetext(gameText);
   const clocks = extractClocks(stripVariations(movetext));
 

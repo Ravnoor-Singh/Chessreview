@@ -76,6 +76,17 @@ describe('GET /api/lichess error taxonomy', () => {
     expect((await readError(res)).error.code).toBe('UPSTREAM_RATE_LIMITED');
   });
 
+  it('429 passes Retry-After through', async () => {
+    mswServer.use(
+      http.get(
+        EXPORT_URL,
+        () => new HttpResponse(null, { status: 429, headers: { 'Retry-After': '42' } }),
+      ),
+    );
+    const res = await GET(apiRequest('/api/lichess?id=AbCdEfGh'));
+    expect(res.headers.get('retry-after')).toBe('42');
+  });
+
   it('500 then success → retried once and succeeds', async () => {
     let attempts = 0;
     mswServer.use(

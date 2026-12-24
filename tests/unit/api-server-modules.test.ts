@@ -54,17 +54,59 @@ describe('TokenBucketRateLimiter (burst 10, refill 0.5/s = 30/min)', () => {
     expect((await limiter.tryConsume('a')).allowed).toBe(false);
     expect((await limiter.tryConsume('b')).allowed).toBe(true);
   });
+
+  it('bounds memory: least recently seen keys go first, active ones keep their state', async () => {
+    const limiter = new TokenBucketRateLimiter({ maxKeys: 3, now: () => 0 });
+    for (let i = 0; i < 10; i += 1) await limiter.tryConsume('active');
+    for (let i = 0; i < 20; i += 1) {
+      await limiter.tryConsume(`other-${i}`);
+      expect((await limiter.tryConsume('active')).allowed).toBe(false);
+    }
+    expect(limiter.size).toBe(3);
+  });
 });
 
 describe('clientIp', () => {
-  it('takes the first x-forwarded-for entry, then x-real-ip, then fallback', () => {
-    expect(
-      clientIp(
-        new Request('http://x/', {
-          headers: { 'x-forwarded-for': '203.0.113.9, 70.41.3.18' },
-        }),
-      ),
-    ).toBe('203.0.113.9');
+  const withXff = (xff: string) =>
+    new Request('http://x/', { headers: { 'x-forwarded-for': xff } });
+
+  it('trusts the entry written by the nearest proxy, not what the client sent', () => {
+    // A proxy that appends yields "<client-sent junk>, <real client>".
+    expect(clientIp(withXff('6.6.6.6, 203.0.113.9'), {})).toBe('203.0.113.9');
+    // An edge that overwrites the header (Vercel) yields a single entry.
+    expect(clientIp(withXff('203.0.113.9'), {})).toBe('203.0.113.9');
+  });
+
+  it('TRUSTED_PROXY_HOPS counts proxies from the right', () => {
+    const env = { TRUSTED_PROXY_HOPS: '2' };
+    expect(clientIp(withXff('6.6.6.6, 203.0.113.9, 10.0.0.1'), env)).toBe('203.0.113.9');
+    // Fewer entries than hops: the leftmost one is all there is.
+    expect(clientIp(withXff('203.0.113.9'), env)).toBe('203.0.113.9');
+    for (const bad of ['0', '-1', 'x', '']) {
+      expect(clientIp(withXff('6.6.6.6, 203.0.113.9'), { TRUSTED_PROXY_HOPS: bad })).toBe(
+        '203.0.113.9',
+      );
+    }
+  });
+
+  it('counts one IPv6 network as one client, however the address is written', () => {
+    const network = '2001:db8:1:2::/64';
+    for (const ip of [
+      '2001:db8:1:2::1',
+      '2001:DB8:1:2:aaaa:bbbb:cccc:dddd',
+      '2001:0db8:1:2:0::9',
+    ]) {
+      expect(clientIp(withXff(ip), {})).toBe(network);
+    }
+    expect(clientIp(withXff('2001:db8:1:3::1'), {})).not.toBe(network);
+    expect(clientIp(withXff('2001:db8::1'), {})).toBe('2001:db8:0:0::/64');
+    // An IPv4 address in IPv6 form stays a single address.
+    expect(clientIp(withXff('::ffff:203.0.113.9'), {})).toBe('203.0.113.9');
+    expect(clientIp(withXff('::ffff:203.0.113.8'), {})).not.toBe('203.0.113.9');
+    expect(clientIp(withXff('::1'), {})).toBe('0:0:0:0::/64');
+  });
+
+  it('falls back to x-real-ip, then to one shared bucket', () => {
     expect(clientIp(new Request('http://x/', { headers: { 'x-real-ip': '198.51.100.2' } }))).toBe(
       '198.51.100.2',
     );
@@ -82,6 +124,22 @@ describe('InMemoryCacheAdapter', () => {
     expect(await cache.get('k')).toEqual({ a: 1 });
     now = 60_000;
     expect(await cache.get('k')).toBeUndefined();
+  });
+
+  it('bounds total size, not just the entry count', async () => {
+    const cache = new InMemoryCacheAdapter({ maxChars: 100 });
+    await cache.set('old', 'x'.repeat(58), 60); // 60 chars as JSON
+    await cache.set('new', 'y'.repeat(58), 60);
+    expect(await cache.get('old')).toBeUndefined();
+    expect(await cache.get('new')).toBe('y'.repeat(58));
+    // Replacing an entry does not count it twice.
+    await cache.set('new', 'z'.repeat(58), 60);
+    await cache.set('small', 's', 60);
+    expect(cache.size).toBe(2);
+    // A value that could never fit is skipped without evicting the rest.
+    await cache.set('huge', 'h'.repeat(200), 60);
+    expect(await cache.get('huge')).toBeUndefined();
+    expect(cache.size).toBe(2);
   });
 
   it('isolates stored values (JSON snapshot semantics)', async () => {
@@ -300,6 +358,91 @@ describe('fetchUpstream', () => {
     expect(res.text).toContain('ok');
   });
 
+  it('times out a body that stalls after the headers arrived, and cancels it', async () => {
+    let attempts = 0;
+    let cancelled = false;
+    const fetchFn = (async () => {
+      attempts += 1;
+      return new Response(
+        new ReadableStream<Uint8Array>({
+          start: (c) => c.enqueue(new TextEncoder().encode('partial')),
+          cancel: () => {
+            cancelled = true;
+          },
+        }),
+      );
+    }) as typeof fetch;
+    await expect(
+      fetchUpstream('https://lichess.org/game/export/x', {
+        maxBytes: 100,
+        timeoutMs: 30,
+        fetchFn,
+        sleep: noSleep,
+      }),
+    ).rejects.toMatchObject({ kind: 'timeout' });
+    expect(cancelled).toBe(true);
+    expect(attempts).toBe(1);
+  }, 1000);
+
+  it('one deadline covers the whole attempt, redirects included', async () => {
+    const fetchFn = ((_url: string, init?: RequestInit) =>
+      new Promise<Response>((resolve, reject) => {
+        const timer = setTimeout(
+          () =>
+            resolve(
+              new Response(null, { status: 302, headers: { Location: 'https://lichess.org/y' } }),
+            ),
+          40,
+        );
+        init?.signal?.addEventListener('abort', () => {
+          clearTimeout(timer);
+          reject(init.signal?.reason);
+        });
+      })) as typeof fetch;
+    await expect(
+      fetchUpstream('https://lichess.org/game/export/x', {
+        maxBytes: 100,
+        timeoutMs: 70,
+        fetchFn,
+        sleep: noSleep,
+      }),
+    ).rejects.toMatchObject({ kind: 'timeout' });
+  });
+
+  it('a connection dropped mid-body is a network error and is retried once', async () => {
+    let attempts = 0;
+    const fetchFn = (async () => {
+      attempts += 1;
+      if (attempts > 1) return new Response('ok');
+      return new Response(
+        new ReadableStream<Uint8Array>({ start: (c) => c.error(new TypeError('terminated')) }),
+      );
+    }) as typeof fetch;
+    const res = await fetchUpstream('https://lichess.org/game/export/x', {
+      maxBytes: 100,
+      fetchFn,
+      sleep: noSleep,
+    });
+    expect(res.text).toBe('ok');
+    expect(attempts).toBe(2);
+  });
+
+  it('aborts the request when a declared-oversize body is refused unread', async () => {
+    let signal: AbortSignal | null | undefined;
+    const fetchFn = (async (_url: string, init?: RequestInit) => {
+      signal = init?.signal;
+      return new Response('hello', { headers: { 'content-length': '999999' } });
+    }) as typeof fetch;
+    await expect(
+      fetchUpstream('https://lichess.org/game/export/x', {
+        maxBytes: 100,
+        fetchFn,
+        sleep: noSleep,
+      }),
+    ).rejects.toMatchObject({ kind: 'too_large' });
+    expect(signal?.aborted).toBe(true);
+  });
+
   it('UpstreamError is an Error with a kind', () => {
     const e = new UpstreamError('timeout', 'x');
     expect(e).toBeInstanceOf(Error);
@@ -429,6 +572,25 @@ describe('KvTokenBucketRateLimiter (mocked fetch, EVAL token bucket)', () => {
     // A different key has its own bucket in the shared store.
     expect((await limiter.tryConsume('8.8.8.8')).allowed).toBe(true);
     expect(store.size).toBe(2);
+  });
+
+  it('still limits per instance while the store is down', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const limiter = new KvTokenBucketRateLimiter({
+      url: 'https://kv.example',
+      token: 'secret',
+      now: () => 0,
+      fetchFn: (async () => {
+        throw new Error('connection refused');
+      }) as unknown as typeof fetch,
+    });
+    for (let i = 0; i < 10; i += 1) {
+      expect((await limiter.tryConsume('1.1.1.1')).allowed).toBe(true);
+    }
+    const blocked = await limiter.tryConsume('1.1.1.1');
+    expect(blocked).toMatchObject({ allowed: false, retryAfterSeconds: 2 });
+    expect((await limiter.tryConsume('2.2.2.2')).allowed).toBe(true);
+    warn.mockRestore();
   });
 
   it('fails OPEN with a logged warning when the store errors', async () => {

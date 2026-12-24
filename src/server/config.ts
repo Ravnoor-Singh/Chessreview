@@ -1,4 +1,4 @@
-// Server feature flags (Prompt 11).
+// Server configuration from the environment (Prompt 11).
 
 /**
  * The legacy chess.com "callback" import path stays behind this flag
@@ -10,4 +10,13 @@ export function chesscomCallbackEnabled(
   env: Record<string, string | undefined> = process.env,
 ): boolean {
   return env.CHESSCOM_CALLBACK_ENABLED === '1' || env.CHESSCOM_CALLBACK_ENABLED === 'true';
+}
+
+/**
+ * How many proxies of ours sit in front of the app (default 1: Vercel, or a
+ * single nginx/Caddy). See docs/SECURITY.md "Rate limiting and abuse".
+ */
+export function trustedProxyHops(env: Record<string, string | undefined> = process.env): number {
+  const hops = Number(env.TRUSTED_PROXY_HOPS);
+  return Number.isInteger(hops) && hops > 0 ? hops : 1;
 }

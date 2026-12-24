@@ -59,7 +59,7 @@ export function EvalBar({
   const marker = resultMarker ? (
     <span
       data-testid="eval-result-marker"
-      className="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 rounded-sm bg-accent px-1 py-px font-mono text-[10px] font-bold text-[#1d2b12]"
+      className="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 rounded-sm bg-accent px-1 py-px font-mono text-xs font-bold text-onaccent"
     >
       {resultMarker}
     </span>
@@ -73,7 +73,7 @@ export function EvalBar({
     const labelInWhite = labelAtLeft === whiteFromLeft;
     return (
       <div
-        className="relative w-full overflow-hidden rounded-sm"
+        className="relative w-full overflow-hidden rounded-sm ring-1 ring-line"
         style={{ height: 16, backgroundColor: BLACK_FILL }}
         role="meter"
         aria-label={ariaLabel}
@@ -102,7 +102,7 @@ export function EvalBar({
             transform: 'translateY(-50%)',
             left: labelAtLeft ? 6 : undefined,
             right: labelAtLeft ? undefined : 6,
-            fontSize: 11,
+            fontSize: 12,
             lineHeight: 1,
             color: labelInWhite ? '#262421' : '#f8f8f8',
             transition: 'color 300ms ease',
@@ -125,7 +125,7 @@ export function EvalBar({
   const labelInWhite = labelAtTop !== whiteFromBottom;
   return (
     <div
-      className="relative h-full overflow-hidden rounded-sm"
+      className="relative h-full overflow-hidden rounded-sm ring-1 ring-line"
       style={{ width: 26, backgroundColor: BLACK_FILL }}
       role="meter"
       aria-label={ariaLabel}
@@ -155,7 +155,7 @@ export function EvalBar({
           bottom: labelAtTop ? undefined : 8,
           transform: labelAtTop ? 'translateX(-50%) rotate(180deg)' : 'translateX(-50%)',
           writingMode: 'vertical-rl',
-          fontSize: 11,
+          fontSize: 12,
           lineHeight: 1,
           color: labelInWhite ? '#262421' : '#f8f8f8',
           transition: 'color 300ms ease',

@@ -126,8 +126,18 @@ body[data-bg-paused='1']::before {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-text);
   outline-offset: 2px;
+}
+/* Board squares have any colour: a dark and a light line, one always shows. */
+[data-square]:focus-visible {
+  outline: 2px solid #111;
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 5px #fff;
+}
+/* Tab must not leave the focused control behind the Save bar. */
+html:has([data-sticky-bar]) {
+  scroll-padding-bottom: 6rem;
 }
 
 @keyframes badge-pop {
@@ -180,13 +190,26 @@ body[data-bg-paused='1']::before {
   animation: skeleton-shimmer 1.4s infinite linear;
 }
 
-/* Touch targets (Round 2, Prompt 6): on coarse pointers, buttons get a
-   44px minimum height (WCAG target-size guidance). Desktop (fine
-   pointer) layouts are untouched; board squares are gridcells, not
+/* Touch targets: on coarse pointers every control gets a 44px hit area
+   (WCAG target-size guidance). Controls whose picture must keep its size
+   (switches, stars) draw it in a child, so only the hit area grows. Desktop
+   (fine pointer) layouts are untouched; board squares are gridcells, not
    buttons, and keep their board-relative size. */
 @media (pointer: coarse) {
-  button {
-    min-height: 44px;
+  button:where(:not([role='gridcell'], [data-inline])),
+  select,
+  summary,
+  input[type='range'] {
+    min-height: 44px !important;
+  }
+  button:where(:not([role='gridcell'], [data-inline])) {
+    min-width: 44px;
+  }
+  /* Below 16px, phones zoom the whole page in when a field gets the focus. */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
   }
 }
 

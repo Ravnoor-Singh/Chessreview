@@ -27,10 +27,14 @@ export class InMemoryCacheAdapter implements ServerCache {
   private readonly store = new Map<string, MemoryEntry>();
   private readonly now: () => number;
   private readonly maxEntries: number;
+  private readonly maxChars: number;
 
-  constructor(options: { now?: () => number; maxEntries?: number } = {}) {
+  constructor(options: { now?: () => number; maxEntries?: number; maxChars?: number } = {}) {
     this.now = options.now ?? Date.now;
     this.maxEntries = options.maxEntries ?? 500;
+    // One busy player's month can be megabytes of PGN, so 500 entries alone
+    // would not bound memory.
+    this.maxChars = options.maxChars ?? 50_000_000;
   }
 
   get size(): number {
@@ -52,15 +56,18 @@ export class InMemoryCacheAdapter implements ServerCache {
   }
 
   async set(key: string, value: unknown, ttlSeconds: number): Promise<void> {
-    if (this.store.size >= this.maxEntries && !this.store.has(key)) {
-      // Crude bound: drop the oldest inserted entry (Map iteration order).
-      const oldest = this.store.keys().next().value;
-      if (oldest !== undefined) this.store.delete(oldest);
+    const json = JSON.stringify(value);
+    this.store.delete(key);
+    if (json.length > this.maxChars) return;
+    let chars = json.length;
+    for (const entry of this.store.values()) chars += entry.value.length;
+    // Crude bound: drop the oldest inserted entries (Map iteration order).
+    for (const [oldest, entry] of this.store) {
+      if (this.store.size < this.maxEntries && chars <= this.maxChars) break;
+      this.store.delete(oldest);
+      chars -= entry.value.length;
     }
-    this.store.set(key, {
-      expiresAt: this.now() + ttlSeconds * 1000,
-      value: JSON.stringify(value),
-    });
+    this.store.set(key, { expiresAt: this.now() + ttlSeconds * 1000, value: json });
   }
 }
 
@@ -108,7 +115,7 @@ export class KvCacheAdapter implements ServerCache {
       });
       if (!res.ok) throw new Error(`KV HTTP ${res.status}`);
       const body = (await res.json()) as { result?: unknown; error?: string };
-      if (body.error) throw new Error(`KV error: ${body.error}`);
+      if (body.error) throw new Error(`KV error ${body.error.split(' ')[0]}`);
       return body.result;
     } finally {
       clearTimeout(timer);

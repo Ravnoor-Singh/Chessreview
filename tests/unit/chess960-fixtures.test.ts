@@ -12,8 +12,8 @@ import type { StockfishClient } from '@/engine/stockfish.worker';
 // Prompt 6 (bug-fix round): Chess960 fixture verification. The app's
 // documented stance is honest rejection — chess.js 1.4 generates only
 // standard castling, so a 960 game is flagged and the review page shows
-// the localized "Chess960 is not supported yet" screen (see README
-// "Chess960"). These tests pin each sub-part of that path:
+// the localized "Chess960 is not supported yet" screen (see
+// docs/ANALYSIS.md). These tests pin each sub-part of that path:
 //   detection  — Variant tag, non-standard start array, Shredder-FEN;
 //   legality   — NOT supported (no chess.js 960 mode exists); the
 //                KQkq-shaped fixture parses under standard move

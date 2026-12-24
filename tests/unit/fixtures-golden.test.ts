@@ -56,7 +56,7 @@ describe('golden: Opera Game (Morphy, 1858)', () => {
     // sacrifice to Best. The label cannot simultaneously satisfy both
     // requirements; the widened band asserts Best-or-better and this
     // comment is the documentation. (Chess.com reviews of the Opera
-    // Game do show Qb8+ as brilliant — see the README section on why
+    // Game do show Qb8+ as brilliant — see docs/ANALYSIS.md on why
     // the labels differ: their brilliant rule evidently has no
     // already-winning exclusion at mate-in-2 range, or a higher one.)
     const qb8 = findMove(results, 16, 'w', 'Qb8+');

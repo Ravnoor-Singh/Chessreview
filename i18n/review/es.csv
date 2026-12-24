@@ -17,11 +17,12 @@ classifications.brilliant,Brilliant,Brillante,Move classification labels (badges
 classifications.excellent,Excellent,Excelente,Move classification labels (badges),16,,machine-assisted
 classifications.forced,Forced,Forzada,Move classification labels (badges),12,,machine-assisted
 classifications.good,Good,Buena,Move classification labels (badges),10,,machine-assisted
-classifications.great,Great,Excelente jugada,Move classification labels (badges),11,,machine-assisted
+classifications.great,Great,Gran jugada,Move classification labels (badges),11,,machine-assisted
 classifications.inaccuracy,Inaccuracy,Imprecisión,Move classification labels (badges),17,,machine-assisted
 classifications.miss,Miss,Oportunidad perdida,Move classification labels (badges),10,,machine-assisted
 classifications.mistake,Mistake,Error,Move classification labels (badges),14,,machine-assisted
 common.appName,Chess Review,Chess Review,Shared labels used across screens,20,,machine-assisted
+common.backHome,Back to home,Volver al inicio,Shared labels used across screens,20,,machine-assisted
 common.black,Black,Negras,Shared labels used across screens,11,,machine-assisted
 common.blackLower,black,negras,Shared labels used across screens,11,,machine-assisted
 common.cancel,Cancel,Cancelar,Shared labels used across screens,12,,machine-assisted
@@ -29,10 +30,16 @@ common.close,Close,Cerrar,Shared labels used across screens,11,,machine-assisted
 common.closeDialog,Close dialog,Cerrar diálogo,Shared labels used across screens,20,,machine-assisted
 common.closeSettings,Close settings,Cerrar ajustes,Shared labels used across screens,23,,machine-assisted
 common.ellipsis,…,…,Shared labels used across screens,6,,machine-assisted
+common.errorBody,"Your saved reviews are still on this device. Try again, or go back to the home page.",Tus revisiones guardadas siguen en este dispositivo. Inténtalo de nuevo o vuelve al inicio.,Shared labels used across screens,114,,machine-assisted
+common.errorTitle,Something went wrong,Algo salió mal,Shared labels used across screens,30,,machine-assisted
+common.notFoundBody,The link may be old or mistyped.,Puede que el enlace sea antiguo o esté mal escrito.,Shared labels used across screens,46,,machine-assisted
+common.notFoundTitle,This page does not exist,Esta página no existe,Shared labels used across screens,36,,machine-assisted
 common.notReported,Not reported by this browser,Este navegador no lo informa,Shared labels used across screens,41,,machine-assisted
 common.off,Off,Desactivado,Shared labels used across screens,8,,machine-assisted
 common.on,On,Activado,Shared labels used across screens,7,,machine-assisted
 common.settings,Settings,Ajustes,Shared labels used across screens,15,,machine-assisted
+common.tryAgain,Try again,Intentar de nuevo,Shared labels used across screens,16,,machine-assisted
+common.undo,Undo,Deshacer,Shared labels used across screens,10,,machine-assisted
 common.unknown,Unknown,Desconocido,Shared labels used across screens,14,,machine-assisted
 common.vs,vs,contra,Shared labels used across screens,7,,machine-assisted
 common.white,White,Blancas,Shared labels used across screens,11,,machine-assisted
@@ -44,23 +51,22 @@ editor.castleBlackShort,Black O-O,Negras O-O,Board editor (FEN setup),16,,machin
 editor.castleWhiteLong,White O-O-O,Blancas O-O-O,Board editor (FEN setup),19,,machine-assisted
 editor.castleWhiteShort,White O-O,Blancas O-O,Board editor (FEN setup),16,,machine-assisted
 editor.castlingRights,Castling rights,Derechos de enroque,Board editor (FEN setup),24,,machine-assisted
+editor.chooseSideToMove,Choose whose move it is.,Elige a quién le toca mover.,Board editor (FEN setup),36,,machine-assisted
 editor.clearBoard,Clear board,Limpiar tablero,Board editor (FEN setup),19,,machine-assisted
 editor.done,Done,Hecho,Board editor (FEN setup),10,,machine-assisted
-editor.eraser,🧽 Eraser,🧽 Borrador,Board editor (FEN setup),16,,machine-assisted
+editor.eraser,Eraser,Borrador,Board editor (FEN setup),12,,machine-assisted
 editor.flipBoard,Flip board,Girar tablero,Board editor (FEN setup),17,,machine-assisted
 editor.hint,"Pick a piece, then click a square to place it. Right-click a square to remove its piece.",Elige una pieza y luego haz clic en una casilla para colocarla. Haz clic derecho en una casilla para quitar su pieza.,Board editor (FEN setup),119,,machine-assisted
-editor.invalidPosition,Invalid position.,Posición no válida.,Board editor (FEN setup),27,,machine-assisted
-editor.needBlackKing,Position needs exactly one black king.,La posición necesita exactamente un rey negro.,Board editor (FEN setup),54,,machine-assisted
-editor.needWhiteKing,Position needs exactly one white king.,La posición necesita exactamente un rey blanco.,Board editor (FEN setup),54,,machine-assisted
-editor.pawnOnBackRank,Pawns cannot stand on the first or eighth rank.,Los peones no pueden estar en la primera ni en la octava fila.,Board editor (FEN setup),66,,machine-assisted
 editor.piecePalette,Piece palette,Paleta de piezas,Board editor (FEN setup),21,,machine-assisted
 editor.placePiece,Place {color} {piece},Colocar {piece} de {color},Board editor (FEN setup),32,,machine-assisted
 editor.positionValid,Position is valid.,La posición es válida.,Board editor (FEN setup),28,,machine-assisted
 editor.sideToMove,Side to move,Turno,Board editor (FEN setup),20,,machine-assisted
 editor.squareEmpty,"{square}, empty","{square}, vacía",Board editor (FEN setup),24,,machine-assisted
-editor.squarePiece,"{square}, {piece}","{square}, {piece}",Board editor (FEN setup),27,,machine-assisted
+editor.squaresToCheck.one,Check {count} uncertain square: {squares},Comprueba {count} casilla dudosa: {squares},"Board editor (FEN setup) — plural form ""one""",58,,machine-assisted
+editor.squaresToCheck.other,Check {count} uncertain squares: {squares},Comprueba {count} casillas dudosas: {squares},"Board editor (FEN setup) — plural form ""other""",59,,machine-assisted
 editor.startPosition,Start position,Posición inicial,Board editor (FEN setup),23,,machine-assisted
 editor.title,Board editor,Editor de tablero,Board editor (FEN setup),20,,machine-assisted
+editor.uncertainSquare,"{square} — not certain, please check","{square}: dudosa, compruébala",Board editor (FEN setup),51,,machine-assisted
 editor.whiteKingName,♔ White,♔ Blancas,Board editor (FEN setup),14,,machine-assisted
 engine.cancelPromotion,Cancel promotion,Cancelar promoción,"Engine status, eval bar/graph, engine lines",25,,machine-assisted
 engine.chessBoard,Chess board,Tablero de ajedrez,"Engine status, eval bar/graph, engine lines",19,,machine-assisted
@@ -93,6 +99,7 @@ engine.thinkingDepth,Thinking · depth {depth},Pensando · profundidad {depth},"
 engine.thinkingDepthNps,Thinking · depth {depth} · {nps} nps,Pensando · profundidad {depth} · {nps} nps,"Engine status, eval bar/graph, engine lines",51,,machine-assisted
 engine.toggleEngine,Toggle engine,Activar o desactivar el motor,"Engine status, eval bar/graph, engine lines",21,,machine-assisted
 engine.wdlForWhite,"Win, draw, loss chances for White: {label}","Probabilidades de victoria, tablas y derrota para las blancas: {label}","Engine status, eval bar/graph, engine lines",59,,machine-assisted
+engine.wdlShort,W {w}% · D {d}% · L {l}%,V {w}% · T {d}% · D {l}%,"Engine status, eval bar/graph, engine lines",36,,machine-assisted
 engine.wdlSuffix,Win draw loss for White: {wdl},"Victoria, tablas y derrota para las blancas: {wdl}","Engine status, eval bar/graph, engine lines",43,,machine-assisted
 engine.wdlWhitePerspective,White perspective — {label},Perspectiva de las blancas: {label},"Engine status, eval bar/graph, engine lines",40,,machine-assisted
 errors.chesscomArchiveFailed,Chess.com archive index could not be loaded.,No se pudo cargar el índice de archivos de Chess.com.,Error messages,62,,machine-assisted
@@ -114,8 +121,9 @@ errors.couldNotLoadPieceArtwork,Could not load piece artwork ({set}/{key}).,No s
 errors.decodeMoveList,Could not decode chess.com move list,No se pudo decodificar la lista de jugadas de chess.com,Error messages,51,,machine-assisted
 errors.engineFailedToLoad,Engine failed to load,El motor no se pudo cargar,Error messages,32,,machine-assisted
 errors.engineIntegrityFailed,"Engine integrity check failed for {file}: expected SHA-256 {expected}, got {actual}. The download looks corrupted — check your connection and reload the page.","La comprobación de integridad del motor falló para {file}: SHA-256 esperado {expected}, obtenido {actual}. La descarga parece dañada: comprueba tu conexión y recarga la página.",Error messages,,,machine-assisted
-errors.engineLoadAllFailed,"Could not load the Stockfish engine — tried {builds}. {detail} Check your connection and reload; if the engine is hosted on a CDN, verify its CORS headers (see README).","No se pudo cargar el motor Stockfish: se probaron {builds}. {detail} Comprueba tu conexión y recarga; si el motor está alojado en un CDN, verifica sus cabeceras CORS (consulta el README).",Error messages,,,machine-assisted
+errors.engineLoadAllFailed,"Could not load the Stockfish engine — tried {builds}. {detail} Check your connection and reload; if the engine is hosted on a CDN, verify its CORS headers (see docs/DEPLOYMENT.md).","No se pudo cargar el motor Stockfish: se probaron {builds}. {detail} Comprueba tu conexión y recarga; si el motor está alojado en un CDN, verifica sus cabeceras CORS (consulta el docs/DEPLOYMENT.md).",Error messages,,,machine-assisted
 errors.engineLoadFailed,Engine file failed to load (HTTP {status}): {url},El archivo del motor no se pudo cargar (HTTP {status}): {url},Error messages,68,,machine-assisted
+errors.importNetwork,Could not reach the import service. Check your connection and try again.,No se pudo contactar con el servicio de importación. Comprueba tu conexión e inténtalo de nuevo.,Error messages,98,,machine-assisted
 errors.internal,Something went wrong while importing. Try again.,Algo salió mal durante la importación. Inténtalo de nuevo.,Error messages,67,,machine-assisted
 errors.lichessBadId,That does not look like a Lichess game id.,Eso no parece un id de partida de Lichess.,Error messages,59,,machine-assisted
 errors.lichessEmpty,Lichess returned an empty game.,Lichess devolvió una partida vacía.,Error messages,45,,machine-assisted
@@ -127,16 +135,17 @@ errors.notConfigured,This import method is disabled on this server. Paste the PG
 errors.pgnEmpty,Failed to parse PGN: input is empty,No se pudo analizar el PGN: la entrada está vacía,Error messages,50,,machine-assisted
 errors.pgnFailed,Failed to parse PGN: {detail},No se pudo analizar el PGN: {detail},Error messages,42,,machine-assisted
 errors.pgnNoGames,Failed to parse PGN: no games found,No se pudo analizar el PGN: no se encontraron partidas,Error messages,50,,machine-assisted
-errors.pgnTruncated,"PGN stopped at ply {ply}: ""{san}"" is not a legal move in that position","El PGN se detuvo en la jugada {ply}: ""{san}"" no es una jugada legal en esa posición",Error messages,95,,machine-assisted
+errors.pgnTruncated,"PGN stopped at ply {ply}: ""{san}"" is not a legal move in that position","El PGN se detuvo en la media jugada {ply}: ""{san}"" no es una jugada legal en esa posición",Error messages,95,,machine-assisted
 errors.rateLimited,Too many import requests. Try again in a moment.,Demasiadas solicitudes de importación. Inténtalo de nuevo en un momento.,Error messages,67,,machine-assisted
 errors.responseTooLarge,The game server sent back too much data to import safely.,El servidor de partidas devolvió demasiados datos para importar de forma segura.,Error messages,79,,machine-assisted
+errors.unsupportedVariant,This is a {variant} game. Only standard chess can be reviewed.,Esta es una partida de {variant}. Solo se puede revisar el ajedrez estándar.,Error messages,85,,machine-assisted
 errors.upstreamTimeout,The game server took too long to respond. Try again shortly.,El servidor de partidas tardó demasiado en responder. Inténtalo de nuevo en breve.,Error messages,82,,machine-assisted
 feedback.bestLine,Best line: {line}.,Mejor línea: {line}.,Coach feedback sentences,28,,machine-assisted
 feedback.bestWas,Best was {best}.,La mejor era {best}.,Coach feedback sentences,25,,machine-assisted
 feedback.bestWasEval,Best was {best} ({eval}).,La mejor era {best} ({eval}).,Coach feedback sentences,37,,machine-assisted
 feedback.bookKnown,A well-known theoretical move.,Una jugada teórica muy conocida.,Coach feedback sentences,43,,machine-assisted
-feedback.bookNamed,This is the {name}.,Esto es la {name}.,Coach feedback sentences,29,,machine-assisted
-feedback.bookNamedEco,This is the {name} ({eco}).,Esto es la {name} ({eco}).,Coach feedback sentences,40,,machine-assisted
+feedback.bookNamed,This is the {name}.,Apertura: {name}.,Coach feedback sentences,29,,machine-assisted
+feedback.bookNamedEco,This is the {name} ({eco}).,Apertura: {name} ({eco}).,Coach feedback sentences,40,,machine-assisted
 feedback.classifiedAs,{san} is classified as {label}.,{san} se clasifica como {label}.,Coach feedback sentences,45,,machine-assisted
 feedback.engineEval,Engine evaluation: {eval}.,Evaluación del motor: {eval}.,Coach feedback sentences,38,,machine-assisted
 feedback.forcedOnly,It was the only legal move in the position.,Era la única jugada legal en la posición.,Coach feedback sentences,60,,machine-assisted
@@ -154,7 +163,6 @@ feedback.headlineMiss,{san} misses a winning opportunity.,{san} pierde una oport
 feedback.headlineMistake,{san} is a mistake.,{san} es un error.,Coach feedback sentences,29,,machine-assisted
 feedback.keepsOnTrack,It keeps the position on track.,Mantiene la posición en buen camino.,Coach feedback sentences,45,,machine-assisted
 feedback.missIntro,Your opponent’s previous move gave you a chance.,La jugada anterior de tu rival te dio una oportunidad.,Coach feedback sentences,67,,machine-assisted
-feedback.moveIsPhrase,{san} is {phrase}.,{san} es {phrase}.,Coach feedback sentences,28,,machine-assisted
 feedback.moveIsPhraseNoPeriod,{san} is {phrase},{san} es {phrase},Coach feedback sentences,27,,machine-assisted
 feedback.nearlyBest,Nearly as strong as the engine’s top choice.,Casi tan fuerte como la primera opción del motor.,Coach feedback sentences,62,,machine-assisted
 feedback.onlyMoveHolds,It is the only move that holds the position together.,Es la única jugada que mantiene la posición.,Coach feedback sentences,73,,machine-assisted
@@ -184,6 +192,13 @@ feedback.reasonWinsPiece,It wins a piece.,Gana una pieza.,Coach feedback sentenc
 feedback.sacrificeApproved,A sacrifice the engine fully approves of.,Un sacrificio que el motor aprueba por completo.,Coach feedback sentences,58,,machine-assisted
 feedback.swing,The evaluation drops by about {pawns} pawns.,La evaluación cae unos {pawns} peones.,Coach feedback sentences,62,,machine-assisted
 feedback.whyLabel,Why this label? {text},¿Por qué esta etiqueta? {text},Coach feedback sentences,33,,machine-assisted
+help.copyDetails,Copy details,Copiar detalles,Section: help,20,,machine-assisted
+help.details,Technical details,Detalles técnicos,Section: help,27,,machine-assisted
+help.detailsCopied,Details copied.,Detalles copiados.,Section: help,24,,machine-assisted
+help.openIssue,Report on GitHub,Informar en GitHub,Section: help,25,,machine-assisted
+help.privacyLink,Privacy and error reports,Privacidad e informes de errores,Section: help,37,,machine-assisted
+help.reportBody,"These technical details help to find the cause. They contain no games, names or pictures, and they are not sent anywhere until you post them yourself.","Estos detalles técnicos ayudan a encontrar la causa. No contienen partidas, nombres ni imágenes, y no se envían a ningún sitio hasta que tú los publiques.",Section: help,,,machine-assisted
+help.reportTitle,Report a problem,Informar de un problema,Section: help,25,,machine-assisted
 input.analysisDepth,Analysis depth,Profundidad de análisis,Home page: game input (PGN/FEN/link/image tabs),23,,machine-assisted
 input.archiveSearchEmpty,"Archive search found no public games for ""{username}"". Check the username, or paste the PGN instead.","La búsqueda en archivos no encontró partidas públicas de ""{username}"". Comprueba el usuario o pega el PGN.",Home page: game input (PGN/FEN/link/image tabs),134,,machine-assisted
 input.archiveSearchFailed,"Archive search step failed: {message} Next: check your connection and try again, or paste the PGN instead.","Falló un paso de la búsqueda en archivos: {message} Siguiente: comprueba tu conexión e inténtalo de nuevo, o pega el PGN.",Home page: game input (PGN/FEN/link/image tabs),,,machine-assisted
@@ -199,9 +214,12 @@ input.clearFilters,Clear filters,Borrar filtros,Home page: game input (PGN/FEN/l
 input.couldNotParsePgn,Could not parse that PGN.,No se pudo analizar ese PGN.,Home page: game input (PGN/FEN/link/image tabs),37,,machine-assisted
 input.couldNotReadFile,Could not read {name}.,No se pudo leer {name}.,Home page: game input (PGN/FEN/link/image tabs),33,,machine-assisted
 input.deleteReview,Delete review {white} vs {black},Eliminar revisión {white} contra {black},Home page: game input (PGN/FEN/link/image tabs),46,,machine-assisted
-input.depthDeep,Deep (adaptive · target depth 22 · ≤4 s),Profundo (adaptativo · profundidad objetivo 22 · ≤4 s),Home page: game input (PGN/FEN/link/image tabs),56,,machine-assisted
-input.depthQuick,Quick (adaptive · target depth 14 · ≤600 ms),Rápido (adaptativo · profundidad objetivo 14 · ≤600 ms),Home page: game input (PGN/FEN/link/image tabs),62,,machine-assisted
-input.depthStandard,Standard (adaptive · target depth 18 · ≤1.5 s),"Estándar (adaptativo · profundidad objetivo 18 · ≤1,5 s)",Home page: game input (PGN/FEN/link/image tabs),64,,machine-assisted
+input.depthDeep,Deep · most thorough,Profundo · el más completo,Home page: game input (PGN/FEN/link/image tabs),30,,machine-assisted
+input.depthHelpDeep,For games that matter. It takes the longest and gives the most reliable labels.,Para las partidas importantes. Es el que más tarda y el que da las etiquetas más fiables.,Home page: game input (PGN/FEN/link/image tabs),107,,machine-assisted
+input.depthHelpQuick,"For a first look. It finds the big mistakes, but close decisions are judged less reliably.","Para un primer vistazo. Encuentra los errores grandes, pero juzga peor las decisiones ajustadas.",Home page: game input (PGN/FEN/link/image tabs),121,,machine-assisted
+input.depthHelpStandard,The right choice for most games.,La opción adecuada para la mayoría de las partidas.,Home page: game input (PGN/FEN/link/image tabs),46,,machine-assisted
+input.depthQuick,Quick · fastest,Rápido · el más veloz,Home page: game input (PGN/FEN/link/image tabs),24,,machine-assisted
+input.depthStandard,Standard · balanced,Estándar · equilibrado,Home page: game input (PGN/FEN/link/image tabs),29,,machine-assisted
 input.fenEmpty,FEN is empty,El FEN está vacío,Home page: game input (PGN/FEN/link/image tabs),20,,machine-assisted
 input.fenHint,"Paste a full FEN (placement, side to move, castling, en passant, clocks).","Pega un FEN completo (piezas, turno, enroque, captura al paso, relojes).",Home page: game input (PGN/FEN/link/image tabs),99,,machine-assisted
 input.fenLabel,FEN position,Posición FEN,Home page: game input (PGN/FEN/link/image tabs),20,,machine-assisted
@@ -216,12 +234,20 @@ input.footerCredits,"Powered by Stockfish.js (Stockfish engine, GPLv3) running e
 input.gameInputLabel,Game input,Entrada de partida,Home page: game input (PGN/FEN/link/image tabs),17,,machine-assisted
 input.gameLabel,{white} vs {black} · {result} · {date} {event} (game {n}),{white} contra {black} · {result} · {date} {event} (partida {n}),Home page: game input (PGN/FEN/link/image tabs),79,,machine-assisted
 input.gameLabelNoEvent,{white} vs {black} · {result} · {date}  (game {n}),{white} contra {black} · {result} · {date}  (partida {n}),Home page: game input (PGN/FEN/link/image tabs),69,,machine-assisted
-input.heroSubtitle,"Stockfish runs locally in your browser — accuracy, brilliancies, blunders and engine lines for every move. No uploads, no account.","Stockfish se ejecuta localmente en tu navegador: precisión, genialidades, errores y líneas del motor para cada jugada. Sin subidas, sin cuenta.",Home page: game input (PGN/FEN/link/image tabs),,,machine-assisted
+input.helpFen,"FEN is one line of text that describes a single position, not a whole game.","El FEN es una línea de texto que describe una sola posición, no una partida completa.",Home page: game input (PGN/FEN/link/image tabs),102,,machine-assisted
+input.helpImage,Turn a picture of a board into a position you can check and analyze.,Convierte una imagen de un tablero en una posición que puedes comprobar y analizar.,Home page: game input (PGN/FEN/link/image tabs),93,,machine-assisted
+input.helpLink,"Open a game from its link, or enter a username to choose from recent games.","Abre una partida con su enlace, o escribe un nombre de usuario para elegir entre sus partidas recientes.",Home page: game input (PGN/FEN/link/image tabs),102,,machine-assisted
+input.helpPgn,PGN is the text record of a whole game. Every chess site can export it.,El PGN es el registro en texto de toda una partida. Cualquier sitio de ajedrez puede exportarlo.,Home page: game input (PGN/FEN/link/image tabs),97,,machine-assisted
+input.heroSubtitle,"Stockfish runs locally in your browser — accuracy, brilliancies, blunders and engine lines for every move. Games you paste stay on your device. No account needed.","Stockfish se ejecuta localmente en tu navegador: precisión, genialidades, errores y líneas del motor para cada jugada. Las partidas que pegas se quedan en tu dispositivo. Sin cuenta.",Home page: game input (PGN/FEN/link/image tabs),,,machine-assisted
 input.heroTitleAccent,Grandmaster,Gran Maestro,Home page: game input (PGN/FEN/link/image tabs),19,,machine-assisted
 input.heroTitlePrefix,Review your game like a,Revisa tu partida como un,Home page: game input (PGN/FEN/link/image tabs),34,,machine-assisted
+input.importCancelled,Import cancelled.,Importación cancelada.,Home page: game input (PGN/FEN/link/image tabs),27,,machine-assisted
 input.importFailed,Import failed.,La importación falló.,Home page: game input (PGN/FEN/link/image tabs),23,,machine-assisted
+input.importing,Importing…,Importando…,Home page: game input (PGN/FEN/link/image tabs),17,,machine-assisted
 input.inputMethodLabel,Game input method,Método de entrada de partida,Home page: game input (PGN/FEN/link/image tabs),27,,machine-assisted
 input.invalidFen,Invalid FEN,FEN no válido,Home page: game input (PGN/FEN/link/image tabs),19,,machine-assisted
+input.lichessFallbackBody,"Try again, or open the game on Lichess, copy its PGN from the ""Share & export"" tab under the board, and paste it in the PGN tab.","Inténtalo de nuevo, o abre la partida en Lichess, copia su PGN desde la pestaña ""Share & export"" bajo el tablero y pégalo en la pestaña PGN.",Home page: game input (PGN/FEN/link/image tabs),,,machine-assisted
+input.lichessFallbackTitle,Import from Lichess did not work,La importación de Lichess no funcionó,Home page: game input (PGN/FEN/link/image tabs),46,,machine-assisted
 input.lichessImportFailed,Lichess import failed.,La importación de Lichess falló.,Home page: game input (PGN/FEN/link/image tabs),33,,machine-assisted
 input.linkHintLong,"Accepted: a chess.com game link (chess.com/game/live/… or /game/daily/…), a Lichess game link (lichess.org/…), or just a Chess.com / Lichess username to browse recent games.","Aceptado: un enlace de partida de chess.com (chess.com/game/live/… o /game/daily/…), un enlace de partida de Lichess (lichess.org/…) o solo un nombre de usuario de Chess.com / Lichess para explorar partidas recientes.",Home page: game input (PGN/FEN/link/image tabs),,,machine-assisted
 input.linkHintShort,"Works with chess.com game links (live/daily), chess.com usernames, and Lichess game links.","Funciona con enlaces de partida de chess.com (en vivo/diarias), nombres de usuario de chess.com y enlaces de partida de Lichess.",Home page: game input (PGN/FEN/link/image tabs),121,,machine-assisted
@@ -233,10 +259,13 @@ input.multiGames.other,This file has {count} games — pick one:,Este archivo ti
 input.noCompleteGame,No complete game found in that PGN.,No se encontró ninguna partida completa en ese PGN.,Home page: game input (PGN/FEN/link/image tabs),50,,machine-assisted
 input.noGamesMatchFilters,No games match these filters.,Ninguna partida coincide con estos filtros.,Home page: game input (PGN/FEN/link/image tabs),42,,machine-assisted
 input.noRecentGamesFor,"No recent games found for ""{username}"".","No se encontraron partidas recientes de ""{username}"".",Home page: game input (PGN/FEN/link/image tabs),55,,machine-assisted
+input.noRecentReviews,"No reviews yet. A finished review appears here, saved on this device only.","Aún no hay revisiones. Cada revisión terminada aparecerá aquí, guardada solo en este dispositivo.",Home page: game input (PGN/FEN/link/image tabs),101,,machine-assisted
 input.offlineLink,You're offline — link import needs internet; paste a PGN or use the editor instead,Estás sin conexión: la importación por enlace necesita internet; pega un PGN o usa el editor,Home page: game input (PGN/FEN/link/image tabs),111,,machine-assisted
 input.openBoardEditor,Open board editor,Abrir editor de tablero,Home page: game input (PGN/FEN/link/image tabs),27,,machine-assisted
 input.pastePgnOrSample,"Paste a PGN, or load the sample game.",Pega un PGN o carga la partida de ejemplo.,Home page: game input (PGN/FEN/link/image tabs),53,,machine-assisted
 input.pgnDragHint,Drag & drop a .pgn / .txt file anywhere on the box.,Arrastra y suelta un archivo .pgn / .txt en cualquier parte del cuadro.,Home page: game input (PGN/FEN/link/image tabs),71,,machine-assisted
+input.pgnFound.one,{count} game found. Press Review to start.,{count} partida encontrada. Pulsa Revisar para empezar.,"Home page: game input (PGN/FEN/link/image tabs) — plural form ""one""",59,,machine-assisted
+input.pgnFound.other,{count} games found. Press Review to choose one.,{count} partidas encontradas. Pulsa Revisar para elegir una.,"Home page: game input (PGN/FEN/link/image tabs) — plural form ""other""",67,,machine-assisted
 input.pgnPlaceholder,"Paste a PGN here, or drop a .pgn file…
 
 [Event ""Casual game""]
@@ -245,22 +274,28 @@ input.pgnPlaceholder,"Paste a PGN here, or drop a .pgn file…
 [Event ""Casual game""]
 1. e4 e5 2. Nf3 Nc6 …",Home page: game input (PGN/FEN/link/image tabs),112,,machine-assisted
 input.pgnTextLabel,PGN text,Texto PGN,Home page: game input (PGN/FEN/link/image tabs),15,,machine-assisted
+input.pgnTooLarge,"This PGN is too large (the limit is {size} MB). Split the file, or paste a single game.",Este PGN es demasiado grande (el límite es {size} MB). Divide el archivo o pega una sola partida.,Home page: game input (PGN/FEN/link/image tabs),118,,machine-assisted
 input.recentGamesPick,Recent games — pick one to review:,Partidas recientes: elige una para revisar:,Home page: game input (PGN/FEN/link/image tabs),49,,machine-assisted
 input.recentReviews,Recent reviews,Revisiones recientes,Home page: game input (PGN/FEN/link/image tabs),23,,machine-assisted
 input.recentReviewsLabel,Recent reviews,Revisiones recientes,Home page: game input (PGN/FEN/link/image tabs),23,,machine-assisted
+input.recentReviewsNote,Saved on this device only.,Guardadas solo en este dispositivo.,Home page: game input (PGN/FEN/link/image tabs),38,,machine-assisted
 input.resultBlackWins,Black wins,Ganan las negras,Home page: game input (PGN/FEN/link/image tabs),17,,machine-assisted
 input.resultDraw,Draw,Tablas,Home page: game input (PGN/FEN/link/image tabs),10,,machine-assisted
 input.resultWhiteWins,White wins,Ganan las blancas,Home page: game input (PGN/FEN/link/image tabs),17,,machine-assisted
 input.review,Review,Revisar,Home page: game input (PGN/FEN/link/image tabs),12,,machine-assisted
+input.reviewDeleted,Deleted: {white} vs {black}.,Eliminada: {white} contra {black}.,Home page: game input (PGN/FEN/link/image tabs),41,,machine-assisted
 input.searchArchives,Search archives,Buscar en archivos,Home page: game input (PGN/FEN/link/image tabs),24,,machine-assisted
 input.searchCancelled,"Search cancelled. Try another username, or paste the PGN instead.",Búsqueda cancelada. Prueba con otro usuario o pega el PGN.,Home page: game input (PGN/FEN/link/image tabs),89,,machine-assisted
-input.searchingMonth,Searching {month}…,Buscando en {month}…,Home page: game input (PGN/FEN/link/image tabs),28,,machine-assisted
-input.setupInEditor,"Set up the position in the board editor, then analyze it.",Configura la posición en el editor de tablero y luego analízala.,Home page: game input (PGN/FEN/link/image tabs),79,,machine-assisted
+input.searchingMonth,Searching {month}… ({n} of {total}),Buscando en {month}… ({n} de {total}),Home page: game input (PGN/FEN/link/image tabs),50,,machine-assisted
 input.switchToPgn,Paste the PGN instead,Pegar el PGN en su lugar,Home page: game input (PGN/FEN/link/image tabs),32,,machine-assisted
 input.tabFen,FEN,FEN,Home page: game input (PGN/FEN/link/image tabs),8,,machine-assisted
 input.tabImage,Image,Imagen,Home page: game input (PGN/FEN/link/image tabs),11,,machine-assisted
 input.tabLink,Link / Username,Enlace / Usuario,Home page: game input (PGN/FEN/link/image tabs),24,,machine-assisted
 input.tabPgn,PGN,PGN,Home page: game input (PGN/FEN/link/image tabs),8,,machine-assisted
+input.timeBlitz,Blitz,Blitz,Home page: game input (PGN/FEN/link/image tabs),11,,machine-assisted
+input.timeBullet,Bullet,Bala,Home page: game input (PGN/FEN/link/image tabs),12,,machine-assisted
+input.timeDaily,Daily,Diaria,Home page: game input (PGN/FEN/link/image tabs),11,,machine-assisted
+input.timeRapid,Rapid,Rápida,Home page: game input (PGN/FEN/link/image tabs),11,,machine-assisted
 input.unrecognizedInput,"Could not recognize that input. Paste a chess.com or Lichess game link, a username, a PGN, or a FEN.","No se pudo reconocer esa entrada. Pega un enlace de partida de chess.com o Lichess, un nombre de usuario, un PGN o un FEN.",Home page: game input (PGN/FEN/link/image tabs),134,,machine-assisted
 input.uploadPgn,Upload .pgn file,Subir archivo .pgn,Home page: game input (PGN/FEN/link/image tabs),25,,machine-assisted
 meta.description,"Chess.com-style game review powered by Stockfish running locally in your browser. Accuracy, move classifications, engine lines and opening detection.","Revisión de partidas al estilo de chess.com con Stockfish ejecutándose localmente en tu navegador. Precisión, clasificación de jugadas, líneas del motor y detección de aperturas.",Browser tab title and search/social description,,,machine-assisted
@@ -313,6 +348,7 @@ review.adaptiveDepthNote,"Adaptive presets stop early on stable positions, so Qu
 review.analysisComplete,✓ Analysis complete,✓ Análisis completo,Review screen header and progress,29,,machine-assisted
 review.analysisFailed,Analysis failed.,El análisis falló.,Review screen header and progress,25,,machine-assisted
 review.analysisProgress,Analysis progress,Progreso del análisis,Review screen header and progress,27,,machine-assisted
+review.analysisStopped,Analysis stopped.,Análisis detenido.,Review screen header and progress,27,,machine-assisted
 review.analyzedAtDepthAvg,Analyzed at depth {depth} (avg),Analizado a profundidad {depth} (media),Review screen header and progress,45,,machine-assisted
 review.analyzingEta,Move {done} of {total} — classifications appear as I go. · ~{eta} left,Jugada {done} de {total}: las clasificaciones aparecen sobre la marcha. · quedan ~{eta},Review screen header and progress,95,,machine-assisted
 review.analyzingGame,Analyzing your game…,Analizando tu partida…,Review screen header and progress,30,,machine-assisted
@@ -321,7 +357,6 @@ review.analyzingProgress,Move {done} of {total} — classifications appear as I 
 review.annotatedDownloaded,Annotated PGN downloaded,PGN anotado descargado,Review screen header and progress,36,,machine-assisted
 review.backToGame,Back to game,Volver a la partida,Review screen header and progress,20,,machine-assisted
 review.backToInput,Back to input,Volver a la entrada,Review screen header and progress,21,,machine-assisted
-review.backToSummary,Back to summary,Volver al resumen,Review screen header and progress,24,,machine-assisted
 review.bestWas,Best was {best}.,La mejor era {best}.,Review screen header and progress,25,,machine-assisted
 review.bookContinuations,Book continuations:,Continuaciones de libro:,Review screen header and progress,29,,machine-assisted
 review.cancelAnalysis,Cancel analysis,Cancelar análisis,Review screen header and progress,24,,machine-assisted
@@ -333,31 +368,33 @@ review.copyPgn,Copy PGN,Copiar PGN,Review screen header and progress,15,,machine
 review.couldNotParsePgn,Could not parse that PGN.,No se pudo analizar ese PGN.,Review screen header and progress,37,,machine-assisted
 review.couldNotStart,Could not start the review,No se pudo iniciar la revisión,Review screen header and progress,38,,machine-assisted
 review.deeperResult,Deeper analysis (depth {depth}),Análisis más profundo (profundidad {depth}),Review screen header and progress,45,,machine-assisted
+review.details,Analysis details,Detalles del análisis,Review screen header and progress,25,,machine-assisted
 review.downloadPgn,Download PGN,Descargar PGN,Review screen header and progress,20,,machine-assisted
 review.engineBadge,{name} · depth {depth} · {mode},{name} · profundidad {depth} · {mode},Review screen header and progress,45,,machine-assisted
 review.engineBadgeDegraded,Engine: {mode},Motor: {mode},Review screen header and progress,23,,machine-assisted
 review.engineCacheCleared,Engine cache cleared,Caché del motor borrada,Review screen header and progress,30,,machine-assisted
 review.engineDegradedTitle,"This browser cannot run the multi-threaded engine (cross-origin isolation unavailable), so analysis uses a single-threaded build.","Este navegador no puede ejecutar el motor multihilo (aislamiento de origen cruzado no disponible), así que el análisis usa una versión de un solo hilo.",Review screen header and progress,,,machine-assisted
+review.engineDownloadCancelled,Engine download cancelled.,Descarga del motor cancelada.,Review screen header and progress,38,,machine-assisted
+review.engineDownloading,Downloading the chess engine ({size}): {pct}%. It runs on your device and is kept for next time.,Descargando el motor de ajedrez ({size}): {pct}%. Funciona en tu dispositivo y se guarda para la próxima vez.,Review screen header and progress,129,,machine-assisted
 review.engineExplanation,Engine explanation,Explicación del motor,Review screen header and progress,28,,machine-assisted
 review.engineFailedToLoad,Engine failed to load: {error},El motor no se pudo cargar: {error},Review screen header and progress,43,,machine-assisted
 review.engineFooter,{name}{version} · {build}{file} · {size} WASM · analysis ran locally in your browser,{name}{version} · {build}{file} · {size} WASM · el análisis se ejecutó localmente en tu navegador,Review screen header and progress,114,,machine-assisted
 review.engineFooterNoSize,{name}{version} · {build}{file} · analysis ran locally in your browser,{name}{version} · {build}{file} · el análisis se ejecutó localmente en tu navegador,Review screen header and progress,95,,machine-assisted
-review.engineLines,Engine lines,Líneas del motor,Review screen header and progress,20,,machine-assisted
 review.engineModeLite,lite single-thread mode,modo lite de un solo hilo,Review screen header and progress,34,,machine-assisted
 review.engineModeMulti,multi-thread,multihilo,Review screen header and progress,20,,machine-assisted
 review.engineModeSingle,single-thread mode,modo de un solo hilo,Review screen header and progress,28,,machine-assisted
 review.engineNameDepth,{name} · depth {depth},{name} · profundidad {depth},Review screen header and progress,33,,machine-assisted
-review.enginePrefix,Engine: {error},Motor: {error},Review screen header and progress,24,,machine-assisted
 review.engineSection,Engine,Motor,Review screen header and progress,12,,machine-assisted
-review.explain,💡 Explain,💡 Explicar,Review screen header and progress,17,,machine-assisted
+review.explain,Explain,Explicar,Review screen header and progress,14,,machine-assisted
+review.exploring,You are trying your own moves.,Estás probando tus propias jugadas.,Review screen header and progress,43,,machine-assisted
 review.fenCopied,FEN copied,FEN copiado,Review screen header and progress,17,,machine-assisted
 review.findBetterMove,Find a better move!,¡Encuentra una jugada mejor!,Review screen header and progress,29,,machine-assisted
-review.finish,Finish ✓,Terminar ✓,Review screen header and progress,15,,machine-assisted
+review.finish,Finish,Terminar,Review screen header and progress,12,,machine-assisted
 review.firstMove,First move,Primera jugada,Review screen header and progress,17,,machine-assisted
 review.flipBoard,Flip board,Girar tablero,Review screen header and progress,17,,machine-assisted
-review.flipShort,⇅ Flip,⇅ Girar,Review screen header and progress,12,,machine-assisted
 review.fullSummaryLater,The full summary appears here when the analysis finishes.,El resumen completo aparecerá aquí cuando termine el análisis.,Review screen header and progress,79,,machine-assisted
 review.gettingReady,Getting your review ready…,Preparando tu revisión…,Review screen header and progress,38,,machine-assisted
+review.graphHelp,"The higher the light area, the better for White. Click or drag to go to a move.","Cuanto más alta la zona clara, mejor para las blancas. Haz clic o arrastra para ir a una jugada.",Review screen header and progress,107,,machine-assisted
 review.hideBestMove,Hide best move,Ocultar mejor jugada,Review screen header and progress,23,,machine-assisted
 review.lastMove,Last move,Última jugada,Review screen header and progress,16,,machine-assisted
 review.leftBookAtMove,Left book at move {move},Salió del libro en la jugada {move},Review screen header and progress,36,,machine-assisted
@@ -365,11 +402,11 @@ review.leftBookPlayed,Left book at move {move} — played {san}.,Salió del libr
 review.liveMove,Move {move}: {san},Jugada {move}: {san},Review screen header and progress,28,,machine-assisted
 review.liveMoveClassified,"Move {move}: {san}, classified {classification}","Jugada {move}: {san}, clasificada como {classification}",Review screen header and progress,66,,machine-assisted
 review.loadingEngine,Loading engine…,Cargando motor…,Review screen header and progress,24,,machine-assisted
-review.loadingEnginePct,Loading engine… {pct}%,Cargando motor… {pct}%,Review screen header and progress,33,,machine-assisted
 review.loadingReview,Loading review…,Cargando revisión…,Review screen header and progress,24,,machine-assisted
+review.materialLead,Ahead in material by {count},Ventaja de material: {count},Review screen header and progress,41,,machine-assisted
 review.navigationControls,Navigation controls,Controles de navegación,Review screen header and progress,29,,machine-assisted
 review.newGame,New game,Nueva partida,Review screen header and progress,15,,machine-assisted
-review.next,Next →,Siguiente →,Review screen header and progress,12,,machine-assisted
+review.next,Next,Siguiente,Review screen header and progress,10,,machine-assisted
 review.nextCriticalMoment,Next critical moment,Siguiente momento crítico,Review screen header and progress,30,,machine-assisted
 review.nextMove,Next move,Jugada siguiente,Review screen header and progress,16,,machine-assisted
 review.noBookContinuations,No book continuations in the dataset for this position.,No hay continuaciones de libro en los datos para esta posición.,Review screen header and progress,76,,machine-assisted
@@ -391,33 +428,33 @@ review.reanalyzingDeeper,Re-analyzing at depth {depth}…,Reanalizando a profund
 review.retryAgain,Try again — still not good enough.,Inténtalo de nuevo: aún no es suficientemente buena.,Review screen header and progress,49,,machine-assisted
 review.retryBest,That's the best move!,¡Esa es la mejor jugada!,Review screen header and progress,32,,machine-assisted
 review.retryBetter,Good — that's better!,"¡Bien, esa es mejor!",Review screen header and progress,32,,machine-assisted
-review.retryThisMove,⟳ Retry this move,⟳ Reintentar esta jugada,Review screen header and progress,27,,machine-assisted
+review.retryThisMove,Retry this move,Reintentar esta jugada,Review screen header and progress,24,,machine-assisted
 review.retryWeak,That move was weak. Play a stronger one on the board.,Esa jugada fue débil. Juega una más fuerte en el tablero.,Review screen header and progress,73,,machine-assisted
-review.reviewNavigation,Review navigation,Navegación de la revisión,Review screen header and progress,27,,machine-assisted
 review.savedReviewNotFound,That saved review could not be found.,No se encontró esa revisión guardada.,Review screen header and progress,53,,machine-assisted
-review.share,↗ Share,↗ Compartir,Review screen header and progress,14,,machine-assisted
 review.shareLink,Share link,Enlace para compartir,Review screen header and progress,17,,machine-assisted
 review.shareLinkCopied,Share link copied,Enlace copiado,Review screen header and progress,27,,machine-assisted
 review.showBestMove,Show best move,Mostrar mejor jugada,Review screen header and progress,23,,machine-assisted
 review.showSolution,Show solution,Mostrar solución,Review screen header and progress,21,,machine-assisted
 review.skip,Skip,Saltar,Review screen header and progress,10,,machine-assisted
-review.startReview,▶ Start Review,▶ Iniciar revisión,Review screen header and progress,23,,machine-assisted
+review.startReview,Start Review,Iniciar revisión,Review screen header and progress,20,,machine-assisted
 review.startingHint,"Press Next and I'll walk you through the game, move by move.","Pulsa Siguiente y te guiaré por la partida, jugada a jugada.",Review screen header and progress,82,,machine-assisted
 review.startingPosition,Starting position,Posición inicial,Review screen header and progress,27,,machine-assisted
-review.summary,★ Summary,★ Resumen,Review screen header and progress,16,,machine-assisted
-review.thinking,Thinking…,Pensando…,Review screen header and progress,16,,machine-assisted
-review.thinkingNps,Thinking… {nps}k nodes/s,Pensando… {nps} mil nodos/s,Review screen header and progress,36,,machine-assisted
+review.summary,Summary,Resumen,Review screen header and progress,14,,machine-assisted
 review.title,Game Review,Revisión de la partida,Review screen header and progress,19,,machine-assisted
 review.variations,Variations,Variantes,Review screen header and progress,17,,machine-assisted
+review.viewLabel,Summary or moves,Resumen o jugadas,Review screen header and progress,25,,machine-assisted
+settings.advancedEngine,Advanced engine options,Opciones avanzadas del motor,Settings drawer,34,,machine-assisted
 settings.analysisDepth,Analysis depth,Profundidad de análisis,Settings drawer,23,,machine-assisted
 settings.animationSpeed,Animation speed · {ms} ms,Velocidad de animación · {ms} ms,Settings drawer,37,,machine-assisted
 settings.animationSpeedLabel,Animation speed in milliseconds,Velocidad de animación en milisegundos,Settings drawer,45,,machine-assisted
 settings.appHelp,"Installed or not, Chess Review works offline after one online visit — reviews, the board editor and analysis all run on this device.","Instalada o no, Chess Review funciona sin conexión tras una visita con conexión: las revisiones, el editor de tablero y el análisis se ejecutan en este dispositivo.",Settings drawer,,,machine-assisted
 settings.appSection,App,App,Settings drawer,8,,machine-assisted
 settings.appearance,Appearance,Apariencia,Settings drawer,17,,machine-assisted
+settings.arrowsHelp,Draws the engine's best move on the board.,Dibuja en el tablero la mejor jugada del motor.,Settings drawer,59,,machine-assisted
 settings.bestMoveArrows,Best-move arrows,Flechas de mejor jugada,Settings drawer,25,,machine-assisted
 settings.boardCoordinates,Board coordinates,Coordenadas del tablero,Settings drawer,27,,machine-assisted
 settings.boardSize,Board size · {px} px,Tamaño del tablero · {px} px,Settings drawer,30,,machine-assisted
+settings.boardSizeHelp,The largest size. On a small window the board shrinks to fit.,Es el tamaño máximo. En una ventana pequeña el tablero se reduce para caber.,Settings drawer,84,,machine-assisted
 settings.boardSizeLabel,Board size in pixels,Tamaño del tablero en píxeles,Settings drawer,30,,machine-assisted
 settings.boardTheme,Board theme,Tema del tablero,Settings drawer,19,,machine-assisted
 settings.boardThemeName,Board theme {name},Tema del tablero {name},Settings drawer,28,,machine-assisted
@@ -445,23 +482,28 @@ settings.coordOutside,Outside,Fuera,Settings drawer,14,,machine-assisted
 settings.countAndSize,{count} · ~{size},{count} · ~{size},Settings drawer,27,,machine-assisted
 settings.darkMode,Dark mode,Modo oscuro,Settings drawer,16,,machine-assisted
 settings.engineBuild,Engine build,Versión del motor,Settings drawer,20,,machine-assisted
-settings.engineBuildHelp,"Auto picks the fastest build this device supports. Full needs cross-origin isolation, SharedArrayBuffer, at least 4 GB of reported memory and a non-mobile browser — it cannot be forced when those are missing and falls back automatically. Lite is a ~1.8 MB build always used on devices reporting 2 GB or less. Takes effect after a reload.","La automática elige la versión más rápida que admite este dispositivo. La completa necesita aislamiento de origen cruzado, SharedArrayBuffer, al menos 4 GB de memoria informada y un navegador no móvil: no se puede forzar cuando falta algo y vuelve atrás automáticamente. Lite es una versión de ~1,8 MB que se usa siempre en dispositivos que informan de 2 GB o menos. Surte efecto tras recargar.",Settings drawer,,,machine-assisted
+settings.engineBuildHelp,"Auto picks the fastest build this device supports. Full needs cross-origin isolation, SharedArrayBuffer, at least 4 GB of reported memory and a non-mobile browser — it cannot be forced when those are missing and falls back automatically. Lite is a much smaller (~1.8 MB) and weaker build, always used on devices reporting 2 GB or less. Takes effect after a reload.","La automática elige la versión más rápida que admite este dispositivo. La completa necesita aislamiento de origen cruzado, SharedArrayBuffer, al menos 4 GB de memoria informada y un navegador no móvil: no se puede forzar cuando falta algo y vuelve atrás automáticamente. Lite es una versión mucho más pequeña (~1,8 MB) y más débil que se usa siempre en dispositivos que informan de 2 GB o menos. Surte efecto tras recargar.",Settings drawer,,,machine-assisted
 settings.engineBundleLiteOnly,"This deployment ships only the Lite engine build (~1.8 MB) — a smaller, weaker Stockfish chosen to keep the deployment tiny. Analysis works as usual; the full builds are not available on this host.","Esta implementación incluye solo la versión Lite del motor (~1,8 MB): un Stockfish más pequeño y débil, elegido para mantener la implementación reducida. El análisis funciona como siempre; las versiones completas no están disponibles en este host.",Settings drawer,,,machine-assisted
 settings.engineSection,Engine,Motor,Settings drawer,12,,machine-assisted
+settings.fullSettingsPage,Open the full settings page,Abrir la página completa de ajustes,Settings drawer,40,,machine-assisted
 settings.hash,Hash (MB),Hash (MB),Settings drawer,16,,machine-assisted
+settings.hashHelp,Memory the engine may use. Auto suits most devices.,Memoria que puede usar el motor. Auto sirve para la mayoría de los dispositivos.,Settings drawer,71,,machine-assisted
 settings.hashLabel,"Engine hash size in megabytes, 16 to 512","Tamaño del hash del motor en megabytes, de 16 a 512",Settings drawer,56,,machine-assisted
 settings.keepPersistent,Keep storage persistent,Mantener el almacenamiento persistente,Settings drawer,34,,machine-assisted
 settings.language,Language,Idioma,Settings drawer,15,,machine-assisted
 settings.languageLabel,Language,Idioma,Settings drawer,15,,machine-assisted
 settings.lightMode,Light mode,Modo claro,Settings drawer,17,,machine-assisted
+settings.linesHelp,How many of the best moves the engine shows. More lines take longer.,Cuántas de las mejores jugadas muestra el motor. Más líneas tardan más.,Settings drawer,93,,machine-assisted
 settings.linesLabel,"Number of engine lines, 1 to 5","Número de líneas del motor, de 1 a 5",Settings drawer,43,,machine-assisted
 settings.linesMultiPv,Lines (MultiPV),Líneas (MultiPV),Settings drawer,24,,machine-assisted
 settings.machineAssisted,Machine-assisted translation,Traducción automática asistida,Settings drawer,41,,machine-assisted
 settings.machineAssistedShort,machine-assisted,traducción automática,Settings drawer,25,,machine-assisted
-settings.parallelWorkers,Parallel workers,Trabajadores en paralelo,Settings drawer,25,,machine-assisted
+settings.parallelWorkers,Parallel workers,Procesos en paralelo,Settings drawer,25,,machine-assisted
+settings.parallelWorkersHelp,Analyzes several positions at the same time. Uses more memory.,Analiza varias posiciones a la vez. Usa más memoria.,Settings drawer,85,,machine-assisted
 settings.pieceSet,Piece set,Juego de piezas,Settings drawer,16,,machine-assisted
 settings.pieceSetName,Piece set {name},Juego de piezas {name},Settings drawer,25,,machine-assisted
 settings.sounds,Sounds,Sonidos,Settings drawer,12,,machine-assisted
+settings.speedQualityHelp,"Quick gives the fastest review. Standard and Deep search each position longer, so their evaluations and labels are more reliable. A faster device gets deeper in the same time.","Rápido da la revisión más veloz. Estándar y Profundo buscan más tiempo en cada posición, así que sus evaluaciones y etiquetas son más fiables. Un dispositivo más rápido llega a más profundidad en el mismo tiempo.",Settings drawer,,,machine-assisted
 settings.storageClearHelp,"Clearing removes the cached Stockfish downloads; the engine will re-download (~95 MB for the full build, ~1.8 MB for lite) on the next analysis. Saved reviews and the position cache are not touched.","Al borrar se eliminan las descargas de Stockfish en caché; el motor volverá a descargarse (~95 MB para la versión completa, ~1,8 MB para lite) en el próximo análisis. Las revisiones guardadas y la caché de posiciones no se tocan.",Settings drawer,,,machine-assisted
 settings.storageEngineFiles,Downloaded engine files,Archivos del motor descargados,Settings drawer,34,,machine-assisted
 settings.storagePersistent,Persistent storage,Almacenamiento persistente,Settings drawer,28,,machine-assisted
@@ -483,8 +525,106 @@ settings.themeLight,Light,Claro,Settings drawer,11,,machine-assisted
 settings.themePurple,Purple,Morado,Settings drawer,12,,machine-assisted
 settings.themeWood,Wood,Madera,Settings drawer,10,,machine-assisted
 settings.threads,Threads,Hilos,Settings drawer,14,,machine-assisted
+settings.threadsHelp,How much of the processor the engine may use. Auto suits most devices.,Qué parte del procesador puede usar el motor. Auto sirve para la mayoría de los dispositivos.,Settings drawer,95,,machine-assisted
 settings.threadsLabel,"Engine threads, 1 to 8","Hilos del motor, de 1 a 8",Settings drawer,33,,machine-assisted
 settings.title,Settings,Ajustes,Settings drawer,15,,machine-assisted
+settingsPage.accessibilityHelp,Options that make the board easier to read and use.,Opciones que hacen el tablero más fácil de leer y usar.,Section: settingsPage,71,,machine-assisted
+settingsPage.animationSpeed,Piece animation speed,Velocidad de animación de piezas,Section: settingsPage,32,,machine-assisted
+settingsPage.animationStyle,Animation style,Estilo de animación,Section: settingsPage,24,,machine-assisted
+settingsPage.applyPreset,Apply preset {name},Aplicar preajuste {name},Section: settingsPage,29,,machine-assisted
+settingsPage.backgroundNote,Backgrounds sit behind the board and panels. A readability overlay is applied automatically so text stays legible.,Los fondos quedan detrás del tablero y los paneles. Se aplica automáticamente una capa de legibilidad para que el texto siga siendo legible.,Section: settingsPage,,,machine-assisted
+settingsPage.blindfoldHint,Hide all pieces on the board — play and review from memory.,Oculta todas las piezas del tablero — juega y revisa de memoria.,Section: settingsPage,81,,machine-assisted
+settingsPage.blindfoldMode,Blindfold mode,Modo a ciegas,Section: settingsPage,23,,machine-assisted
+settingsPage.boardOptions,Board options,Opciones del tablero,Section: settingsPage,21,,machine-assisted
+settingsPage.categoryFilterLabel,Filter by category,Filtrar por categoría,Section: settingsPage,28,,machine-assisted
+settingsPage.createPreset,Create preset,Crear preajuste,Section: settingsPage,21,,machine-assisted
+settingsPage.curatedPresets,Curated presets,Preajustes seleccionados,Section: settingsPage,24,,machine-assisted
+settingsPage.customColorLabel,Color,Color,Section: settingsPage,11,,machine-assisted
+settingsPage.customEditorTitle,Customize,Personalizar,Section: settingsPage,16,,machine-assisted
+settingsPage.deletePreset,Delete,Eliminar,Section: settingsPage,12,,machine-assisted
+settingsPage.discardConfirm,Discard your unsaved changes?,¿Descartar tus cambios sin guardar?,Section: settingsPage,42,,machine-assisted
+settingsPage.duplicatePreset,Duplicate,Duplicar,Section: settingsPage,16,,machine-assisted
+settingsPage.exportPreset,Export,Exportar,Section: settingsPage,12,,machine-assisted
+settingsPage.favoriteAdd,Add to favorites,Añadir a favoritos,Section: settingsPage,25,,machine-assisted
+settingsPage.favoriteRemove,Remove from favorites,Quitar de favoritos,Section: settingsPage,32,,machine-assisted
+settingsPage.favoritesOnly,Favorites only,Solo favoritos,Section: settingsPage,23,,machine-assisted
+settingsPage.gameplayHelp,Analysis options that also live in the quick settings drawer.,Opciones de análisis que también están en el cajón de ajustes rápidos.,Section: settingsPage,84,,machine-assisted
+settingsPage.gradientAngle,Angle,Ángulo,Section: settingsPage,11,,machine-assisted
+settingsPage.gradientFrom,From,Desde,Section: settingsPage,10,,machine-assisted
+settingsPage.gradientTo,To,Hasta,Section: settingsPage,7,,machine-assisted
+settingsPage.highlightRing,Ring,Anillo,Section: settingsPage,10,,machine-assisted
+settingsPage.highlightSolid,Solid square,Casilla sólida,Section: settingsPage,20,,machine-assisted
+settingsPage.highlightStyle,Last-move highlight,Resaltado de última jugada,Section: settingsPage,29,,machine-assisted
+settingsPage.hintsDots,Dots,Puntos,Section: settingsPage,10,,machine-assisted
+settingsPage.hintsNone,None,Ninguna,Section: settingsPage,10,,machine-assisted
+settingsPage.hintsRings,Rings,Anillos,Section: settingsPage,11,,machine-assisted
+settingsPage.imageFailed,That image could not be read.,No se pudo leer esa imagen.,Section: settingsPage,42,,machine-assisted
+settingsPage.imageHint,"PNG, JPEG or WebP, up to 5 MB. Stored only on this device — never uploaded.","PNG, JPEG o WebP, hasta 5 MB. Se guarda solo en este dispositivo: nunca se sube.",Section: settingsPage,102,,machine-assisted
+settingsPage.imageStored,Image stored on this device.,Imagen guardada en este dispositivo.,Section: settingsPage,41,,machine-assisted
+settingsPage.imageTooLarge,That image is over 5 MB.,Esa imagen supera los 5 MB.,Section: settingsPage,36,,machine-assisted
+settingsPage.imageWrongType,"Please choose a PNG, JPEG or WebP image.","Elige una imagen PNG, JPEG o WebP.",Section: settingsPage,56,,machine-assisted
+settingsPage.importError,That file is not a valid preset.,Ese archivo no es un preajuste válido.,Section: settingsPage,46,,machine-assisted
+settingsPage.importPartial,Preset imported — some unknown items were replaced with defaults.,Preajuste importado: algunos elementos desconocidos se reemplazaron por los valores predeterminados.,Section: settingsPage,89,,machine-assisted
+settingsPage.importPreset,Import preset,Importar preajuste,Section: settingsPage,21,,machine-assisted
+settingsPage.importPresetLabel,Import a preset JSON file,Importar un archivo JSON de preajuste,Section: settingsPage,37,,machine-assisted
+settingsPage.importSuccess,Preset imported.,Preajuste importado.,Section: settingsPage,25,,machine-assisted
+settingsPage.interfaceHelp,App-wide appearance.,Apariencia de toda la app.,Section: settingsPage,30,,machine-assisted
+settingsPage.languageHelp,Language for the whole app. Non-English translations are machine-assisted.,Idioma para toda la app. Las traducciones a otros idiomas son asistidas por máquina.,Section: settingsPage,101,,machine-assisted
+settingsPage.lowPowerBackgrounds,Reduce background motion,Reducir el movimiento del fondo,Section: settingsPage,36,,machine-assisted
+settingsPage.lowReadabilityBadge,Lower readability,Menor legibilidad,Section: settingsPage,27,,machine-assisted
+settingsPage.moveHints,Move hints,Sugerencias de jugada,Section: settingsPage,17,,machine-assisted
+settingsPage.myPresets,My presets,Mis preajustes,Section: settingsPage,17,,machine-assisted
+settingsPage.navAccessibility,Accessibility,Accesibilidad,Section: settingsPage,21,,machine-assisted
+settingsPage.navBoardPieces,Board & Pieces,Tablero y piezas,Section: settingsPage,23,,machine-assisted
+settingsPage.navGameplay,Gameplay,Juego,Section: settingsPage,15,,machine-assisted
+settingsPage.navInterface,Interface,Interfaz,Section: settingsPage,16,,machine-assisted
+settingsPage.navLabel,Settings sections,Secciones de ajustes,Section: settingsPage,27,,machine-assisted
+settingsPage.navLanguage,Language,Idioma,Section: settingsPage,15,,machine-assisted
+settingsPage.navSounds,Sounds,Sonidos,Section: settingsPage,12,,machine-assisted
+settingsPage.noResultsForFilter,Nothing matches this filter yet.,Nada coincide con este filtro todavía.,Section: settingsPage,46,,machine-assisted
+settingsPage.noUserPresets,"No custom presets yet — tune the board, then save it as a preset.",Aún no hay preajustes personalizados: ajusta el tablero y guárdalo como preajuste.,Section: settingsPage,89,,machine-assisted
+settingsPage.originalArtNote,"The Classic pieces are by Colin M.L. Burnett. All other boards, pieces and backgrounds are original artwork made for this project.","Las piezas del juego Clásico son de Colin M.L. Burnett. Los demás tableros, piezas y fondos son obras originales creadas para este proyecto.",Section: settingsPage,,,machine-assisted
+settingsPage.presetApplied,Preset applied — review and Save to keep it.,Preajuste aplicado: revísalo y guarda para conservarlo.,Section: settingsPage,62,,machine-assisted
+settingsPage.presetNameLabel,Preset name,Nombre del preajuste,Section: settingsPage,19,,machine-assisted
+settingsPage.presetNamePlaceholder,e.g. My tournament look,p. ej. Mi aspecto de torneo,Section: settingsPage,34,,machine-assisted
+settingsPage.presetsHelp,"A preset changes the board, pieces, background, sounds and animation together. Your other settings stay as they are.","Un preajuste cambia a la vez el tablero, las piezas, el fondo, los sonidos y la animación. El resto de tu configuración no cambia.",Section: settingsPage,,,machine-assisted
+settingsPage.preview,Preview,Vista previa,Section: settingsPage,14,,machine-assisted
+settingsPage.randomizeAfterGame,Randomize after every game,Aleatorizar después de cada partida,Section: settingsPage,38,,machine-assisted
+settingsPage.removeImage,Remove image,Quitar imagen,Section: settingsPage,20,,machine-assisted
+settingsPage.renamePreset,Rename,Cambiar nombre,Section: settingsPage,12,,machine-assisted
+settingsPage.resetDefaults,Reset to defaults,Restablecer valores,Section: settingsPage,27,,machine-assisted
+settingsPage.resetHelp,"Language, favorites and your own presets are kept.","Se conservan el idioma, los favoritos y tus propios preajustes.",Section: settingsPage,69,,machine-assisted
+settingsPage.resetNotice,Default settings are filled in. Press Save to keep them or Cancel to go back.,Se han puesto los valores predeterminados. Pulsa Guardar para conservarlos o Cancelar para volver atrás.,Section: settingsPage,105,,machine-assisted
+settingsPage.samplePresets,Sample presets,Preajustes de ejemplo,Section: settingsPage,23,,machine-assisted
+settingsPage.save,Save,Guardar,Section: settingsPage,10,,machine-assisted
+settingsPage.saveCurrentAsPreset,Save current as preset,Guardar actual como preajuste,Section: settingsPage,33,,machine-assisted
+settingsPage.saved,Settings saved.,Ajustes guardados.,Section: settingsPage,24,,machine-assisted
+settingsPage.scrimLabel,Readability overlay,Capa de legibilidad,Section: settingsPage,29,,machine-assisted
+settingsPage.searchLabel,Search settings,Buscar ajustes,Section: settingsPage,24,,machine-assisted
+settingsPage.searchNoResults,No settings match your search.,Ningún ajuste coincide con tu búsqueda.,Section: settingsPage,43,,machine-assisted
+settingsPage.searchPlaceholder,Search settings…,Buscar ajustes…,Section: settingsPage,25,,machine-assisted
+settingsPage.searchThemes,Search themes…,Buscar temas…,Section: settingsPage,23,,machine-assisted
+settingsPage.searchThemesLabel,Search themes,Buscar temas,Section: settingsPage,21,,machine-assisted
+settingsPage.selectedBadge,Selected,Seleccionado,Section: settingsPage,15,,machine-assisted
+settingsPage.showAll,Show all {count},Mostrar los {count},Section: settingsPage,25,,machine-assisted
+settingsPage.showCoordinates,Show board coordinates,Mostrar coordenadas del tablero,Section: settingsPage,33,,machine-assisted
+settingsPage.soundTheme,Sound theme,Tema de sonido,Section: settingsPage,19,,machine-assisted
+settingsPage.soundVolume,Sound volume,Volumen del sonido,Section: settingsPage,20,,machine-assisted
+settingsPage.soundsHelp,Move sounds play during review and in the board editor.,Los sonidos de jugada suenan durante la revisión y en el editor de tablero.,Section: settingsPage,76,,machine-assisted
+settingsPage.speedFast,Fast,Rápida,Section: settingsPage,10,,machine-assisted
+settingsPage.speedNormal,Normal,Normal,Section: settingsPage,12,,machine-assisted
+settingsPage.speedOff,Off,Desactivada,Section: settingsPage,8,,machine-assisted
+settingsPage.speedSlow,Slow,Lenta,Section: settingsPage,10,,machine-assisted
+settingsPage.surpriseMe,Surprise me,Sorpréndeme,Section: settingsPage,19,,machine-assisted
+settingsPage.tabBackground,Background,Fondo,Section: settingsPage,17,,machine-assisted
+settingsPage.tabBoards,Boards,Tableros,Section: settingsPage,12,,machine-assisted
+settingsPage.tabPieces,Pieces,Piezas,Section: settingsPage,12,,machine-assisted
+settingsPage.tabPresets,Presets,Preajustes,Section: settingsPage,14,,machine-assisted
+settingsPage.tabsLabel,Board and pieces settings,Ajustes de tablero y piezas,Section: settingsPage,37,,machine-assisted
+settingsPage.testSound,Test,Probar,Section: settingsPage,10,,machine-assisted
+settingsPage.title,Settings,Ajustes,Section: settingsPage,15,,machine-assisted
+settingsPage.unsavedChanges,You have unsaved changes.,Tienes cambios sin guardar.,Section: settingsPage,37,,machine-assisted
+settingsPage.uploadImage,Choose image…,Elegir imagen…,Section: settingsPage,21,,machine-assisted
 summary.accuracyLabel,Accuracy,Precisión,"Review summary panel (accuracy, classifications)",15,,machine-assisted
 summary.accuracyPercent,Accuracy {value} percent,Precisión del {value} por ciento,"Review summary panel (accuracy, classifications)",36,,machine-assisted
 summary.accuracyUnavailable,Accuracy unavailable,Precisión no disponible,"Review summary panel (accuracy, classifications)",30,,machine-assisted
@@ -495,6 +635,7 @@ summary.classificationSummary,Move classification summary,Resumen de clasificaci
 summary.eplBarJump,Move {move} {san}: expected points lost {epl}. Jump to this move.,Jugada {move} {san}: puntos esperados perdidos {epl}. Ir a esta jugada.,"Review summary panel (accuracy, classifications)",89,,machine-assisted
 summary.eplBarLabel,Move {move} {san}: expected points lost {epl},Jugada {move} {san}: puntos esperados perdidos {epl},"Review summary panel (accuracy, classifications)",63,,machine-assisted
 summary.eplBars,EPL bars,Barras de PPE,"Review summary panel (accuracy, classifications)",15,,machine-assisted
+summary.eplHelp,"A taller bar is a bigger mistake. Light bars are White, dark bars are Black. Click a bar to see the move.",Una barra más alta es un error mayor. Las claras son de las blancas y las oscuras de las negras. Haz clic en una barra para ver la jugada.,"Review summary panel (accuracy, classifications)",,,machine-assisted
 summary.eplPerMove,Expected points lost per move,Puntos esperados perdidos por jugada,"Review summary panel (accuracy, classifications)",42,,machine-assisted
 summary.filtering,Filtering: {label} — click the row again to clear.,Filtro: {label}. Haz clic de nuevo en la fila para quitarlo.,"Review summary panel (accuracy, classifications)",69,,machine-assisted
 summary.gameStatistics,Game statistics,Estadísticas de la partida,"Review summary panel (accuracy, classifications)",24,,machine-assisted
@@ -541,16 +682,171 @@ termination.chess960Title,Chess960 is not supported yet,Chess960 aún no es comp
 termination.finalResult,Final result: {result},Resultado final: {result},Game-ending banners,33,,machine-assisted
 termination.parseErrorBody.one,"The move ""{san}"" is not legal in that position, so only the first move could be read. You can analyze the valid part of the game.","La jugada ""{san}"" no es legal en esa posición, por lo que solo se pudo leer la primera jugada. Puedes analizar la parte válida de la partida.","Game-ending banners — plural form ""one""",,,machine-assisted
 termination.parseErrorBody.other,"The move ""{san}"" is not legal in that position, so only the first {count} moves could be read. You can analyze the valid part of the game.","La jugada ""{san}"" no es legal en esa posición, por lo que solo se pudieron leer las primeras {count} jugadas. Puedes analizar la parte válida de la partida.","Game-ending banners — plural form ""other""",,,machine-assisted
-termination.parseErrorTitle,This PGN stopped at ply {ply},Este PGN se detuvo en la jugada {ply},Game-ending banners,42,,machine-assisted
+termination.parseErrorTitle,This PGN stopped at ply {ply},Este PGN se detuvo en la media jugada {ply},Game-ending banners,42,,machine-assisted
+themes.animations.arcade,Arcade,Arcade,Section: themes,12,,machine-assisted
+themes.animations.off,Off,Desactivado,Section: themes,8,,machine-assisted
+themes.animations.slide,Slide,Deslizar,Section: themes,11,,machine-assisted
+themes.animations.spring,Spring,Resorte,Section: themes,12,,machine-assisted
+themes.backgrounds.8-bit,8-Bit,8 bits,Section: themes,11,,machine-assisted
+themes.backgrounds.bubblegum,Bubblegum,Chicle,Section: themes,16,,machine-assisted
+themes.backgrounds.charcoal,Charcoal,Carbón,Section: themes,15,,machine-assisted
+themes.backgrounds.classic,Classic,Clásico,Section: themes,14,,machine-assisted
+themes.backgrounds.confetti,Confetti,Confeti,Section: themes,15,,machine-assisted
+themes.backgrounds.cosmos,Cosmos,Cosmos,Section: themes,12,,machine-assisted
+themes.backgrounds.custom-color,Custom Color,Color personalizado,Section: themes,20,,machine-assisted
+themes.backgrounds.custom-gradient,Custom Gradient,Degradado personalizado,Section: themes,24,,machine-assisted
+themes.backgrounds.custom-image,Custom Image,Imagen personalizada,Section: themes,20,,machine-assisted
+themes.backgrounds.felt,Felt,Fieltro,Section: themes,10,,machine-assisted
+themes.backgrounds.forest,Forest,Bosque,Section: themes,12,,machine-assisted
+themes.backgrounds.glass,Glass,Cristal,Section: themes,11,,machine-assisted
+themes.backgrounds.gothic,Gothic,Gótico,Section: themes,12,,machine-assisted
+themes.backgrounds.graffiti,Graffiti,Grafiti,Section: themes,15,,machine-assisted
+themes.backgrounds.icy-sea,Icy Sea,Mar helado,Section: themes,14,,machine-assisted
+themes.backgrounds.light,Light,Claro,Section: themes,11,,machine-assisted
+themes.backgrounds.marble,Marble,Mármol,Section: themes,12,,machine-assisted
+themes.backgrounds.metal,Metal,Metal,Section: themes,11,,machine-assisted
+themes.backgrounds.midnight,Midnight Blue,Azul medianoche,Section: themes,21,,machine-assisted
+themes.backgrounds.nature,Nature,Naturaleza,Section: themes,12,,machine-assisted
+themes.backgrounds.neon-grid,Neon Grid,Cuadrícula de neón,Section: themes,16,,machine-assisted
+themes.backgrounds.newspaper,Newspaper,Periódico,Section: themes,16,,machine-assisted
+themes.backgrounds.ocean,Ocean,Océano,Section: themes,11,,machine-assisted
+themes.backgrounds.paper,Paper,Papel,Section: themes,11,,machine-assisted
+themes.backgrounds.space,Space,Espacio,Section: themes,11,,machine-assisted
+themes.backgrounds.standard,Standard,Estándar,Section: themes,15,,machine-assisted
+themes.backgrounds.stone,Stone,Piedra,Section: themes,11,,machine-assisted
+themes.backgrounds.wood,Wood,Madera,Section: themes,10,,machine-assisted
+themes.boards.8-bit,8-Bit,8 bits,Section: themes,11,,machine-assisted
+themes.boards.blue,Blue,Azul,Section: themes,10,,machine-assisted
+themes.boards.blueprint,Blueprint,Plano,Section: themes,16,,machine-assisted
+themes.boards.brown,Brown,Marrón,Section: themes,11,,machine-assisted
+themes.boards.bubblegum,Bubblegum,Chicle,Section: themes,16,,machine-assisted
+themes.boards.burled-wood,Burled Wood,Madera de raíz,Section: themes,19,,machine-assisted
+themes.boards.checkers,Checkers,Damas,Section: themes,15,,machine-assisted
+themes.boards.contrast,High Contrast,Contraste alto,Section: themes,21,,machine-assisted
+themes.boards.dark-green,Dark Green,Verde oscuro,Section: themes,17,,machine-assisted
+themes.boards.dark-wood,Dark Wood,Madera oscura,Section: themes,16,,machine-assisted
+themes.boards.glass,Glass,Cristal,Section: themes,11,,machine-assisted
+themes.boards.glitter,Glitter,Purpurina,Section: themes,14,,machine-assisted
+themes.boards.green,Green,Verde,Section: themes,11,,machine-assisted
+themes.boards.grey,Grey,Gris,Section: themes,10,,machine-assisted
+themes.boards.icy-sea,Icy Sea,Mar helado,Section: themes,14,,machine-assisted
+themes.boards.marble,Marble,Mármol,Section: themes,12,,machine-assisted
+themes.boards.marble-dark,Marble Dark,Mármol oscuro,Section: themes,19,,machine-assisted
+themes.boards.metal,Metal,Metal,Section: themes,11,,machine-assisted
+themes.boards.neon,Neon,Neón,Section: themes,10,,machine-assisted
+themes.boards.newspaper,Newspaper,Periódico,Section: themes,16,,machine-assisted
+themes.boards.orange,Orange,Naranja,Section: themes,12,,machine-assisted
+themes.boards.overlay,Overlay,Superposición,Section: themes,14,,machine-assisted
+themes.boards.parchment,Parchment,Pergamino,Section: themes,16,,machine-assisted
+themes.boards.pink,Pink,Rosa,Section: themes,10,,machine-assisted
+themes.boards.purple,Purple,Morado,Section: themes,12,,machine-assisted
+themes.boards.red,Red,Rojo,Section: themes,8,,machine-assisted
+themes.boards.sand,Sand,Arena,Section: themes,10,,machine-assisted
+themes.boards.sandstone,Sandstone,Arenisca,Section: themes,16,,machine-assisted
+themes.boards.sky,Sky,Celeste,Section: themes,8,,machine-assisted
+themes.boards.stone,Stone,Piedra,Section: themes,11,,machine-assisted
+themes.boards.teal,Teal,Verde azulado,Section: themes,10,,machine-assisted
+themes.boards.translucent,Translucent,Translúcido,Section: themes,19,,machine-assisted
+themes.boards.walnut,Walnut,Nogal,Section: themes,12,,machine-assisted
+themes.boards.wood,Wood,Madera,Section: themes,10,,machine-assisted
+themes.categories.accessibility,Accessibility,Accesibilidad,Section: themes,21,,machine-assisted
+themes.categories.all,All,Todos,Section: themes,8,,machine-assisted
+themes.categories.classic,Classic,Clásico,Section: themes,14,,machine-assisted
+themes.categories.custom,Custom,Personalizado,Section: themes,12,,machine-assisted
+themes.categories.fun,Fun & fantasy,Diversión y fantasía,Section: themes,21,,machine-assisted
+themes.categories.material,Material looks,Aspecto de materiales,Section: themes,23,,machine-assisted
+themes.categories.modern,Modern,Moderno,Section: themes,12,,machine-assisted
+themes.categories.paper,Paper & print,Papel e impresión,Section: themes,21,,machine-assisted
+themes.categories.pixel,Pixel & retro,Píxel y retro,Section: themes,21,,machine-assisted
+themes.categories.plain,Plain,Liso,Section: themes,11,,machine-assisted
+themes.categories.playful,Playful & bold,Divertido y atrevido,Section: themes,23,,machine-assisted
+themes.categories.polished,Polished materials,Materiales pulidos,Section: themes,28,,machine-assisted
+themes.categories.scenic,Scenic & stylized,Escénico y estilizado,Section: themes,27,,machine-assisted
+themes.categories.shape,Shape-based,Basado en formas,Section: themes,19,,machine-assisted
+themes.categories.solid,Solid colors,Colores sólidos,Section: themes,20,,machine-assisted
+themes.categories.texture,Textures,Texturas,Section: themes,15,,machine-assisted
+themes.categories.traditional,Traditional,Tradicional,Section: themes,19,,machine-assisted
+themes.categories.wood,Wood & natural,Madera y natural,Section: themes,23,,machine-assisted
+themes.pieces.3d-look,3D Look,Aspecto 3D,Section: themes,14,,machine-assisted
+themes.pieces.8bit,8-Bit,8 bits,Section: themes,11,,machine-assisted
+themes.pieces.animals,Animals,Animales,Section: themes,14,,machine-assisted
+themes.pieces.arcade,Arcade,Arcade,Section: themes,12,,machine-assisted
+themes.pieces.bases,Bases,Bases,Section: themes,11,,machine-assisted
+themes.pieces.bubblegum,Bubblegum,Chicle,Section: themes,16,,machine-assisted
+themes.pieces.cases,Cases,Cajas,Section: themes,11,,machine-assisted
+themes.pieces.cburnett,Classic,Clásico,Section: themes,14,,machine-assisted
+themes.pieces.club,Club,Club,Section: themes,10,,machine-assisted
+themes.pieces.colorblind-safe,Colorblind Safe,Apto para daltonismo,Section: themes,24,,machine-assisted
+themes.pieces.dash,Dash,Dash,Section: themes,10,,machine-assisted
+themes.pieces.figurine,Figurine,Figurita,Section: themes,15,,machine-assisted
+themes.pieces.glass,Glass,Cristal,Section: themes,11,,machine-assisted
+themes.pieces.gothic,Gothic,Gótico,Section: themes,12,,machine-assisted
+themes.pieces.graffiti,Graffiti,Grafiti,Section: themes,15,,machine-assisted
+themes.pieces.high-contrast,High Contrast,Contraste alto,Section: themes,21,,machine-assisted
+themes.pieces.icy,Icy,Helado,Section: themes,8,,machine-assisted
+themes.pieces.large,Large,Grande,Section: themes,11,,machine-assisted
+themes.pieces.letters,Letters,Letras,Section: themes,14,,machine-assisted
+themes.pieces.lolz,Lolz,Lolz,Section: themes,10,,machine-assisted
+themes.pieces.marble,Marble,Mármol,Section: themes,12,,machine-assisted
+themes.pieces.medieval,Medieval,Medieval,Section: themes,15,,machine-assisted
+themes.pieces.metal,Metal,Metal,Section: themes,11,,machine-assisted
+themes.pieces.minimal,Minimal,Minimalista,Section: themes,14,,machine-assisted
+themes.pieces.modern-soft,Modern Soft,Moderno suave,Section: themes,19,,machine-assisted
+themes.pieces.nature,Nature,Naturaleza,Section: themes,12,,machine-assisted
+themes.pieces.neo,Neo,Neo,Section: themes,8,,machine-assisted
+themes.pieces.neon,Neon,Neón,Section: themes,10,,machine-assisted
+themes.pieces.newspaper,Newspaper,Periódico,Section: themes,16,,machine-assisted
+themes.pieces.outline,Outline,Contorno,Section: themes,14,,machine-assisted
+themes.pieces.space,Space,Espacio,Section: themes,11,,machine-assisted
+themes.pieces.staunton,Staunton,Staunton,Section: themes,15,,machine-assisted
+themes.pieces.staunton-wood,Staunton Wood,Staunton Madera,Section: themes,21,,machine-assisted
+themes.pieces.symbols,Symbols,Símbolos,Section: themes,14,,machine-assisted
+themes.pieces.tigers,Tigers,Tigres,Section: themes,12,,machine-assisted
+themes.pieces.wood,Wood,Madera,Section: themes,10,,machine-assisted
+themes.presets.8bit-arcade,8-Bit Arcade,Arcade de 8 bits,Section: themes,20,,machine-assisted
+themes.presets.bubblegum,Bubblegum,Chicle,Section: themes,16,,machine-assisted
+themes.presets.burled-study,Burled Study,Estudio de raíz,Section: themes,20,,machine-assisted
+themes.presets.classic-green,Classic Green,Verde clásico,Section: themes,21,,machine-assisted
+themes.presets.colorblind-safe,Colorblind Safe,Apto para daltonismo,Section: themes,24,,machine-assisted
+themes.presets.cosmos,Cosmos,Cosmos,Section: themes,12,,machine-assisted
+themes.presets.dark-tournament,Dark Tournament,Torneo oscuro,Section: themes,24,,machine-assisted
+themes.presets.focus,Focus,Enfoque,Section: themes,11,,machine-assisted
+themes.presets.glass-night,Glass Night,Noche de cristal,Section: themes,19,,machine-assisted
+themes.presets.gothic-castle,Gothic Castle,Castillo gótico,Section: themes,21,,machine-assisted
+themes.presets.high-contrast,High Contrast,Contraste alto,Section: themes,21,,machine-assisted
+themes.presets.icy-sea,Icy Sea,Mar helado,Section: themes,14,,machine-assisted
+themes.presets.marble-hall,Marble Hall,Salón de mármol,Section: themes,19,,machine-assisted
+themes.presets.midnight-blue,Midnight Blue,Azul medianoche,Section: themes,21,,machine-assisted
+themes.presets.minimal-light,Minimal Light,Minimalista claro,Section: themes,21,,machine-assisted
+themes.presets.neon-arcade,Neon Arcade,Arcade de neón,Section: themes,19,,machine-assisted
+themes.presets.newspaper-print,Newspaper Print,Periódico impreso,Section: themes,24,,machine-assisted
+themes.presets.ocean-breeze,Ocean Breeze,Brisa del océano,Section: themes,20,,machine-assisted
+themes.presets.parchment,Parchment,Pergamino,Section: themes,16,,machine-assisted
+themes.presets.space-voyage,Space Voyage,Viaje espacial,Section: themes,20,,machine-assisted
+themes.presets.walnut-library,Walnut Library,Biblioteca de nogal,Section: themes,23,,machine-assisted
+themes.presets.warm-wood,Warm Wood,Madera cálida,Section: themes,16,,machine-assisted
+themes.sounds.arcade,Arcade,Arcade,Section: themes,12,,machine-assisted
+themes.sounds.glass,Glass,Cristal,Section: themes,11,,machine-assisted
+themes.sounds.marble,Marble,Mármol,Section: themes,12,,machine-assisted
+themes.sounds.metal,Metal,Metal,Section: themes,11,,machine-assisted
+themes.sounds.playful,Playful,Juguetón,Section: themes,14,,machine-assisted
+themes.sounds.silent,Silent,Silencioso,Section: themes,12,,machine-assisted
+themes.sounds.soft,Soft,Suave,Section: themes,10,,machine-assisted
+themes.sounds.standard,Standard,Estándar,Section: themes,15,,machine-assisted
 vision.analyzePosition,Analyze this position,Analizar esta posición,Screenshot import flow,32,,machine-assisted
+vision.assumptionCastling,Castling: assumed possible wherever king and rook stand on their home squares. Turn it off if one of them has already moved.,Enroque: se supone posible donde el rey y la torre están en sus casillas iniciales. Desactívalo si alguno ya se ha movido.,Screenshot import flow,,,machine-assisted
+vision.assumptionHistory,"Earlier moves: unknown. En passant, repetition and the fifty-move count are left out, and only this single position is analyzed, not the game.","Jugadas anteriores: desconocidas. No se tienen en cuenta la captura al paso, la repetición ni la cuenta de cincuenta jugadas, y solo se analiza esta posición, no la partida.",Screenshot import flow,,,machine-assisted
+vision.assumptionTurn,Side to move: please choose it below.,Turno: elígelo abajo.,Screenshot import flow,53,,machine-assisted
+vision.assumptionsTitle,What a screenshot cannot show,Lo que una captura no puede mostrar,Screenshot import flow,42,,machine-assisted
 vision.betaLabel,Beta,Beta,Screenshot import flow,10,,machine-assisted
 vision.canvasUnavailable,Canvas 2D is not available in this browser.,Canvas 2D no está disponible en este navegador.,Screenshot import flow,60,,machine-assisted
 vision.chooseScreenshot,Choose screenshot…,Elegir captura…,Screenshot import flow,28,,machine-assisted
 vision.confidenceLabel,Recognition confidence:,Confianza del reconocimiento:,Screenshot import flow,34,,machine-assisted
 vision.confidenceMeta,(mean of the 64 square confidences · took {seconds}s · {side} at the bottom),(media de las confianzas de las 64 casillas · tardó {seconds}s · {side} abajo),Screenshot import flow,103,,machine-assisted
 vision.couldNotLoadArtwork,Could not load piece artwork ({set}/{key}).,No se pudo cargar el gráfico de la pieza ({set}/{key}).,Screenshot import flow,60,,machine-assisted
+vision.fileTooLarge,The file is too large (the limit is {size} MB).,El archivo es demasiado grande (el límite es {size} MB).,Screenshot import flow,66,,machine-assisted
 vision.importIntro,Upload a screenshot of a chess board and the position is recognized on this device by template matching against this app's own piece sets — then you review and fix it square-by-square before anything is analyzed.,Sube una captura de un tablero de ajedrez y la posición se reconoce en este dispositivo por coincidencia de plantillas con los conjuntos de piezas de esta app; luego la revisas y la corriges casilla por casilla antes de analizar nada.,Screenshot import flow,,,machine-assisted
-vision.importIntroTail,": recognition runs locally in a Web Worker, with no uploads and no network calls.",": el reconocimiento se ejecuta localmente en un Web Worker, sin subidas ni llamadas de red.",Screenshot import flow,110,,machine-assisted
+vision.importIntroTail,": recognition runs locally in a Web Worker, and the picture is never uploaded.",: el reconocimiento se ejecuta localmente en un Web Worker y la imagen nunca se sube.,Screenshot import flow,106,,machine-assisted
 vision.importTitle,Import from a screenshot,Importar desde una captura,Screenshot import flow,36,,machine-assisted
 vision.kingsAdjacent,"The two kings are next to each other, which is never legal.","Los dos reyes están uno junto al otro, lo que nunca es legal.",Screenshot import flow,81,,machine-assisted
 vision.lowConfidence,"Recognition confidence is low — check every highlighted square against your screenshot before analyzing. Orange rings mark the least certain squares, yellow rings uncertain ones.","La confianza del reconocimiento es baja: comprueba cada casilla resaltada con tu captura antes de analizar. Los anillos naranjas marcan las casillas menos seguras y los amarillos, las dudosas.",Screenshot import flow,,,machine-assisted
@@ -565,7 +861,6 @@ vision.noBoardBody,"Recognition works best on screenshots when the board fills m
 vision.noBoardTitle,No board could be detected in this image.,No se pudo detectar ningún tablero en esta imagen.,Screenshot import flow,58,,machine-assisted
 vision.openEditorManual,Open board editor to set up a position manually,Abrir el editor de tablero para crear una posición manualmente,Screenshot import flow,66,,machine-assisted
 vision.pawnOnSquare,A pawn cannot stand on {square} (rank {rank}).,Un peón no puede estar en {square} (fila {rank}).,Screenshot import flow,64,,machine-assisted
-vision.positionProblems,The recognized position has problems:,La posición reconocida tiene problemas:,Screenshot import flow,53,,machine-assisted
 vision.recognitionFailedPrefix,Recognition failed:,El reconocimiento falló:,Screenshot import flow,29,,machine-assisted
 vision.recognitionFailedSuffix,You can still set a position up with the board editor.,Aun así puedes crear una posición con el editor de tablero.,Screenshot import flow,75,,machine-assisted
 vision.recognitionFailedUnexpected,Recognition failed unexpectedly.,El reconocimiento falló inesperadamente.,Screenshot import flow,46,,machine-assisted
@@ -576,11 +871,14 @@ vision.stageDetecting,Detecting the board…,Detectando el tablero…,Screenshot
 vision.stageLoadingPieces,Loading piece templates…,Cargando plantillas de piezas…,Screenshot import flow,36,,machine-assisted
 vision.stageRecognizing,Recognizing pieces…,Reconociendo piezas…,Screenshot import flow,29,,machine-assisted
 vision.startOver,Start over,Empezar de nuevo,Screenshot import flow,17,,machine-assisted
-vision.swapHint,Screenshots are assumed to show White at the bottom — swap if yours shows Black at the bottom. Side to move and castling rights are set in the editor (castling was inferred from the king/rook squares).,Se supone que las capturas muestran las blancas abajo: cámbialo si la tuya muestra las negras abajo. El turno y los derechos de enroque se ajustan en el editor (el enroque se infirió de las casillas del rey y la torre).,Screenshot import flow,,,machine-assisted
+vision.swapHint,Screenshots are assumed to show White at the bottom — swap if yours shows Black at the bottom.,Se supone que las capturas muestran las blancas abajo: cámbialo si la tuya muestra las negras abajo.,Screenshot import flow,127,,machine-assisted
 vision.swapOrientation,Swap orientation (rotate board 180°),Cambiar orientación (girar el tablero 180°),Screenshot import flow,51,,machine-assisted
 vision.tooManyPawns,{side} has {count} pawns — a side never has more than 8.,{side} tiene {count} peones: un bando nunca tiene más de 8.,Screenshot import flow,77,,machine-assisted
 vision.tooManyPieces,{side} has {count} pieces — more than the 16 a side starts with.,{side} tiene {count} piezas: más de las 16 con las que empieza un bando.,Screenshot import flow,88,,machine-assisted
+vision.tooManyPixels,The image is too large (the limit is {size} megapixels). Crop it to the board.,La imagen es demasiado grande (el límite es {size} megapíxeles). Recórtala al tablero.,Screenshot import flow,106,,machine-assisted
+vision.unreadableImage,The image could not be opened. It may be damaged.,No se pudo abrir la imagen. Puede estar dañada.,Screenshot import flow,68,,machine-assisted
+vision.unsupportedType,"This file type is not supported. Use a PNG, JPEG, WebP, GIF, BMP or AVIF image.","Este tipo de archivo no es compatible. Usa una imagen PNG, JPEG, WebP, GIF, BMP o AVIF.",Screenshot import flow,107,,machine-assisted
 vision.uploadedAlt,Uploaded board screenshot: {name},Captura de tablero subida: {name},Screenshot import flow,47,,machine-assisted
 vision.uploadedAltPlain,Uploaded board screenshot,Captura de tablero subida,Screenshot import flow,37,,machine-assisted
-vision.workerFailed,The recognition worker failed to start.,El trabajador de reconocimiento no pudo iniciarse.,Screenshot import flow,55,,machine-assisted
+vision.workerFailed,The recognition worker failed to start.,El proceso de reconocimiento no pudo iniciarse.,Screenshot import flow,55,,machine-assisted
 vision.working,Working…,Trabajando…,Screenshot import flow,15,,machine-assisted

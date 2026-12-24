@@ -10,6 +10,8 @@ import {
   type BeforeInstallPromptEvent,
   type InstallUiState,
 } from '@/lib/pwa';
+import Button from '@/components/ui/Button';
+import Icon from '@/components/ui/Icon';
 import { useMessages } from '@/i18n/useMessages';
 
 export interface InstallAppButtonProps {
@@ -57,7 +59,7 @@ export default function InstallAppButton({ userAgent, standalone }: InstallAppBu
   });
 
   if (state === 'hidden') {
-    return <p className="text-[11px] leading-relaxed text-muted">{t('pwa.installHidden')}</p>;
+    return <p className="text-xs leading-relaxed text-muted">{t('pwa.installHidden')}</p>;
   }
 
   const dismiss = () => {
@@ -73,9 +75,7 @@ export default function InstallAppButton({ userAgent, standalone }: InstallAppBu
     <div className="py-2">
       <div className="flex items-center gap-2">
         {state === 'prompt' ? (
-          <button
-            type="button"
-            className="rounded bg-accent px-3 py-2 text-sm font-bold text-white shadow-[0_3px_0_var(--accent-shadow)] active:translate-y-0.5"
+          <Button
             onClick={() => {
               const promptEvent = deferred;
               if (!promptEvent) return;
@@ -90,32 +90,24 @@ export default function InstallAppButton({ userAgent, standalone }: InstallAppBu
             }}
           >
             {t('pwa.installApp')}
-          </button>
+          </Button>
         ) : (
-          <button
-            type="button"
-            className="rounded bg-panel2 px-3 py-2 text-sm font-semibold text-ink ring-1 ring-line hover:bg-hover"
+          <Button
+            variant="secondary"
             aria-expanded={showIosSteps}
             onClick={() => setShowIosSteps((v) => !v)}
           >
             {t('pwa.installApp')}
-          </button>
+          </Button>
         )}
-        <button
-          type="button"
-          onClick={dismiss}
-          aria-label={t('pwa.dismissInstall')}
-          className="rounded px-2 py-1 text-sm text-muted hover:bg-hover hover:text-ink"
-        >
-          ✕
-        </button>
+        <Button variant="ghost" size="sm" onClick={dismiss} aria-label={t('pwa.dismissInstall')}>
+          <Icon name="close" />
+        </Button>
       </div>
       {state === 'ios-hint' && showIosSteps && (
-        <p className="mt-2 text-[11px] leading-relaxed text-muted">{t('pwa.iosSteps')}</p>
+        <p className="mt-2 text-xs leading-relaxed text-muted">{t('pwa.iosSteps')}</p>
       )}
-      {state === 'prompt' && (
-        <p className="mt-1.5 text-[11px] text-muted">{t('pwa.installPitch')}</p>
-      )}
+      {state === 'prompt' && <p className="mt-1.5 text-xs text-muted">{t('pwa.installPitch')}</p>}
     </div>
   );
 }

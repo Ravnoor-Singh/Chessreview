@@ -1,17 +1,18 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect } from 'react';
 import { StockfishClient } from '@/engine/stockfish.worker';
+import { isMobileUserAgent } from '@/engine/engineManifest';
 import { EnginePool, POOL_HASH_MB, poolSizeForHardware } from '@/engine/pool';
 import type { EngineMode } from '@/lib/types';
 import { useAnalysisStore } from '@/store/analysisStore';
 import { useSettingsStore } from '@/store/settingsStore';
-import { formatEngineError } from '@/engine/engineErrors';
+import { EngineIntegrityError, formatEngineError } from '@/engine/engineErrors';
+import { reportProblem, type ProblemCode } from '@/lib/problems';
 
 let sharedClient: StockfishClient | null = null;
 let initPromise: Promise<StockfishClient> | null = null;
-let sharedPool: EnginePool | null = null;
-let sharedPoolMode: EngineMode | null = null;
+let loadAbort: AbortController | null = null;
 
 /**
  * Test-only introspection (Round 2, Prompt 4): the engine configuration the
@@ -29,7 +30,7 @@ export interface EngineDebugInfo {
   buildFile: string | null;
   threads: number | null;
   hashMb: number | null;
-  /** Fallback pool configuration; null fields while no pool exists (multi). */
+  /** Latest run's pool and how many clients it started; null without one (multi). */
   poolSize: number | null;
   poolClientCount: number | null;
   poolThreads: number | null;
@@ -49,10 +50,7 @@ const engineDebugState: EngineDebugInfo = {
 
 if (typeof window !== 'undefined') {
   const w = window as unknown as { __engineDebug?: () => EngineDebugInfo };
-  w.__engineDebug = () => ({
-    ...engineDebugState,
-    poolClientCount: sharedPool ? sharedPool.clientCount : engineDebugState.poolClientCount,
-  });
+  w.__engineDebug = () => ({ ...engineDebugState });
 }
 
 export function getEngineClient(): Promise<StockfishClient> {
@@ -67,9 +65,23 @@ export function getEngineClient(): Promise<StockfishClient> {
     } catch {
       // settings unavailable; auto values apply
     }
-    client.onLoadProgress = (percent) => {
-      useAnalysisStore.getState().setEngineLoadProgress(percent);
+    client.onLoadProgress = (percent, totalBytes) => {
+      useAnalysisStore.getState().setEngineLoadProgress(percent, totalBytes);
     };
+    loadAbort = new AbortController();
+    client.loadSignal = loadAbort.signal;
+    useAnalysisStore.getState().setEngineError(null);
+    const forget = (e: unknown, problem: ProblemCode): void => {
+      if (!client.loadSignal?.aborted) reportProblem(problem, e);
+      // Allow a later call to retry with a fresh client.
+      initPromise = null;
+      sharedClient = null;
+      useAnalysisStore.getState().setEngineLoadProgress(null);
+      useAnalysisStore.getState().setEngineError(e);
+    };
+    client.on((r) => {
+      if (r.type === 'error') forget(new Error(r.message), 'engine/crash');
+    });
     initPromise = client
       .init()
       .then((info) => {
@@ -88,35 +100,43 @@ export function getEngineClient(): Promise<StockfishClient> {
         return client;
       })
       .catch((e: unknown) => {
-        // Allow a later call to retry with a fresh client.
-        initPromise = null;
-        sharedClient = null;
-        useAnalysisStore.getState().setEngineLoadProgress(null);
+        forget(e, e instanceof EngineIntegrityError ? 'engine/integrity' : 'engine/load');
         throw e;
       });
   }
   return initPromise;
 }
 
+/** Cancel the engine download, if one is running. */
+export function cancelEngineLoad(): void {
+  loadAbort?.abort();
+}
+
+/** Stop the shared engine's search. Unlike getEngineClient(), never loads one. */
+export function stopEngine(): void {
+  sharedClient?.stop();
+}
+
 /**
- * The parallel pool for single-thread / lite mode: up to
- * min(4, hardwareConcurrency − 1) single-thread clients, Hash 32 MB each,
- * analyzing different positions concurrently (results still arrive in ply
- * order — see pool.ts). Returns null in multi-thread mode, where exactly
- * one multi-threaded client is used and no pool exists.
+ * A parallel pool for one single-thread / lite analysis run: single-thread
+ * clients, Hash 32 MB each, analyzing different positions concurrently
+ * (results still arrive in ply order — see pool.ts). The run that creates it
+ * must terminate() it: idle engines would keep hundreds of MB. Returns null in
+ * multi-thread mode, where exactly one multi-threaded client is used.
  */
-export function getEnginePool(mode: EngineMode): EnginePool | null {
+export function createEnginePool(mode: EngineMode): EnginePool | null {
   if (mode === 'multi') return null;
-  if (sharedPool && sharedPoolMode === mode) return sharedPool;
-  sharedPool?.terminate();
-  sharedPoolMode = mode;
-  const size = poolSizeForHardware(
-    typeof navigator !== 'undefined' ? navigator.hardwareConcurrency || 2 : 2,
-  );
+  const { hardwareConcurrency, deviceMemory, userAgent } = navigator as Navigator & {
+    deviceMemory?: number;
+  };
+  const tightMemory =
+    mode === 'single' && (isMobileUserAgent(userAgent) || (deviceMemory ?? 8) <= 4);
+  const size = poolSizeForHardware(hardwareConcurrency, tightMemory);
   engineDebugState.poolSize = size;
   engineDebugState.poolThreads = 1; // pool clients are created with threadOverride = 1 below
   engineDebugState.poolHashMb = POOL_HASH_MB; // …and hashOverride = POOL_HASH_MB
-  sharedPool = new EnginePool({
+  engineDebugState.poolClientCount = 0;
+  return new EnginePool({
     size,
     createClient: async () => {
       const client = new StockfishClient();
@@ -124,67 +144,39 @@ export function getEnginePool(mode: EngineMode): EnginePool | null {
       client.threadOverride = 1;
       client.hashOverride = POOL_HASH_MB;
       await client.init();
+      engineDebugState.poolClientCount!++;
       return client;
     },
   });
-  return sharedPool;
 }
 
-/** React hook exposing engine readiness; the client itself is a singleton. */
-export function useEngine(): { ready: boolean; error: string | null; loadProgress: number | null } {
-  const [ready, setReady] = useState(false);
-  // Keep the RAW thrown value, not a pre-rendered string: engine
-  // failures are structured errors (see engineErrors.ts) and the
-  // user-visible sentence is composed in the active locale below, at
-  // render time — so it follows the locale even if the failure
-  // happened before a language switch.
-  const [rawError, setRawError] = useState<{ value: unknown } | null>(null);
-  const locale = useSettingsStore((s) => s.settings.locale) ?? 'en';
+/**
+ * React hook exposing the shared engine's state. The engine is a ~95 MB
+ * download that then compiles, so it loads only while `needed`; an analysis
+ * run calls getEngineClient() itself. After a failure or a cancelled download
+ * nothing restarts on its own: call getEngineClient() again.
+ */
+export function useEngine(needed: boolean): {
+  ready: boolean;
+  error: string | null;
+  cancelled: boolean;
+  loadProgress: number | null;
+  loadBytes: number | null;
+} {
+  const ready = useAnalysisStore((s) => s.engineReady);
+  // The RAW thrown value: the sentence is composed in the active locale at
+  // render time (see engineErrors.ts), so it follows a language switch.
+  const rawError = useAnalysisStore((s) => s.engineError);
   const loadProgress = useAnalysisStore((s) => s.engineLoadProgress);
-  const mounted = useRef(true);
+  const loadBytes = useAnalysisStore((s) => s.engineLoadBytes);
+  const locale = useSettingsStore((s) => s.settings.locale) ?? 'en';
 
   useEffect(() => {
-    mounted.current = true;
-    // Deferred engine start (Round 2, Prompt 6): compiling the ~10 MB
-    // Stockfish WASM on mount competed with hydration and cost seconds
-    // of main-thread time on throttled devices (Lighthouse TBT on
-    // /review measured ~6.2 s). The engine now starts at the first of:
-    // the browser going idle (2.5 s cap), or the user's first pointer /
-    // keyboard interaction. Any code path that actually needs the engine
-    // (Start Review, live exploration) calls getEngineClient() directly
-    // and starts the load immediately, so this only defers the PRELOAD.
-    let started = false;
-    const start = (): void => {
-      if (started) return;
-      started = true;
-      getEngineClient()
-        .then(() => {
-          if (mounted.current) setReady(true);
-        })
-        .catch((e: unknown) => {
-          if (mounted.current) setRawError({ value: e });
-        });
-    };
-    window.addEventListener('pointerdown', start, { once: true });
-    window.addEventListener('keydown', start, { once: true });
-    let idleId: number | undefined;
-    let timerId: number | undefined;
-    if (typeof window.requestIdleCallback === 'function') {
-      idleId = window.requestIdleCallback(start, { timeout: 2500 });
-    } else {
-      timerId = window.setTimeout(start, 1200);
-    }
-    return () => {
-      mounted.current = false;
-      window.removeEventListener('pointerdown', start);
-      window.removeEventListener('keydown', start);
-      if (idleId !== undefined && typeof window.cancelIdleCallback === 'function') {
-        window.cancelIdleCallback(idleId);
-      }
-      if (timerId !== undefined) window.clearTimeout(timerId);
-    };
-  }, []);
+    // The outcome, failures included, reaches the UI through the store.
+    if (needed && !ready && rawError === null) getEngineClient().catch(() => {});
+  }, [needed, ready, rawError]);
 
-  const error = rawError ? formatEngineError(locale, rawError.value) : null;
-  return { ready, error, loadProgress };
+  const cancelled = rawError instanceof DOMException && rawError.name === 'AbortError';
+  const error = rawError !== null && !cancelled ? formatEngineError(locale, rawError) : null;
+  return { ready, error, cancelled, loadProgress, loadBytes };
 }

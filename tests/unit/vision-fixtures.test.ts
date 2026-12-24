@@ -1,6 +1,6 @@
 /**
  * Screenshot-recognition accuracy suite (Prompt 8) — the proof behind the
- * numbers quoted in the README's "Image import" section.
+ * numbers quoted in the section "Screenshots" of docs/ANALYSIS.md.
  *
  * Fixtures are rendered by scripts/make-vision-fixtures.mjs from known
  * FENs with the app's own piece sets; ground truth (FEN + exact board
@@ -21,6 +21,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import path from 'node:path';
 import sharp from 'sharp';
 import { recognizeImage } from '@/vision/pipeline';
+import { TEMPLATE_SET_IDS } from '@/vision/templates';
 import type { PieceRasterMap, RgbaImage } from '@/vision/types';
 import {
   FIXTURES_DIR,
@@ -36,9 +37,7 @@ let sets: PieceRasterMap[];
 let manifest: FixtureEntry[];
 
 beforeAll(async () => {
-  sets = await Promise.all(
-    ['cburnett', 'neo', 'staunton-wood', 'minimal', 'high-contrast'].map(pieceRasters),
-  );
+  sets = await Promise.all(TEMPLATE_SET_IDS.map(pieceRasters));
   manifest = await loadManifest();
 }, 120000);
 
@@ -243,7 +242,7 @@ describe('vision fixtures — rotated / heavily compressed', () => {
     // Confidence still runs lower than on the clean set, so the review
     // UI's low-confidence warning keeps firing for tilted inputs.
     const clean = newScore();
-    for (const entry of manifest.filter((e) => e.kind === 'clean').slice(0, 16)) {
+    for (const entry of manifest.filter((e) => e.kind === 'clean')) {
       scoreImage(clean, await decodeImageFile(entry.file), entry);
     }
     const rotatedConf = score.meanConfidenceSum / Math.max(1, score.detected);

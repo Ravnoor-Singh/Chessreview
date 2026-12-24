@@ -8,8 +8,21 @@
 //
 // It must stay dependency-free and import-free so the inlining works.
 
-/** Bump on any SW/precache change; old app/runtime caches are dropped on activate. */
+/** Bump when the layout of the caches changes; content is covered by the stamps below. */
 export const SW_VERSION = '1';
+
+/**
+ * Stamped by `scripts/build-sw.mjs`, like ENGINE_FINGERPRINT below: a hash of
+ * the files that precacheUrls() lists. They are served cache-first under
+ * names that never change, so a corrected file needs a new cache.
+ */
+export const ASSETS_FINGERPRINT = 'dev';
+
+/**
+ * Stamped by `scripts/build-sw.mjs`: the release (see next.config.js). It
+ * makes sw.js differ between releases, which is what offers the update.
+ */
+export const BUILD_ID = 'local';
 
 /**
  * Stockfish package version the dedicated engine cache is keyed by. MUST
@@ -48,8 +61,11 @@ export const ENGINE_FINGERPRINT = 'dev';
  */
 export const ENGINE_FILE_NAMES = [];
 
-export const APP_CACHE = 'chess-review-app-v' + SW_VERSION;
-export const RUNTIME_CACHE = 'chess-review-runtime-v' + SW_VERSION;
+/** Pieces, openings, sounds, icons. */
+export const APP_CACHE = 'chess-review-app-v' + SW_VERSION + '-' + ASSETS_FINGERPRINT;
+const RUNTIME_CACHE_PREFIX = 'chess-review-runtime-v';
+/** Pages and their scripts, styles and fonts. */
+export const RUNTIME_CACHE = RUNTIME_CACHE_PREFIX + SW_VERSION + '-' + BUILD_ID;
 export const ENGINE_CACHE_PREFIX = 'chess-review-sw-engine-v';
 /** The engine loader's own Cache API caches (cross-origin/CDN path only). */
 export const LOADER_ENGINE_CACHE_PREFIX = 'chess-review-engine-v';
@@ -131,9 +147,16 @@ export function engineEntriesToPurge(cachedUrls, currentFileNames) {
  * namespace that is not a current cache and not a loader engine cache
  * (the loader manages those itself; the Settings storage panel can clear
  * them explicitly). Stale SW engine caches for old versions ARE deleted.
+ * The newest earlier runtime cache stays: until this worker took over, the
+ * old one stored the new release's lazily loaded files there (a language,
+ * for example). `existingNames` is in order of creation, as caches.keys() is.
  */
 export function cachesToDelete(existingNames) {
   const keep = new Set(currentCacheNames());
+  const earlier = (existingNames || []).filter(
+    (name) => String(name).startsWith(RUNTIME_CACHE_PREFIX) && !keep.has(name),
+  );
+  keep.add(earlier[earlier.length - 1]);
   return (existingNames || []).filter(
     (name) =>
       typeof name === 'string' &&
@@ -200,16 +223,19 @@ export const ICON_FILES = [
   'apple-touch-icon.png',
 ];
 
+/** Pages that open offline without having been visited. */
+export const DOCUMENT_URLS = ['/', '/review', '/settings', '/privacy'];
+
 /**
  * URLs precached on install. The hashed /_next/static/* chunks are NOT
  * listed here (their names change every build) — the install handler in
- * build-sw.mjs discovers them from the served / and /review documents and
+ * build-sw.mjs discovers them from the served DOCUMENT_URLS and
  * precaches those too; anything still missed is runtime-cached cache-first
  * on first use. The ~95 MB engine WASM is NOT precached either (runtime-
  * cached in the dedicated engine cache on first analysis).
  */
 export function precacheUrls() {
-  const urls = ['/', '/review', '/manifest.webmanifest'];
+  const urls = [...DOCUMENT_URLS, '/manifest.webmanifest'];
   for (const file of ICON_FILES) urls.push('/icons/' + file);
   for (const set of PIECE_SET_IDS) {
     for (const code of PIECE_CODES) urls.push('/pieces/' + set + '/' + code + '.svg');
@@ -262,7 +288,7 @@ export function classifyRequest(rawUrl, options) {
  * tests/unit/sw-core.test.ts asserts the two are equal.
  */
 export const SW_CONTENT_SECURITY_POLICY =
-  "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; font-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; connect-src 'self' https://lichess.org https://api.chess.com; media-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+  "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; font-src 'self'; worker-src 'self' blob:; child-src 'self' blob:; connect-src 'self' blob: https://lichess.org https://api.chess.com; media-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
 
 /** Isolation headers every SW-served response must carry (see sw.js header). */
 export const ISOLATION_HEADERS = {

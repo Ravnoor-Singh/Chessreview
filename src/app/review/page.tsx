@@ -4,7 +4,6 @@ import dynamic from 'next/dynamic';
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import { Chess } from 'chess.js';
 import { Board } from '@/components/board/Board';
 import type { ArrowDef } from '@/components/board/Arrows';
@@ -21,17 +20,26 @@ import EngineControls from '@/components/engine/EngineControls';
 import MoveList from '@/components/moves/MoveList';
 import VariationTree from '@/components/moves/VariationTree';
 import Button from '@/components/ui/Button';
-import ThemeToggle from '@/components/ui/ThemeToggle';
+import MessagePage from '@/components/ui/MessagePage';
+import AppHeader from '@/components/ui/AppHeader';
+import Icon, { type IconName } from '@/components/ui/Icon';
+import { Disclosure, SELECT_CLASS, tabClass } from '@/components/settings/controls';
 // Lazy: the drawer (and framer-motion, used only by it) stays out of
 // First Load JS; it mounts on first open and stays mounted after
 // (Round 2, Prompt 6). The SettingsState types stay a type-only
 // static import below.
 const SettingsDrawer = dynamic(() => import('@/components/ui/SettingsDrawer'), { ssr: false });
 import { ToastViewport, type ToastItem } from '@/components/ui/Toast';
-import { currentFen, useGameStore } from '@/store/gameStore';
+import { currentFen, findNode, useGameStore } from '@/store/gameStore';
 import { useAnalysisStore } from '@/store/analysisStore';
 import { useSettingsStore } from '@/store/settingsStore';
-import { getEngineClient, getEnginePool, useEngine } from '@/hooks/useEngine';
+import {
+  cancelEngineLoad,
+  getEngineClient,
+  createEnginePool,
+  stopEngine,
+  useEngine,
+} from '@/hooks/useEngine';
 import { estimateRemainingMs, formatEta } from '@/engine/progress';
 import { formatFileSize } from '@/engine/engineManifest';
 import { useKeyboard } from '@/hooks/useKeyboard';
@@ -51,19 +59,22 @@ import {
   copyText,
   downloadText,
 } from '@/lib/export';
+import type { EnginePool } from '@/engine/pool';
 import { DEPTH_PRESETS } from '@/lib/constants';
-import type { EngineLine, MoveClass, PlyAnalysis } from '@/lib/types';
+import type { AnalysisDepth, EngineLine, MoveClass, PlyAnalysis } from '@/lib/types';
 import { scoreToWhiteCp, winProb } from '@/analysis/winProbability';
 import { averageAchievedDepth } from '@/analysis/depthStats';
 import { performanceEstimateNote } from '@/analysis/rating';
-import { formatEngineError } from '@/engine/engineErrors';
+import { plyFeedback } from '@/analysis/feedback';
+import { reportProblem } from '@/lib/problems';
+import { EngineIntegrityError, EngineLoadError, formatEngineError } from '@/engine/engineErrors';
 import { formatEval } from '@/lib/format';
 import { capturedPieces } from '@/lib/material';
 import { pieceSrc } from '@/lib/pieces';
 import { hashString } from '@/lib/format';
 import { useMessages } from '@/i18n/useMessages';
-import { classificationLabel, classificationPhrase } from '@/i18n/helpers';
-import { t as translate, type MessageKey } from '@/i18n';
+import { classificationLabel, classificationPhrase, performanceBandLabel } from '@/i18n/helpers';
+import { ensureDictionary, isDictionaryLoaded, t as translate, type MessageKey } from '@/i18n';
 
 const BUILD_MESSAGE_KEY: Record<'multi' | 'single' | 'lite', MessageKey> = {
   multi: 'pwa.buildFull',
@@ -129,13 +140,13 @@ function CoachAvatar({ size = 64 }: { size?: number }) {
   );
 }
 
-/** White speech bubble with a left tail, chess.com coach style. */
+/** The coach's speech bubble, with its tail towards the avatar. */
 function CoachBubble({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative min-w-0 flex-1 rounded-xl bg-[#f4f4f4] px-3.5 py-3 text-[#262522] shadow-sm">
+    <div className="relative min-w-0 flex-1 rounded-xl bg-panel2 px-3.5 py-3 text-ink">
       <span
         aria-hidden
-        className="absolute -left-[7px] top-6 h-4 w-4 rotate-45 rounded-[3px] bg-[#f4f4f4]"
+        className="absolute -left-[7px] top-6 h-4 w-4 rotate-45 rounded-[3px] bg-panel2"
       />
       {children}
     </div>
@@ -183,8 +194,8 @@ function PlayerBar({
       aria-label={t('review.playerBar', { name })}
     >
       <span
-        className={`grid h-8 w-8 place-items-center rounded-full text-sm font-bold ${
-          color === 'w' ? 'bg-[#f0f0f0] text-black' : 'bg-[#3a3834] text-white'
+        className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-bold ring-1 ring-line ${
+          color === 'w' ? 'bg-white text-black' : 'bg-black text-white'
         }`}
         aria-hidden
       >
@@ -194,22 +205,27 @@ function PlayerBar({
         {name}
         {elo ? <span className="ml-1 font-normal text-muted">({elo})</span> : null}
       </span>
-      <span className="flex items-center gap-0.5" aria-hidden>
+      <span className="flex shrink-0 items-center" aria-hidden>
         {taken.map((p, i) => (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             key={i}
             src={pieceSrc(pieceSet, `${color === 'w' ? 'b' : 'w'}${p.toUpperCase()}`)}
             alt=""
-            className="-ml-2 h-5 w-5 first:ml-0"
+            // Pieces of one kind overlap, a new kind starts after a gap. The
+            // outline keeps black pieces visible on a dark page.
+            className={`h-5 w-5 [filter:drop-shadow(0_0_0.5px_var(--text))_drop-shadow(0_0_0.5px_var(--text))] ${
+              i === 0 ? '' : taken[i - 1] === p ? '-ml-2.5' : '-ml-0.5'
+            }`}
             draggable={false}
           />
         ))}
-        {diff > 0 && <span className="ml-1 text-xs font-semibold text-muted">+{diff}</span>}
+        {diff > 0 && <span className="ml-1 text-xs font-semibold">+{diff}</span>}
       </span>
+      {diff > 0 && <span className="sr-only">{t('review.materialLead', { count: diff })}</span>}
       {clockMs !== undefined && (
         <span
-          className={`rounded px-2 py-0.5 font-mono text-sm ${active ? 'bg-hover font-bold' : 'bg-panel2 text-muted'}`}
+          className={`rounded px-2 py-0.5 font-mono text-sm ${active ? 'bg-panel font-bold ring-1 ring-line' : 'text-muted'}`}
           aria-label={t('review.clockLabel', { time: formatPlayerClock(clockMs) })}
         >
           {formatPlayerClock(clockMs)}
@@ -220,11 +236,10 @@ function PlayerBar({
 }
 
 function ReviewInner() {
-  const { t, locale, formatDecimal1 } = useMessages();
+  const { t, locale, messages, formatDecimal1 } = useMessages();
   const router = useRouter();
   const settings = useSettingsStore((s) => s.settings);
   const updateSettings = useSettingsStore((s) => s.update);
-  const { ready: engineReady, error: engineError, loadProgress } = useEngine();
   const { play } = useSound();
 
   const parsed = useGameStore((s) => s.parsed);
@@ -246,7 +261,6 @@ function ReviewInner() {
   const engineVersion = useAnalysisStore((s) => s.engineVersion);
   const liveLines = useAnalysisStore((s) => s.liveLines);
   const liveDepth = useAnalysisStore((s) => s.liveDepth);
-  const liveNps = useAnalysisStore((s) => s.liveNps);
   const liveThinking = useAnalysisStore((s) => s.liveThinking);
   const liveFen = useAnalysisStore((s) => s.liveFen);
   const showBestArrow = useAnalysisStore((s) => s.showBestArrow);
@@ -259,6 +273,16 @@ function ReviewInner() {
   } | null>(null);
   const [deepBusy, setDeepBusy] = useState(false);
   const [positionMode, setPositionMode] = useState(false);
+  const [analysisStopped, setAnalysisStopped] = useState(false);
+  // A finished review already carries its engine lines.
+  const engineNeeded = engineEnabled && (positionMode || !!explore);
+  const {
+    ready: engineReady,
+    error: engineError,
+    cancelled: engineLoadCancelled,
+    loadProgress,
+    loadBytes,
+  } = useEngine(engineNeeded);
   const [panelMode, setPanelMode] = useState<'summary' | 'review'>('summary');
   const [explainOpen, setExplainOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -279,6 +303,8 @@ function ReviewInner() {
   const analysisStartRef = useRef<number>(0);
   const liveRef = useRef<LiveSession | null>(null);
   const startedRef = useRef(false);
+  const mountedRef = useRef(true);
+  const poolRef = useRef<EnginePool | null>(null);
 
   const toast = useCallback((message: string, kind: 'info' | 'error' = 'info') => {
     const id = Date.now() + Math.random();
@@ -297,10 +323,33 @@ function ReviewInner() {
   }, [reviewId]);
 
   const plies: PlyAnalysis[] = review?.plies ?? partialPlies;
+  const goToPly = useGameStore((s) => s.goToPly);
   const displayFen = useGameStore((s) => currentFen(s));
   const exploring = !!explore;
   const currentPlyData: PlyAnalysis | null =
     !exploring && plies[currentPly] ? plies[currentPly] : null;
+  const coachText = useMemo(
+    () =>
+      currentPlyData && plies[currentPly - 1]
+        ? plyFeedback(plies[currentPly - 1], currentPlyData, locale)
+        : '',
+    // `messages`: the sentence changes when the dictionary arrives.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [plies, currentPly, currentPlyData, locale, messages],
+  );
+
+  // "Start Review", "Finish" and the chart bars disappear with their view. Focus
+  // then goes to the switch that names the new one, not back to the page's top.
+  const viewSwitchRef = useRef<HTMLDivElement>(null);
+  const shownMode = useRef(panelMode);
+  useEffect(() => {
+    if (shownMode.current === panelMode) return;
+    shownMode.current = panelMode;
+    if (document.activeElement !== document.body) return;
+    viewSwitchRef.current
+      ?.querySelector<HTMLElement>('[aria-pressed="true"]')
+      ?.focus({ preventScroll: true });
+  }, [panelMode]);
 
   // ----- Load pending input + run analysis ---------------------------------
   useEffect(() => {
@@ -310,16 +359,23 @@ function ReviewInner() {
 
     const analyzeParsed = async (game: ParsedGameWithPgn, limit?: number) => {
       // Instant reopen from a saved review (full-game runs only).
-      if (limit === undefined) {
-        const saved = await getReview(hashString(game.pgn));
-        if (saved) {
-          store.setReview(saved);
-          return;
-        }
+      const saved = limit === undefined ? await getReview(hashString(game.pgn)) : undefined;
+      if (!mountedRef.current) return;
+      // One run at a time: this one replaces any other.
+      tokenRef.current.cancelled = true;
+      poolRef.current?.terminate();
+      if (saved) {
+        store.setReview(saved);
+        store.setAnalyzing(false);
+        return;
       }
+      setAnalysisStopped(false);
       store.setAnalyzing(true);
-      tokenRef.current = { cancelled: false };
+      // This run's own token: tokenRef moves on when another run starts.
+      const token = { cancelled: false };
+      tokenRef.current = token;
       analysisStartRef.current = Date.now();
+      let pool: EnginePool | null = null;
       try {
         const client = await getEngineClient();
         let openingIndex = null;
@@ -331,6 +387,10 @@ function ReviewInner() {
         const presetName = useSettingsStore.getState().settings.depth;
         const preset = DEPTH_PRESETS[presetName];
         const engineModeNow = useAnalysisStore.getState().engineMode;
+        // Single/lite mode analyzes through a parallel pool; multi-thread
+        // mode uses exactly one client (null pool).
+        pool = createEnginePool(engineModeNow);
+        poolRef.current = pool;
         const result = await analyzeGame(
           client,
           game,
@@ -340,22 +400,20 @@ function ReviewInner() {
             movetimeMs: preset.movetimeMs,
             multiPv: useSettingsStore.getState().settings.multiPv,
             openingIndex,
-            token: tokenRef.current,
+            token,
             presetName,
             classificationProfile:
               useSettingsStore.getState().settings.classification ?? 'balanced',
             locale: useSettingsStore.getState().settings.locale ?? 'en',
             engineVersion: useAnalysisStore.getState().engineVersion,
-            // Single/lite mode analyzes through the parallel pool;
-            // multi-thread mode uses exactly one client (null pool).
-            pool: getEnginePool(engineModeNow),
+            pool,
             maxPlies: limit,
             onProgress: (p, done, total) => {
               useGameStore.getState().setPartialPlies(p, done, total);
             },
           },
         );
-        if (result && !tokenRef.current.cancelled) {
+        if (result && !token.cancelled) {
           store.setReview(result);
           void saveReview(result);
           // First saved review asks the browser to keep storage persistent
@@ -364,15 +422,21 @@ function ReviewInner() {
           play('end');
         }
       } catch (e) {
-        if (!tokenRef.current.cancelled) {
-          // Engine failures arrive as structured errors and are
-          // localized here; anything else keeps its raw message.
+        if (!token.cancelled) {
+          reportProblem('engine/analysis', e);
+          // Engine failures arrive as structured errors and are localized
+          // here; any other message is a technical detail in English.
+          const failed = t('review.analysisFailed');
+          const detail = formatEngineError(useSettingsStore.getState().settings.locale ?? 'en', e);
           setLoadError(
-            e instanceof Error ? formatEngineError(locale, e) : t('review.analysisFailed'),
+            detail === failed || e instanceof EngineLoadError || e instanceof EngineIntegrityError
+              ? detail
+              : `${failed} (${detail})`,
           );
         }
       } finally {
-        store.setAnalyzing(false);
+        pool?.terminate();
+        if (!token.cancelled) store.setAnalyzing(false);
       }
     };
     analyzeParsedRef.current = analyzeParsed;
@@ -391,7 +455,7 @@ function ReviewInner() {
       }
       const game = games[0];
       store.loadParsed(game);
-      // Chess960 is never analyzed as standard chess (see README).
+      // Chess960 is never analyzed as standard chess (see docs/ANALYSIS.md).
       if (game.isChess960) {
         setBlocked960(true);
         return;
@@ -404,63 +468,74 @@ function ReviewInner() {
       await analyzeParsed(game);
     };
 
-    const pending = takePendingReview();
-    const hashPgn = typeof window !== 'undefined' ? pgnFromShareHash(window.location.hash) : null;
-    // Randomize after every game (Themes & Presets): a freshly submitted
-    // game (PGN/FEN/share link — not a saved review being reopened) gets
-    // a random theme combination when the user opted in.
-    if (pending?.pgn || pending?.fen || (!pending && hashPgn)) {
-      const current = useSettingsStore.getState().settings;
-      if (current.randomizeThemesAfterGame) {
-        // Lazy chunk: the preset registry stays out of First Load JS.
-        void import('@/themes/presets').then(({ randomSelection }) => {
-          useSettingsStore.getState().update(randomSelection());
-        });
+    const start = () => {
+      const pending = takePendingReview();
+      const hashPgn = typeof window !== 'undefined' ? pgnFromShareHash(window.location.hash) : null;
+      // Randomize after every game (Themes & Presets): a freshly submitted
+      // game (PGN/FEN/share link — not a saved review being reopened) gets
+      // a random theme combination when the user opted in.
+      if (pending?.pgn || pending?.fen || (!pending && hashPgn)) {
+        const current = useSettingsStore.getState().settings;
+        if (current.randomizeThemesAfterGame) {
+          // Lazy chunk: the preset registry stays out of First Load JS.
+          void import('@/themes/presets').then(({ randomSelection }) => {
+            useSettingsStore.getState().update(randomSelection());
+          });
+        }
       }
-    }
-    if (pending?.reviewId) {
-      void getReview(pending.reviewId).then(async (r) => {
-        if (!r) {
-          setLoadError(t('review.savedReviewNotFound'));
-          return;
-        }
-        try {
-          const games = parsePgn(r.pgn, locale);
-          if (games.length > 0) store.loadParsed(games[0]);
-        } catch {
-          // review still displays without parsed data
-        }
-        store.setReview(r);
-      });
-    } else if (pending?.pgn) {
-      void runAnalysis(pending.pgn);
-    } else if (pending?.fen) {
-      setPositionMode(true);
-      store.loadParsed({
-        headers: {
-          Event: t('review.positionEvent'),
-          White: t('common.white'),
-          Black: t('common.black'),
-          Result: '*',
-        },
-        moves: [],
-        fens: [pending.fen],
-        startFen: pending.fen,
-        clocksMs: [],
-        result: '*',
-        pgn: '',
-      });
-    } else if (hashPgn) {
-      void runAnalysis(hashPgn);
-    } else {
-      setLoadError(t('review.noGameProvided'));
-    }
+      if (pending?.reviewId) {
+        void getReview(pending.reviewId).then(async (r) => {
+          if (!r) {
+            setLoadError(t('review.savedReviewNotFound'));
+            return;
+          }
+          try {
+            const games = parsePgn(r.pgn, locale);
+            if (games.length > 0) store.loadParsed(games[0]);
+          } catch {
+            // review still displays without parsed data
+          }
+          store.setReview(r);
+        });
+      } else if (pending?.pgn) {
+        void runAnalysis(pending.pgn);
+      } else if (pending?.fen) {
+        setPositionMode(true);
+        store.loadParsed({
+          headers: {
+            Event: t('review.positionEvent'),
+            White: t('common.white'),
+            Black: t('common.black'),
+            Result: '*',
+          },
+          moves: [],
+          fens: [pending.fen],
+          startFen: pending.fen,
+          clocksMs: [],
+          result: '*',
+          pgn: '',
+        });
+      } else if (hashPgn) {
+        void runAnalysis(hashPgn);
+      } else {
+        setLoadError(t('review.noGameProvided'));
+      }
+    };
+    // Player names and errors are kept as text: wait for the chosen language.
+    if (isDictionaryLoaded(locale)) start();
+    else void ensureDictionary(locale).then(() => mountedRef.current && start());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
+  // Separate from the effect above, which runs once even under StrictMode.
+  useEffect(() => {
+    mountedRef.current = true;
     return () => {
+      mountedRef.current = false;
       tokenRef.current.cancelled = true;
       liveRef.current?.stop();
+      useGameStore.getState().setAnalyzing(false);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // ----- Live analysis for explored / custom positions ----------------------
@@ -496,7 +571,8 @@ function ReviewInner() {
             .setLive(displayFen, lines, lines[0]?.depth ?? 0, lines[0]?.nps ?? 0);
           useAnalysisStore.getState().setLiveThinking(false);
         }
-      })();
+        // A crash is already in the store (engineError) and shown from there.
+      })().catch(() => useAnalysisStore.getState().setLiveThinking(false));
     }, 200);
     return () => {
       cancelled = true;
@@ -538,8 +614,8 @@ function ReviewInner() {
     if (!top?.wdl) return undefined;
     const fen = isLivePosition ? displayFen : (currentPlyData?.fen ?? displayFen);
     const pct = wdlToWhitePercentages(top.wdl, sideToMove(fen));
-    return pct ? formatWdl(pct) : undefined;
-  }, [shownLines, isLivePosition, displayFen, currentPlyData]);
+    return pct ? formatWdl(pct, locale) : undefined;
+  }, [shownLines, isLivePosition, displayFen, currentPlyData, locale]);
 
   // Book continuations at the position where the game left the book.
   const [continuations, setContinuations] = useState<BookContinuation[] | null>(null);
@@ -777,10 +853,17 @@ function ReviewInner() {
 
   const cancelAnalysis = () => {
     tokenRef.current.cancelled = true;
-    void getEngineClient().then((c) => c.stop());
+    setAnalysisStopped(true);
+    cancelEngineLoad();
+    stopEngine();
     // Stop every pool worker too (no-op in multi-thread mode: no pool).
-    getEnginePool(useAnalysisStore.getState().engineMode)?.cancelRun(tokenRef.current);
+    poolRef.current?.terminate();
     store.getState().setAnalyzing(false);
+  };
+
+  const restartAnalysis = () => {
+    setLoadError(null);
+    if (parsed) void analyzeParsedRef.current?.(parsed, analyzeLimit);
   };
 
   const retryAvailable =
@@ -847,85 +930,157 @@ function ReviewInner() {
 
   if (blocked960) {
     return (
-      <div className="grid min-h-screen place-items-center bg-page p-4 text-ink">
-        <div
-          className="max-w-md rounded-base bg-panel p-6 text-center"
-          data-testid="chess960-blocked"
-        >
-          <span className="inline-block rounded bg-panel2 px-2 py-0.5 text-xs font-semibold text-muted">
-            {t('termination.chess960Label')}
-          </span>
-          <h1 className="mt-2 text-lg font-bold">{t('termination.chess960Title')}</h1>
-          <p className="mt-2 text-sm text-muted">{t('termination.chess960Body')}</p>
-          <Link href="/" className="mt-4 inline-block">
-            <Button>{t('review.backToInput')}</Button>
-          </Link>
-        </div>
+      <div data-testid="chess960-blocked">
+        <MessagePage
+          label={t('termination.chess960Label')}
+          title={t('termination.chess960Title')}
+          body={t('termination.chess960Body')}
+          homeLabel={t('review.backToInput')}
+        />
       </div>
     );
   }
 
   if (loadError) {
     return (
-      <div className="grid min-h-screen place-items-center bg-page p-4 text-ink">
-        <div className="max-w-md rounded-base bg-panel p-6 text-center">
-          <h1 className="text-lg font-bold">{t('review.couldNotStart')}</h1>
-          <p className="mt-2 text-sm text-muted">{loadError}</p>
-          {engineError && (
-            <p className="mt-1 text-sm text-red-400">
-              {t('review.enginePrefix', { error: engineError })}
-            </p>
-          )}
-          <Link href="/" className="mt-4 inline-block">
-            <Button>{t('review.backToInput')}</Button>
-          </Link>
-        </div>
-      </div>
+      <MessagePage
+        alert
+        title={t('review.couldNotStart')}
+        body={loadError}
+        homeLabel={t('review.backToInput')}
+      >
+        {parsed && <Button onClick={restartAnalysis}>{t('common.tryAgain')}</Button>}
+      </MessagePage>
     );
   }
 
+  const navigation: [IconName, MessageKey, () => void][] = [
+    ['first', 'review.firstMove', () => goToPly(0)],
+    ['previous', 'review.previousMove', () => store.getState().step(-1)],
+    ['next', 'review.nextMove', () => store.getState().step(1)],
+    ['last', 'review.lastMove', () => goToPly(plies.length - 1)],
+    ['flip', 'review.flipBoard', () => store.getState().flip()],
+  ];
+
+  const evalBar = (horizontal: boolean) => (
+    <EvalBar
+      winProbWhite={evalDisplay.wp}
+      evalText={evalDisplay.text}
+      orientation={orientation}
+      mate={evalDisplay.mate}
+      wdlText={wdlText}
+      resultMarker={atFinalPly ? finalResultMarker : undefined}
+      horizontal={horizontal}
+    />
+  );
+
+  const evalGraph = (
+    <EvalGraph
+      plies={plies}
+      currentPly={currentPly}
+      onSeek={goToPly}
+      resultLabel={finalResultMarker}
+    />
+  );
+
+  const moveList = (
+    <MoveList
+      plies={plies}
+      currentPly={currentPly}
+      onSelect={goToPly}
+      filterClass={filterClass}
+      showEval
+      baseTimeMs={baseTimeMs}
+    />
+  );
+
+  const engineView = (
+    <>
+      <EngineControls
+        enabled={engineEnabled}
+        onToggle={(v) => useAnalysisStore.getState().setEngineEnabled(v)}
+        depthLabel={t('engine.depthLabel', {
+          depth: shownDepth || DEPTH_PRESETS[settings.depth].depth,
+        })}
+        mode={engineMode}
+        engineName={engineName}
+      />
+      {deepForCurrent && (
+        <p className="px-3 text-xs font-semibold text-accent">
+          {t('review.deeperResult', { depth: deepForCurrent.depth })}
+        </p>
+      )}
+      <EngineLines
+        fen={displayFen}
+        lines={engineEnabled ? shownLines : []}
+        thinking={liveThinking}
+        depth={shownDepth}
+        onPreviewPv={(moves) => store.getState().setPreviewUci(moves)}
+        onPlayPv={(moves) => {
+          store.getState().setPreviewUci(null);
+          for (const u of moves) store.getState().playUserMove(u);
+        }}
+      />
+    </>
+  );
+
+  const variationsView = variations.length > 0 && (
+    <section className="border-t px-4 py-2 lg:max-h-36 lg:overflow-y-auto">
+      <h2 className="text-xs font-semibold text-muted">{t('review.variations')}</h2>
+      <VariationTree
+        nodes={variations}
+        activeId={explore?.chain[explore.chain.length - 1] ?? null}
+        onSelect={(node) => store.getState().selectVariationNode(node.id)}
+        onDelete={(id) => store.getState().deleteVariation(id)}
+        onPromote={(id) => store.getState().promoteVariation(id)}
+      />
+    </section>
+  );
+
+  const exploredSan = explore && findNode(variations, explore.chain.at(-1) ?? '')?.node.san;
+
+  const jumpTo = (ply: number) => {
+    goToPly(ply);
+    setPanelMode('review');
+  };
+
+  // A saved review keeps the depth it was made with, whatever is chosen now.
+  const targetDepth = review?.engine.depth ?? DEPTH_PRESETS[settings.depth].depth;
+  const preset = (Object.keys(DEPTH_PRESETS) as AnalysisDepth[]).find(
+    (k) => DEPTH_PRESETS[k].depth === targetDepth,
+  );
+
   return (
     <div className="min-h-screen bg-page text-ink">
-      <header className="mx-auto flex max-w-[1400px] items-center justify-between px-4 py-3">
-        <Link href="/" className="flex items-center gap-2">
-          <span className="grid h-9 w-9 place-items-center rounded-base bg-accent text-xl font-black text-white shadow-[0_3px_0_var(--accent-shadow)]">
-            ♞
-          </span>
-          <span className="text-lg font-bold tracking-tight">{t('common.appName')}</span>
-        </Link>
-        <div className="flex items-center gap-2">
-          {analyzing && (
-            <Button variant="danger" size="sm" onClick={cancelAnalysis}>
-              {t('review.cancelAnalysis')}
-            </Button>
-          )}
-          <Button variant="secondary" size="sm" onClick={() => router.push('/')}>
-            {t('review.newGame')}
+      <AppHeader className="max-w-[1400px]" onOpenSettings={openSettings}>
+        {analyzing && (
+          <Button variant="danger" size="sm" onClick={cancelAnalysis}>
+            {t('review.cancelAnalysis')}
           </Button>
-          <ThemeToggle
-            theme={settings.theme}
-            onToggle={() => updateSettings({ theme: settings.theme === 'dark' ? 'light' : 'dark' })}
-          />
-          <Button variant="secondary" size="sm" onClick={openSettings}>
-            {t('common.settings')}
-          </Button>
-        </div>
-      </header>
+        )}
+        {/* No room for both on phones; the brand leads home as well. */}
+        <Button
+          variant="secondary"
+          size="sm"
+          className={analyzing ? 'max-sm:hidden' : ''}
+          onClick={() => router.push('/')}
+        >
+          {t('review.newGame')}
+        </Button>
+      </AppHeader>
 
-      <main className="mx-auto grid max-w-[1320px] items-start gap-4 px-4 pb-10 lg:grid-cols-[minmax(0,1fr)_430px]">
-        {/* Board column */}
-        <div className="mx-auto flex w-full max-w-[820px] gap-2">
-          <div className="hidden sm:block">
-            <EvalBar
-              winProbWhite={evalDisplay.wp}
-              evalText={evalDisplay.text}
-              orientation={orientation}
-              mate={evalDisplay.mate}
-              wdlText={wdlText}
-              resultMarker={atFinalPly ? finalResultMarker : undefined}
-            />
-          </div>
-          <div className="w-full" style={{ maxWidth: settings.boardSizePx }}>
+      {/* --board is the side of the board: the chosen size, but never so tall
+          that players and move buttons drop below the window. */}
+      <main
+        className="mx-auto grid max-w-[1400px] grid-cols-1 items-start gap-3 px-3 pb-8 sm:gap-4 sm:px-4 lg:grid-cols-[minmax(0,calc(var(--board)_+_2.125rem))_minmax(22rem,30rem)] lg:grid-rows-[auto_1fr] lg:justify-center"
+        style={
+          {
+            '--board': `min(${settings.boardSizePx}px, max(20rem, 100vh - 13rem))`,
+          } as React.CSSProperties
+        }
+      >
+        <div className="mx-auto w-full max-w-[calc(var(--board)_+_2.125rem)]">
+          <div className="sm:pl-[2.125rem]">
             <PlayerBar
               name={nameFor(topColor)}
               elo={eloFor(topColor)}
@@ -934,43 +1089,42 @@ function ReviewInner() {
               clockMs={clockFor(topColor)}
               active={plies[currentPly]?.color === topColor}
             />
-            <div className="sm:hidden">
-              <EvalBar
-                winProbWhite={evalDisplay.wp}
-                evalText={evalDisplay.text}
-                orientation={orientation}
-                mate={evalDisplay.mate}
-                wdlText={wdlText}
-                resultMarker={atFinalPly ? finalResultMarker : undefined}
-                horizontal
-              />
+          </div>
+          <div className="flex gap-2">
+            <div className="hidden w-[26px] shrink-0 sm:block">{evalBar(false)}</div>
+            <div className="min-w-0 flex-1">
+              <div className="sm:hidden">{evalBar(true)}</div>
+              <div
+                onTouchStart={(e) => {
+                  const t = e.touches[0];
+                  (e.currentTarget as HTMLDivElement).dataset.swipeX = String(t.clientX);
+                }}
+                onTouchEnd={(e) => {
+                  const startX = Number(
+                    (e.currentTarget as HTMLDivElement).dataset.swipeX ?? 'NaN',
+                  );
+                  const endX = e.changedTouches[0].clientX;
+                  if (!Number.isNaN(startX) && Math.abs(endX - startX) > 48) {
+                    store.getState().step(endX < startX ? 1 : -1);
+                  }
+                }}
+              >
+                <Board
+                  fen={displayFen}
+                  orientation={orientation}
+                  interactive
+                  onUserMove={onUserMove}
+                  lastMove={lastMove}
+                  suggestionArrows={arrows}
+                  badge={badge}
+                  boardTheme={settings.boardTheme}
+                  coordinates={settings.coordinates}
+                  animationMs={settings.animationMs}
+                />
+              </div>
             </div>
-            <div
-              onTouchStart={(e) => {
-                const t = e.touches[0];
-                (e.currentTarget as HTMLDivElement).dataset.swipeX = String(t.clientX);
-              }}
-              onTouchEnd={(e) => {
-                const startX = Number((e.currentTarget as HTMLDivElement).dataset.swipeX ?? 'NaN');
-                const endX = e.changedTouches[0].clientX;
-                if (!Number.isNaN(startX) && Math.abs(endX - startX) > 48) {
-                  store.getState().step(endX < startX ? 1 : -1);
-                }
-              }}
-            >
-              <Board
-                fen={displayFen}
-                orientation={orientation}
-                interactive
-                onUserMove={onUserMove}
-                lastMove={lastMove}
-                suggestionArrows={arrows}
-                badge={badge}
-                boardTheme={settings.boardTheme}
-                coordinates={settings.coordinates}
-                animationMs={settings.animationMs}
-              />
-            </div>
+          </div>
+          <div className="sm:pl-[2.125rem]">
             <PlayerBar
               name={nameFor(bottomColor)}
               elo={eloFor(bottomColor)}
@@ -980,62 +1134,37 @@ function ReviewInner() {
               active={plies[currentPly]?.color === bottomColor}
             />
 
-            {/* Controls */}
             <div
-              className="mt-1 flex items-center justify-center gap-1"
+              className="mt-1 grid grid-cols-5 gap-1.5"
               role="group"
               aria-label={t('review.navigationControls')}
             >
-              <Button
-                variant="secondary"
-                size="sm"
-                aria-label={t('review.firstMove')}
-                onClick={() => store.getState().goToPly(0)}
-              >
-                ⏮
-              </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                aria-label={t('review.previousMove')}
-                onClick={() => store.getState().step(-1)}
-              >
-                ◀
-              </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                aria-label={t('review.nextMove')}
-                onClick={() => store.getState().step(1)}
-              >
-                ▶
-              </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                aria-label={t('review.lastMove')}
-                onClick={() => store.getState().goToPly(plies.length - 1)}
-              >
-                ⏭
-              </Button>
-              <Button
-                variant="secondary"
-                size="sm"
-                aria-label={t('review.flipBoard')}
-                onClick={() => store.getState().flip()}
-              >
-                {t('review.flipShort')}
-              </Button>
-              {exploring && (
+              {navigation.map(([icon, label, onClick]) => (
+                <Button
+                  key={icon}
+                  variant="secondary"
+                  className="px-0"
+                  aria-label={t(label)}
+                  title={t(label)}
+                  onClick={onClick}
+                >
+                  <Icon name={icon} />
+                </Button>
+              ))}
+            </div>
+            {exploring && (
+              <div className="mt-2 flex items-center justify-between gap-2 rounded-base bg-panel px-3 py-1.5 text-sm">
+                <p role="status">{t('review.exploring')}</p>
                 <Button
                   variant="secondary"
                   size="sm"
+                  className="shrink-0"
                   onClick={() => store.getState().exitExplore()}
                 >
                   {t('review.backToGame')}
                 </Button>
-              )}
-            </div>
+              </div>
+            )}
 
             {atFinalPly && termination && (
               <div className="mt-2">
@@ -1047,125 +1176,92 @@ function ReviewInner() {
                 />
               </div>
             )}
-
-            {/* Export row */}
-            <div className="mt-3 flex flex-wrap gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  const text = review ? buildAnnotatedPgn(review) : (parsed?.pgn ?? '');
-                  void copyText(text).then((ok) =>
-                    toast(
-                      ok ? t('review.pgnCopied') : t('review.copyFailed'),
-                      ok ? 'info' : 'error',
-                    ),
-                  );
-                }}
-              >
-                {t('review.copyPgn')}
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  void copyText(displayFen).then((ok) =>
-                    toast(
-                      ok ? t('review.fenCopied') : t('review.copyFailed'),
-                      ok ? 'info' : 'error',
-                    ),
-                  );
-                }}
-              >
-                {t('review.copyFen')}
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                disabled={!review}
-                onClick={() => {
-                  if (!review) return;
-                  downloadText(
-                    `${(headers.White ?? 'white').replace(/\s+/g, '_')}_vs_${(headers.Black ?? 'black').replace(/\s+/g, '_')}_annotated.pgn`,
-                    buildAnnotatedPgn(review),
-                  );
-                  toast(t('review.annotatedDownloaded'));
-                }}
-              >
-                {t('review.downloadPgn')}
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                disabled={!parsed?.pgn}
-                onClick={() => {
-                  if (!parsed?.pgn) return;
-                  const url = shareUrlForPgn(parsed.pgn, window.location.origin);
-                  void copyText(url).then((ok) =>
-                    toast(
-                      ok ? t('review.shareLinkCopied') : t('review.copyFailed'),
-                      ok ? 'info' : 'error',
-                    ),
-                  );
-                }}
-              >
-                {t('review.shareLink')}
-              </Button>
-            </div>
           </div>
         </div>
 
-        {/* Review panel — chess.com Game Review flow */}
-        <aside className="flex min-w-0 flex-col overflow-hidden rounded-base bg-panel shadow-lg lg:sticky lg:top-4 lg:h-[calc(100vh-2rem)]">
-          {/* Panel header */}
-          <div className="relative flex items-center border-b border-line px-3 py-3">
-            {panelMode === 'review' && !positionMode ? (
-              <button
-                type="button"
-                onClick={() => setPanelMode('summary')}
-                aria-label={t('review.backToSummary')}
-                className="grid h-8 w-8 place-items-center rounded text-lg text-muted hover:bg-hover hover:text-ink"
+        {/* Copy, download, share: after the panel on phones, under the board on wide screens. */}
+        <div className="order-last grid grid-cols-2 justify-center gap-1 sm:flex lg:col-start-1 lg:row-start-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              const text = review ? buildAnnotatedPgn(review, locale) : (parsed?.pgn ?? '');
+              void copyText(text).then((ok) =>
+                toast(ok ? t('review.pgnCopied') : t('review.copyFailed'), ok ? 'info' : 'error'),
+              );
+            }}
+          >
+            {t('review.copyPgn')}
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              void copyText(displayFen).then((ok) =>
+                toast(ok ? t('review.fenCopied') : t('review.copyFailed'), ok ? 'info' : 'error'),
+              );
+            }}
+          >
+            {t('review.copyFen')}
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={!review}
+            onClick={() => {
+              if (!review) return;
+              downloadText(
+                `${(headers.White ?? 'white').replace(/\s+/g, '_')}_vs_${(headers.Black ?? 'black').replace(/\s+/g, '_')}_annotated.pgn`,
+                buildAnnotatedPgn(review, locale),
+              );
+              toast(t('review.annotatedDownloaded'));
+            }}
+          >
+            {t('review.downloadPgn')}
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={!parsed?.pgn}
+            onClick={() => {
+              if (!parsed?.pgn) return;
+              const url = shareUrlForPgn(parsed.pgn, window.location.origin);
+              void copyText(url).then((ok) =>
+                toast(
+                  ok ? t('review.shareLinkCopied') : t('review.copyFailed'),
+                  ok ? 'info' : 'error',
+                ),
+              );
+            }}
+          >
+            {t('review.shareLink')}
+          </Button>
+        </div>
+
+        <aside className="flex min-w-0 flex-col overflow-hidden rounded-base bg-panel shadow-lg lg:sticky lg:top-3 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:h-[calc(100vh-4.75rem)]">
+          <div className="flex min-h-14 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-b px-4 py-1.5">
+            <h1 className="text-base font-bold">{t('review.title')}</h1>
+            {review && !positionMode && (
+              <div
+                ref={viewSwitchRef}
+                role="group"
+                aria-label={t('review.viewLabel')}
+                className="flex flex-wrap gap-1 rounded-base bg-panel2 p-1"
               >
-                ‹
-              </button>
-            ) : (
-              <span
-                className="grid h-8 w-8 place-items-center rounded-full bg-accent text-base text-white"
-                aria-hidden
-              >
-                ♟
-              </span>
+                {(['summary', 'review'] as const).map((mode) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    aria-pressed={panelMode === mode}
+                    onClick={() => setPanelMode(mode)}
+                    className={tabClass(panelMode === mode)}
+                  >
+                    {t(mode === 'summary' ? 'review.summary' : 'moves.movesLabel')}
+                  </button>
+                ))}
+              </div>
             )}
-            <h1 className="pointer-events-none absolute inset-x-0 text-center text-[17px] font-bold">
-              {t('review.title')}
-            </h1>
-            <span className="ml-auto flex flex-wrap items-center justify-end gap-x-2.5 gap-y-0.5 text-[11px] font-medium text-muted">
-              <span>{engineName}</span>
-              <span>{t(PRESET_MESSAGE_KEY[settings.depth] ?? 'review.presetStandard')}</span>
-              <span>d{review?.engine.depth ?? DEPTH_PRESETS[settings.depth].depth}</span>
-              {avgDepth !== null && (
-                <span>{t('review.analyzedAtDepthAvg', { depth: formatDecimal1(avgDepth) })}</span>
-              )}
-              <span>{t(BUILD_MESSAGE_KEY[engineMode])}</span>
-              {engineWasmSize && <span>{formatFileSize(engineWasmSize)}</span>}
-            </span>
           </div>
-          <p className="flex flex-wrap items-baseline justify-center gap-x-2.5 border-b border-line px-4 py-1.5 text-center text-xs text-muted">
-            <span>
-              {nameFor('w')} {t('common.vs')} {nameFor('b')}
-            </span>
-            {headers.Result && <span className="font-semibold text-ink">{headers.Result}</span>}
-            {review?.opening && (
-              <span>
-                {review.opening.eco} {review.opening.name}
-              </span>
-            )}
-          </p>
-          {review && settings.depth !== 'deep' && (
-            <p className="border-b border-line px-4 py-1.5 text-center text-[11px] text-muted">
-              {t('review.adaptiveDepthNote')}
-            </p>
-          )}
           {termination && !positionMode && (
             <TerminationBanner
               termination={termination}
@@ -1173,12 +1269,17 @@ function ReviewInner() {
               blackName={nameFor('b')}
             />
           )}
+          {review?.opening && (
+            <p className="truncate border-b px-4 py-1.5 text-center text-xs text-muted">
+              {review.opening.eco} {review.opening.name}
+            </p>
+          )}
           {parsed && parsed.moves.length > 200 && !positionMode && (
-            <div className="flex items-center justify-center gap-2 border-b border-line px-4 py-1.5 text-xs text-muted">
+            <div className="flex items-center justify-center gap-2 border-b px-4 py-1.5 text-xs text-muted">
               <label htmlFor="analyze-limit">{t('termination.analyzeFirstLabel')}</label>
               <select
                 id="analyze-limit"
-                className="rounded bg-panel2 px-1.5 py-0.5 text-ink"
+                className={SELECT_CLASS}
                 value={analyzeLimit === undefined ? 'full' : String(analyzeLimit)}
                 onChange={(e) => {
                   const v = e.target.value;
@@ -1186,8 +1287,6 @@ function ReviewInner() {
                   setAnalyzeLimit(limit);
                   const game = useGameStore.getState().parsed;
                   if (game && analyzeParsedRef.current) {
-                    tokenRef.current.cancelled = true;
-                    tokenRef.current = { cancelled: false };
                     void analyzeParsedRef.current(game, limit);
                   }
                 }}
@@ -1198,17 +1297,36 @@ function ReviewInner() {
               </select>
             </div>
           )}
-          {!engineReady && (
-            <p
-              className="border-b border-line px-4 py-1.5 text-center text-xs text-muted"
-              role="status"
-            >
-              {engineError
-                ? t('review.engineFailedToLoad', { error: engineError })
-                : loadProgress !== null
-                  ? t('review.loadingEnginePct', { pct: Math.round(loadProgress) })
-                  : t('review.loadingEngine')}
-            </p>
+          {!engineReady && (analyzing || engineNeeded) && (
+            <div className="flex flex-wrap items-center justify-center gap-2 border-b px-4 py-1.5 text-center text-xs text-muted">
+              <p role="status">
+                {engineError
+                  ? t('review.engineFailedToLoad', { error: engineError })
+                  : engineLoadCancelled
+                    ? t('review.engineDownloadCancelled')
+                    : loadProgress !== null && loadBytes !== null
+                      ? t('review.engineDownloading', {
+                          size: formatFileSize(loadBytes, locale),
+                          pct: Math.round(loadProgress),
+                        })
+                      : t('review.loadingEngine')}
+              </p>
+              {engineError || engineLoadCancelled ? (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => void getEngineClient().catch(() => {})}
+                >
+                  {t('common.tryAgain')}
+                </Button>
+              ) : (
+                !analyzing && (
+                  <Button variant="secondary" size="sm" onClick={cancelEngineLoad}>
+                    {t('common.cancel')}
+                  </Button>
+                )
+              )}
+            </div>
           )}
 
           {positionMode ? (
@@ -1219,53 +1337,14 @@ function ReviewInner() {
                   <p className="text-sm leading-snug">{t('review.positionCoach')}</p>
                 </CoachBubble>
               </div>
-              <section aria-label={t('review.engineSection')}>
-                <div className="mb-2 flex items-center justify-between">
-                  <h2 className="text-sm font-semibold text-muted">{t('review.engineSection')}</h2>
-                  <EngineControls
-                    enabled={engineEnabled}
-                    onToggle={(v) => useAnalysisStore.getState().setEngineEnabled(v)}
-                    depthLabel={t('engine.depthLabel', {
-                      depth: shownDepth || DEPTH_PRESETS[settings.depth].depth,
-                    })}
-                    mode={engineMode}
-                    engineName={engineName}
-                  />
-                </div>
-                {liveThinking && (
-                  <p className="mb-1 text-xs text-muted">
-                    <span className="pulse-dot mr-1 inline-block h-2 w-2 rounded-full bg-accent" />
-                    {liveNps
-                      ? t('review.thinkingNps', { nps: Math.round(liveNps / 1000) })
-                      : t('review.thinking')}
-                  </p>
-                )}
-                <EngineLines
-                  fen={displayFen}
-                  lines={engineEnabled ? shownLines : []}
-                  thinking={liveThinking}
-                  depth={shownDepth}
-                  onPreviewPv={(moves) => store.getState().setPreviewUci(moves)}
-                  onPlayPv={(moves) => {
-                    store.getState().setPreviewUci(null);
-                    for (const u of moves) store.getState().playUserMove(u);
-                  }}
-                />
+              <section
+                aria-label={t('review.engineSection')}
+                className="rounded-base bg-panel2 p-1"
+              >
+                <h2 className="sr-only">{t('review.engineSection')}</h2>
+                {engineView}
               </section>
-              {variations.length > 0 && (
-                <div className="border-t border-line pt-2">
-                  <h3 className="mb-1 text-xs font-semibold text-muted">
-                    {t('review.variations')}
-                  </h3>
-                  <VariationTree
-                    nodes={variations}
-                    activeId={explore?.chain[explore.chain.length - 1] ?? null}
-                    onSelect={(node) => store.getState().selectVariationNode(node.id)}
-                    onDelete={(id) => store.getState().deleteVariation(id)}
-                    onPromote={(id) => store.getState().promoteVariation(id)}
-                  />
-                </div>
-              )}
+              {variationsView}
             </div>
           ) : recoveryGame?.parseError ? (
             /* Truncated PGN recovery: valid prefix offered before analysis */
@@ -1276,15 +1355,15 @@ function ReviewInner() {
                   <p className="text-sm font-semibold leading-snug">
                     {t('termination.parseErrorTitle', { ply: recoveryGame.parseError.ply })}
                   </p>
-                  <p className="mt-1 text-[13px] leading-snug text-[#5a5751]">
+                  <p className="mt-1 text-[13px] leading-snug text-muted">
                     {t('termination.parseErrorBody', {
                       san: recoveryGame.parseError.san,
                       count: recoveryGame.parseError.validMoves,
                     })}
                   </p>
-                  <button
-                    type="button"
-                    className="mt-3 w-full rounded-base bg-accent py-2.5 text-sm font-bold text-[#1d2b12] shadow-[0_3px_0_var(--accent-shadow)] transition hover:brightness-110"
+                  <Button
+                    size="lg"
+                    className="mt-3 w-full"
                     onClick={() => {
                       const game = recoveryGame;
                       setRecoveryGame(null);
@@ -1294,7 +1373,7 @@ function ReviewInner() {
                     {t('termination.analyzeUpTo', {
                       move: Math.max(1, Math.ceil(recoveryGame.parseError.validMoves / 2)),
                     })}
-                  </button>
+                  </Button>
                 </CoachBubble>
               </div>
             </div>
@@ -1305,9 +1384,18 @@ function ReviewInner() {
                 <CoachAvatar size={52} />
                 <CoachBubble>
                   <p className="text-sm font-semibold leading-snug">
-                    {analyzing ? t('review.analyzingGame') : t('review.gettingReady')}
+                    {analyzing
+                      ? t('review.analyzingGame')
+                      : analysisStopped
+                        ? t('review.analysisStopped')
+                        : t('review.gettingReady')}
                   </p>
-                  <p className="mt-1 text-[13px] leading-snug text-[#5a5751]">
+                  {analysisStopped && (
+                    <Button size="sm" className="mt-2" onClick={restartAnalysis}>
+                      {t('common.tryAgain')}
+                    </Button>
+                  )}
+                  <p className="mt-1 text-[13px] leading-snug text-muted">
                     {analyzing && progress
                       ? etaText
                         ? t('review.analyzingEta', {
@@ -1322,7 +1410,14 @@ function ReviewInner() {
                       : t('review.fullSummaryLater')}
                   </p>
                   {analyzing && progress && (
-                    <span className="mt-2 block h-1.5 overflow-hidden rounded bg-black/15">
+                    <span
+                      role="progressbar"
+                      aria-label={t('review.analysisProgress')}
+                      aria-valuemin={0}
+                      aria-valuemax={progress.total}
+                      aria-valuenow={progress.done}
+                      className="mt-2 block h-2 overflow-hidden rounded-full bg-hover"
+                    >
                       <span
                         className="block h-full rounded bg-accent transition-all"
                         style={{
@@ -1333,233 +1428,179 @@ function ReviewInner() {
                   )}
                 </CoachBubble>
               </div>
-              <div className="px-2">
-                <EvalGraph
-                  plies={plies}
-                  currentPly={currentPly}
-                  onSeek={(p) => store.getState().goToPly(p)}
-                  resultLabel={finalResultMarker}
-                />
-              </div>
-              <div className="mx-4 mt-2 min-h-0 flex-1 border-t border-line max-lg:h-[340px]">
-                <MoveList
-                  plies={plies}
-                  currentPly={currentPly}
-                  onSelect={(p) => store.getState().goToPly(p)}
-                  filterClass={filterClass}
-                  showEval
-                  baseTimeMs={baseTimeMs}
-                />
+              <div className="px-4">{evalGraph}</div>
+              <div className="mx-2 mt-2 border-t max-lg:h-[340px] lg:min-h-0 lg:flex-1">
+                {moveList}
               </div>
             </div>
           ) : panelMode === 'summary' ? (
-            /* Summary screen */
-            <>
-              <div className="min-h-0 flex-1 overflow-y-auto">
-                <div className="flex items-start gap-3 p-4 pb-2">
-                  <CoachAvatar />
-                  <CoachBubble>
-                    <p className="text-[15px] font-medium leading-snug">
-                      {t('review.coachSummary')}
-                    </p>
-                  </CoachBubble>
-                </div>
-
-                <div className="px-2">
-                  <EvalGraph
-                    plies={plies}
-                    currentPly={currentPly}
-                    onSeek={(p) => store.getState().goToPly(p)}
-                    resultLabel={finalResultMarker}
-                  />
-                </div>
-                <EplChart
-                  plies={plies}
-                  onJump={(p) => {
-                    store.getState().goToPly(p);
-                    setPanelMode('review');
-                  }}
-                />
-
-                {/* Players / accuracy table */}
-                <div className="px-4 pb-1 pt-2">
-                  <div className="grid grid-cols-[1fr_5.5rem_5.5rem] items-end gap-y-2">
-                    <span />
-                    <span className="truncate text-center text-sm font-semibold">
-                      {nameFor('w')}
-                    </span>
-                    <span className="truncate text-center text-sm font-semibold">
-                      {nameFor('b')}
-                    </span>
-                    <span className="text-sm font-medium text-muted">{t('review.players')}</span>
-                    <span className="flex justify-center">
-                      <span className="grid h-11 w-11 place-items-center overflow-hidden rounded-md bg-[#e8e8e8] ring-2 ring-accent">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={pieceSrc(settings.pieceSet, 'wP')}
-                          alt={t('common.white')}
-                          className="h-9 w-9"
-                          draggable={false}
-                        />
-                      </span>
-                    </span>
-                    <span className="flex justify-center">
-                      <span className="grid h-11 w-11 place-items-center overflow-hidden rounded-md bg-[#3a3834]">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={pieceSrc(settings.pieceSet, 'bP')}
-                          alt={t('common.black')}
-                          className="h-9 w-9"
-                          draggable={false}
-                        />
-                      </span>
-                    </span>
-                    <span className="text-sm font-medium text-muted">{t('review.accuracy')}</span>
-                    <span className="flex justify-center">
-                      <span className="min-w-[4.25rem] rounded-md bg-white px-2 py-1 text-center text-[15px] font-bold tabular-nums text-black">
-                        {review.accuracy.white !== null
-                          ? formatDecimal1(review.accuracy.white)
-                          : '—'}
-                      </span>
-                    </span>
-                    <span className="flex justify-center">
-                      <span className="min-w-[4.25rem] rounded-md bg-panel2 px-2 py-1 text-center text-[15px] font-bold tabular-nums text-ink">
-                        {review.accuracy.black !== null
-                          ? formatDecimal1(review.accuracy.black)
-                          : '—'}
-                      </span>
-                    </span>
-                    {review.performance && (
-                      <>
-                        <span
-                          className="text-sm font-medium text-muted"
-                          title={performanceEstimateNote(locale)}
-                        >
-                          {t('review.performanceEstimate')}
-                        </span>
-                        <span className="text-center text-[13px] font-bold leading-snug text-[#7fb0d8]">
-                          {review.performance.white?.label ?? '—'}
-                        </span>
-                        <span className="text-center text-[13px] font-bold leading-snug text-[#7fb0d8]">
-                          {review.performance.black?.label ?? '—'}
-                        </span>
-                      </>
-                    )}
-                  </div>
-                </div>
-
-                <div className="mx-4 border-t border-line" />
-                <SummaryTable
-                  counts={review.counts}
-                  whiteName={nameFor('w')}
-                  blackName={nameFor('b')}
-                  activeClass={filterClass}
-                  onSelectClass={(c) => {
-                    store.getState().setFilterClass(c);
-                    if (c) {
-                      const list = review.plies;
-                      const first = list.findIndex((p) => p.classification === c);
-                      if (first >= 1) {
-                        store.getState().goToPly(first);
-                        setPanelMode('review');
-                      }
-                    }
-                  }}
-                  onStepClass={stepClass}
-                />
-
-                <StatisticsPanel
-                  review={review}
-                  onJump={(p) => {
-                    store.getState().goToPly(p);
-                    setPanelMode('review');
-                  }}
-                />
-
-                {review.opening && (
-                  <div className="px-4 pb-3 text-[13px] leading-relaxed text-muted">
-                    <span className="font-semibold text-ink">{t('review.openingLabel')}</span>{' '}
-                    {review.opening.eco} {review.opening.name}
-                    {review.opening.sequenceSan.length > 0 && (
-                      <span className="block truncate text-xs">
-                        {review.opening.sequenceSan.join(' ')}
-                      </span>
-                    )}
-                    {review.opening.leftBookAtPly !== undefined && (
-                      <span className="mt-1.5 block">
-                        {plies[review.opening.leftBookAtPly]?.san
-                          ? (() => {
-                              const parts = t('review.leftBookPlayed', {
-                                move: Math.ceil(review.opening.leftBookAtPly / 2),
-                                san: '\u0001',
-                              }).split('\u0001');
-                              return (
-                                <>
-                                  {parts[0]}
-                                  <strong className="text-ink">
-                                    {plies[review.opening.leftBookAtPly].san}
-                                  </strong>
-                                  {parts[1] ?? ''}
-                                </>
-                              );
-                            })()
-                          : `${t('review.leftBookAtMove', { move: Math.ceil(review.opening.leftBookAtPly / 2) })}.`}
-                      </span>
-                    )}
-                    {review.opening.leftBookAtPly !== undefined &&
-                      continuations !== null &&
-                      (continuations.length === 0 ? (
-                        <span className="mt-1 block">{t('review.noBookContinuations')}</span>
-                      ) : (
-                        <span className="mt-1 block">
-                          <span className="font-semibold text-ink">
-                            {t('review.bookContinuations')}
-                          </span>
-                          {continuations.map((c) => (
-                            <span key={c.san} className="block text-xs">
-                              {c.san} — {c.eco} {c.name}
-                            </span>
-                          ))}
-                        </span>
-                      ))}
-                  </div>
-                )}
+            /* Summary: what to do next, then results, most important first.
+               The key keeps React from turning the focused button into another one. */
+            <div key="summary" className="min-h-0 flex-1 scroll-py-2 overflow-y-auto pb-3">
+              <div className="flex items-start gap-3 p-4 pb-3">
+                <CoachAvatar size={56} />
+                <CoachBubble>
+                  <p className="text-[15px] font-medium leading-snug">{t('review.coachSummary')}</p>
+                </CoachBubble>
               </div>
-
-              <div className="border-t border-line p-4">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPanelMode('review');
-                    store.getState().goToPly(plies.length > 1 ? 1 : 0);
-                  }}
-                  // Dark text on the accent green (white is 2.41:1 — axe
-                  // color-contrast, Round 2 Prompt 5; see Button.tsx).
-                  className="w-full rounded-base bg-accent py-3.5 text-lg font-bold text-[#1d2b12] shadow-[0_4px_0_var(--accent-shadow)] transition hover:brightness-110 active:translate-y-0.5 active:shadow-none"
+              <div className="px-4 pb-4">
+                <Button
+                  size="lg"
+                  className="w-full"
+                  onClick={() => jumpTo(plies.length > 1 ? 1 : 0)}
                 >
                   {t('review.startReview')}
-                </button>
-                <p className="mt-2.5 text-center text-[11px] text-muted">
-                  {engineWasmSize
-                    ? t('review.engineFooter', {
-                        name: engineName,
-                        version: engineVersion ? ` ${engineVersion}` : '',
-                        build: t(BUILD_MESSAGE_KEY[engineMode]),
-                        file: engineBuildFile ? ` (${engineBuildFile})` : '',
-                        size: formatFileSize(engineWasmSize),
-                      })
-                    : t('review.engineFooterNoSize', {
-                        name: engineName,
-                        version: engineVersion ? ` ${engineVersion}` : '',
-                        build: t(BUILD_MESSAGE_KEY[engineMode]),
-                        file: engineBuildFile ? ` (${engineBuildFile})` : '',
-                      })}
-                </p>
+                </Button>
               </div>
-            </>
+
+              {/* Players / accuracy table */}
+              <div className="border-t px-4 py-3">
+                <div className="grid grid-cols-[minmax(5.5rem,1fr)_minmax(4.5rem,1.3fr)_minmax(4.5rem,1.3fr)] items-center gap-x-3 overflow-x-auto gap-y-2">
+                  <span />
+                  <span className="self-end break-words text-center text-sm font-semibold leading-tight">
+                    {nameFor('w')}
+                  </span>
+                  <span className="self-end break-words text-center text-sm font-semibold leading-tight">
+                    {nameFor('b')}
+                  </span>
+                  <span className="text-sm font-medium text-muted">{t('review.players')}</span>
+                  <span className="flex justify-center">
+                    <span className="grid h-11 w-11 place-items-center overflow-hidden rounded-md bg-boardlight ring-1 ring-line">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={pieceSrc(settings.pieceSet, 'wP')}
+                        alt={t('common.white')}
+                        className="h-9 w-9"
+                        draggable={false}
+                      />
+                    </span>
+                  </span>
+                  <span className="flex justify-center">
+                    <span className="grid h-11 w-11 place-items-center overflow-hidden rounded-md bg-boarddark ring-1 ring-line">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={pieceSrc(settings.pieceSet, 'bP')}
+                        alt={t('common.black')}
+                        className="h-9 w-9"
+                        draggable={false}
+                      />
+                    </span>
+                  </span>
+                  <span className="text-sm font-medium text-muted">{t('review.accuracy')}</span>
+                  <span className="flex justify-center">
+                    <span className="min-w-[4.25rem] rounded-md bg-white px-2 py-1 text-center text-lg font-bold tabular-nums text-black ring-1 ring-line">
+                      {review.accuracy.white !== null ? formatDecimal1(review.accuracy.white) : '—'}
+                    </span>
+                  </span>
+                  <span className="flex justify-center">
+                    <span className="min-w-[4.25rem] rounded-md bg-black px-2 py-1 text-center text-lg font-bold tabular-nums text-white ring-1 ring-line">
+                      {review.accuracy.black !== null ? formatDecimal1(review.accuracy.black) : '—'}
+                    </span>
+                  </span>
+                  {review.performance && (
+                    <>
+                      <span
+                        className="text-sm font-medium text-muted"
+                        title={performanceEstimateNote(locale)}
+                      >
+                        {t('review.performanceEstimate')}
+                      </span>
+                      <span className="text-center text-[13px] font-bold leading-snug text-info">
+                        {review.performance.white
+                          ? performanceBandLabel(locale, review.performance.white.band)
+                          : '—'}
+                      </span>
+                      <span className="text-center text-[13px] font-bold leading-snug text-info">
+                        {review.performance.black
+                          ? performanceBandLabel(locale, review.performance.black.band)
+                          : '—'}
+                      </span>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              <figure className="border-t px-4 py-3">
+                <figcaption className="mb-2 text-xs leading-relaxed text-muted">
+                  <span className="block text-sm font-semibold text-ink">
+                    {t('engine.evalGraph')}
+                  </span>
+                  {t('review.graphHelp')}
+                </figcaption>
+                {evalGraph}
+              </figure>
+
+              <SummaryTable
+                counts={review.counts}
+                whiteName={nameFor('w')}
+                blackName={nameFor('b')}
+                activeClass={filterClass}
+                onSelectClass={(c) => {
+                  store.getState().setFilterClass(c);
+                  if (c) {
+                    const list = review.plies;
+                    const first = list.findIndex((p) => p.classification === c);
+                    if (first >= 1) jumpTo(first);
+                  }
+                }}
+                onStepClass={stepClass}
+              />
+
+              <EplChart plies={plies} currentPly={currentPly} onJump={jumpTo} />
+              <StatisticsPanel review={review} onJump={jumpTo} />
+
+              {review.opening && (
+                <div className="border-t px-4 py-3 text-sm leading-relaxed text-muted">
+                  <span className="font-semibold text-ink">{t('review.openingLabel')}</span>{' '}
+                  {review.opening.eco} {review.opening.name}
+                  {review.opening.sequenceSan.length > 0 && (
+                    <span className="block truncate text-xs">
+                      {review.opening.sequenceSan.join(' ')}
+                    </span>
+                  )}
+                  {review.opening.leftBookAtPly !== undefined && (
+                    <span className="mt-1.5 block">
+                      {plies[review.opening.leftBookAtPly]?.san
+                        ? (() => {
+                            const parts = t('review.leftBookPlayed', {
+                              move: Math.ceil(review.opening.leftBookAtPly / 2),
+                              san: '\u0001',
+                            }).split('\u0001');
+                            return (
+                              <>
+                                {parts[0]}
+                                <strong className="text-ink">
+                                  {plies[review.opening.leftBookAtPly].san}
+                                </strong>
+                                {parts[1] ?? ''}
+                              </>
+                            );
+                          })()
+                        : `${t('review.leftBookAtMove', { move: Math.ceil(review.opening.leftBookAtPly / 2) })}.`}
+                    </span>
+                  )}
+                  {review.opening.leftBookAtPly !== undefined &&
+                    continuations !== null &&
+                    (continuations.length === 0 ? (
+                      <span className="mt-1 block">{t('review.noBookContinuations')}</span>
+                    ) : (
+                      <span className="mt-1 block">
+                        <span className="font-semibold text-ink">
+                          {t('review.bookContinuations')}
+                        </span>
+                        {continuations.map((c) => (
+                          <span key={c.san} className="block text-xs">
+                            {c.san} — {c.eco} {c.name}
+                          </span>
+                        ))}
+                      </span>
+                    ))}
+                </div>
+              )}
+            </div>
           ) : (
-            /* Review walkthrough */
-            <>
+            /* Moves: the coach on one move at a time */
+            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
               <div className="flex items-start gap-3 p-4 pb-2">
                 <CoachAvatar size={56} />
                 {retry ? (
@@ -1568,28 +1609,29 @@ function ReviewInner() {
                       {t('review.findBetterMove')}
                     </p>
                     {retry.verdict === 'waiting' && (
-                      <p className="mt-0.5 text-[13px] leading-snug text-[#5a5751]">
+                      <p className="mt-0.5 text-[13px] leading-snug text-muted">
                         {t('review.retryWeak')}
                       </p>
                     )}
                     {retry.verdict === 'best' && (
-                      <p className="mt-0.5 text-[13px] font-semibold leading-snug text-[#4c7a34]">
+                      <p className="mt-0.5 text-[13px] font-semibold leading-snug text-accent">
                         {t('review.retryBest')}
                       </p>
                     )}
                     {retry.verdict === 'better' && (
-                      <p className="mt-0.5 text-[13px] font-semibold leading-snug text-[#4c7a34]">
+                      <p className="mt-0.5 text-[13px] font-semibold leading-snug text-accent">
                         {t('review.retryBetter')}
                       </p>
                     )}
                     {retry.verdict === 'again' && (
-                      <p className="mt-0.5 text-[13px] font-semibold leading-snug text-[#b96a12]">
+                      <p className="mt-0.5 text-[13px] font-semibold leading-snug text-warn">
                         {t('review.retryAgain')}
                       </p>
                     )}
                     <span className="mt-2 flex gap-2">
-                      <button
-                        type="button"
+                      <Button
+                        size="sm"
+                        variant="secondary"
                         onClick={() => {
                           const target = review?.plies[retry.basePly + 1];
                           if (target?.bestMoveUci) {
@@ -1597,17 +1639,16 @@ function ReviewInner() {
                             useAnalysisStore.getState().setShowBestArrow(true);
                           }
                         }}
-                        className="rounded bg-[#262522] px-2.5 py-1 text-xs font-semibold text-white hover:bg-black"
                       >
                         {t('review.showSolution')}
-                      </button>
-                      <button
-                        type="button"
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
                         onClick={() => store.getState().setRetry(null)}
-                        className="rounded bg-black/10 px-2.5 py-1 text-xs font-semibold text-[#262522] hover:bg-black/20"
                       >
                         {t('review.skip')}
-                      </button>
+                      </Button>
                     </span>
                   </CoachBubble>
                 ) : (
@@ -1632,27 +1673,19 @@ function ReviewInner() {
                                 })
                               : t('feedback.played', { san: currentPlyData.san })}
                           </span>
-                          <span className="shrink-0 rounded bg-black/10 px-1.5 py-0.5 font-mono text-xs font-bold tabular-nums">
+                          <span className="shrink-0 rounded bg-panel px-1.5 py-0.5 font-mono text-xs font-bold tabular-nums">
                             {formatEval(currentPlyData.evalWhiteCp, currentPlyData.mate)}
                           </span>
                         </span>
-                        <span className="mt-1 block text-[13.5px] leading-snug text-[#3d3b37]">
-                          {currentPlyData.feedback ??
-                            (currentPlyData.classification
-                              ? t('feedback.moveIsPhrase', {
-                                  san: currentPlyData.san,
-                                  phrase: classificationPhrase(
-                                    locale,
-                                    currentPlyData.classification,
-                                  ),
-                                })
-                              : '')}
+                        <span className="mt-1 block text-[13.5px] leading-snug text-muted">
+                          {coachText}
                         </span>
                         {currentPlyData.bestMoveSan &&
+                          currentPlyData.bestMoveSan !== currentPlyData.san &&
                           currentPlyData.classification &&
                           (CRITICAL.has(currentPlyData.classification) ||
                             currentPlyData.classification === 'inaccuracy') && (
-                            <span className="mt-1 block text-[13.5px] leading-snug text-[#3d3b37]">
+                            <span className="mt-1 block text-[13.5px] leading-snug text-muted">
                               {(() => {
                                 const parts = t('review.bestWas', { best: '\u0001' }).split(
                                   '\u0001',
@@ -1668,12 +1701,19 @@ function ReviewInner() {
                             </span>
                           )}
                       </>
+                    ) : exploredSan ? (
+                      <span className="flex items-start justify-between gap-2 text-[15px] font-bold leading-snug">
+                        {t('feedback.played', { san: exploredSan })}
+                        <span className="shrink-0 rounded bg-panel px-1.5 py-0.5 font-mono text-xs tabular-nums">
+                          {evalDisplay.text}
+                        </span>
+                      </span>
                     ) : (
                       <>
                         <span className="block text-[15px] font-bold leading-snug">
                           {t('review.startingPosition')}
                         </span>
-                        <span className="mt-1 block text-[13.5px] leading-snug text-[#3d3b37]">
+                        <span className="mt-1 block text-[13.5px] leading-snug text-muted">
                           {t('review.startingHint')}
                         </span>
                       </>
@@ -1682,226 +1722,116 @@ function ReviewInner() {
                 )}
               </div>
 
-              {/* Explain / Next */}
-              <div className="flex gap-2 px-4 pb-1">
-                <button
-                  type="button"
+              <div className="flex flex-wrap gap-2 px-4 pb-2">
+                <Button
+                  variant="secondary"
+                  size="lg"
+                  className="flex-1"
                   onClick={() => setExplainOpen((v) => !v)}
                   aria-expanded={explainOpen}
-                  className={`flex-1 rounded-base py-2.5 text-[15px] font-bold transition ${
-                    explainOpen ? 'bg-hover text-ink' : 'bg-panel2 text-ink hover:bg-hover'
-                  }`}
                 >
+                  <Icon name="explain" />
                   {t('review.explain')}
-                </button>
-                <button
-                  type="button"
+                </Button>
+                <Button
+                  size="lg"
+                  className="flex-1"
                   onClick={() => {
                     if (currentPly >= plies.length - 1) setPanelMode('summary');
                     else store.getState().step(1);
                   }}
-                  className="flex-1 rounded-base bg-accent py-2.5 text-[15px] font-bold text-[#1d2b12] shadow-[0_3px_0_var(--accent-shadow)] transition hover:brightness-110 active:translate-y-0.5 active:shadow-none"
                 >
-                  {currentPly >= plies.length - 1 ? t('review.finish') : t('review.next')}
-                </button>
+                  {t(currentPly >= plies.length - 1 ? 'review.finish' : 'review.next')}
+                </Button>
               </div>
-              {(retryAvailable || currentPlyData?.bestMoveSan || currentPlyData) && !retry && (
-                <div className="flex flex-wrap gap-3 px-4 pb-1 text-[13px] font-semibold">
+              {!retry && (
+                <div className="flex flex-wrap gap-2 px-4 pb-1">
                   {currentPlyData?.bestMoveSan && (
-                    <button
-                      type="button"
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      className="max-sm:flex-auto max-sm:px-2"
                       onClick={() => useAnalysisStore.getState().setShowBestArrow(!showBestArrow)}
-                      className="text-accent hover:underline"
                     >
-                      {showBestArrow ? t('review.hideBestMove') : t('review.showBestMove')}
-                    </button>
+                      {t(showBestArrow ? 'review.hideBestMove' : 'review.showBestMove')}
+                    </Button>
                   )}
                   {retryAvailable && (
-                    <button
-                      type="button"
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      className="max-sm:flex-auto max-sm:px-2"
                       onClick={startRetry}
-                      className="text-accent hover:underline"
                     >
+                      <Icon name="retry" className="h-4 w-4" />
                       {t('review.retryThisMove')}
-                    </button>
+                    </Button>
                   )}
-                  {currentPlyData && (
-                    <button
-                      type="button"
-                      onClick={() => void reanalyzeDeeper()}
-                      disabled={deepBusy}
-                      className="text-accent hover:underline disabled:opacity-50"
-                    >
-                      {deepBusy
-                        ? t('review.reanalyzingDeeper', { depth: 24 })
-                        : t('review.reanalyzeDeeper')}
-                    </button>
-                  )}
-                  <button
-                    type="button"
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    className="max-sm:flex-auto max-sm:px-2"
                     onClick={() => nextCritical(1)}
-                    className="text-muted hover:underline"
                   >
                     {t('review.nextCriticalMoment')}
-                  </button>
+                  </Button>
                 </div>
               )}
 
               {explainOpen && (
                 <section
-                  className="mx-4 mt-2 rounded-base bg-panel2 p-3"
+                  className="mx-4 mt-2 rounded-base bg-panel2 p-1"
                   aria-label={t('review.engineExplanation')}
                 >
-                  <div className="mb-1.5 flex items-center justify-between">
-                    <h2 className="text-xs font-semibold text-muted">{t('review.engineLines')}</h2>
-                    <EngineControls
-                      enabled={engineEnabled}
-                      onToggle={(v) => useAnalysisStore.getState().setEngineEnabled(v)}
-                      depthLabel={t('engine.depthLabel', {
-                        depth: shownDepth || DEPTH_PRESETS[settings.depth].depth,
-                      })}
-                      mode={engineMode}
-                      engineName={engineName}
-                    />
-                  </div>
-                  {liveThinking && (
-                    <p className="mb-1 text-xs text-muted">
-                      <span className="pulse-dot mr-1 inline-block h-2 w-2 rounded-full bg-accent" />
-                      {liveNps
-                        ? t('review.thinkingNps', { nps: Math.round(liveNps / 1000) })
-                        : t('review.thinking')}
-                    </p>
+                  {engineView}
+                  {currentPlyData && !retry && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="mt-1 w-full"
+                      onClick={() => void reanalyzeDeeper()}
+                      loading={deepBusy}
+                    >
+                      {deepBusy
+                        ? t('review.reanalyzingDeeper', { depth: 24 })
+                        : t('review.reanalyzeDeeper')}
+                    </Button>
                   )}
-                  {deepForCurrent && (
-                    <p className="mb-1 text-xs font-semibold text-accent">
-                      {t('review.deeperResult', { depth: deepForCurrent.depth })}
-                    </p>
-                  )}
-                  <EngineLines
-                    fen={displayFen}
-                    lines={engineEnabled ? shownLines : []}
-                    thinking={liveThinking}
-                    depth={shownDepth}
-                    onPreviewPv={(moves) => store.getState().setPreviewUci(moves)}
-                    onPlayPv={(moves) => {
-                      store.getState().setPreviewUci(null);
-                      for (const u of moves) store.getState().playUserMove(u);
-                    }}
-                  />
                 </section>
               )}
 
-              {/* Move list */}
-              <div className="mx-2 mt-2 min-h-0 flex-1 max-lg:h-[340px]">
-                <MoveList
-                  plies={plies}
-                  currentPly={currentPly}
-                  onSelect={(p) => store.getState().goToPly(p)}
-                  filterClass={filterClass}
-                  showEval
-                  baseTimeMs={baseTimeMs}
-                />
+              <div className="mx-2 mt-2 border-t max-lg:h-[340px] max-lg:shrink-0 lg:min-h-40 lg:flex-1">
+                {moveList}
               </div>
-              {variations.length > 0 && (
-                <div className="max-h-36 overflow-y-auto border-t border-line px-4 py-2">
-                  <h3 className="mb-1 text-xs font-semibold text-muted">
-                    {t('review.variations')}
-                  </h3>
-                  <VariationTree
-                    nodes={variations}
-                    activeId={explore?.chain[explore.chain.length - 1] ?? null}
-                    onSelect={(node) => store.getState().selectVariationNode(node.id)}
-                    onDelete={(id) => store.getState().deleteVariation(id)}
-                    onPromote={(id) => store.getState().promoteVariation(id)}
-                  />
-                </div>
-              )}
-
-              <div className="border-t border-line px-2 pt-1">
-                <EvalGraph
-                  plies={plies}
-                  currentPly={currentPly}
-                  onSeek={(p) => store.getState().goToPly(p)}
-                  resultLabel={finalResultMarker}
-                />
-              </div>
-
-              {/* Bottom nav + summary/share */}
-              <div className="border-t border-line p-2">
-                <div
-                  className="grid grid-cols-5 gap-1.5"
-                  role="group"
-                  aria-label={t('review.reviewNavigation')}
-                >
-                  <button
-                    type="button"
-                    onClick={() => store.getState().goToPly(0)}
-                    aria-label={t('review.firstMove')}
-                    className="rounded-base bg-panel2 py-2.5 text-lg text-ink transition hover:bg-hover"
-                  >
-                    ⏮
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => store.getState().step(-1)}
-                    aria-label={t('review.previousMove')}
-                    className="rounded-base bg-panel2 py-2.5 text-lg text-ink transition hover:bg-hover"
-                  >
-                    ◀
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => store.getState().step(1)}
-                    aria-label={t('review.nextMove')}
-                    className="rounded-base bg-panel2 py-2.5 text-lg text-ink transition hover:bg-hover"
-                  >
-                    ▶
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => store.getState().goToPly(plies.length - 1)}
-                    aria-label={t('review.lastMove')}
-                    className="rounded-base bg-panel2 py-2.5 text-lg text-ink transition hover:bg-hover"
-                  >
-                    ⏭
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => store.getState().flip()}
-                    aria-label={t('review.flipBoard')}
-                    className="rounded-base bg-panel2 py-2.5 text-lg text-ink transition hover:bg-hover"
-                  >
-                    ⇅
-                  </button>
-                </div>
-                <div className="flex items-center justify-center gap-8 pt-2 text-sm font-semibold">
-                  <button
-                    type="button"
-                    onClick={() => setPanelMode('summary')}
-                    className="text-muted transition hover:text-ink"
-                  >
-                    {t('review.summary')}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (!parsed?.pgn) return;
-                      const url = shareUrlForPgn(parsed.pgn, window.location.origin);
-                      void copyText(url).then((ok) =>
-                        toast(
-                          ok ? t('review.shareLinkCopied') : t('review.copyFailed'),
-                          ok ? 'info' : 'error',
-                        ),
-                      );
-                    }}
-                    className="text-muted transition hover:text-ink"
-                  >
-                    {t('review.share')}
-                  </button>
-                </div>
-              </div>
-            </>
+              {variationsView}
+              <div className="border-t px-4 py-2">{evalGraph}</div>
+            </div>
           )}
+
+          <Disclosure label={t('review.details')} className="border-t px-4 text-xs text-muted">
+            <div className="space-y-1.5 pb-3 leading-relaxed">
+              <p>
+                {t(engineWasmSize ? 'review.engineFooter' : 'review.engineFooterNoSize', {
+                  name: engineName,
+                  version: engineVersion ? ` ${engineVersion}` : '',
+                  build: t(BUILD_MESSAGE_KEY[engineMode]),
+                  file: engineBuildFile ? ` (${engineBuildFile})` : '',
+                  size: engineWasmSize ? formatFileSize(engineWasmSize, locale) : '',
+                })}
+              </p>
+              <p>
+                {[
+                  preset && t(PRESET_MESSAGE_KEY[preset]),
+                  t('engine.depthLabel', { depth: targetDepth }),
+                  avgDepth !== null &&
+                    t('review.analyzedAtDepthAvg', { depth: formatDecimal1(avgDepth) }),
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </p>
+              {review && preset !== 'deep' && <p>{t('review.adaptiveDepthNote')}</p>}
+            </div>
+          </Disclosure>
         </aside>
       </main>
 

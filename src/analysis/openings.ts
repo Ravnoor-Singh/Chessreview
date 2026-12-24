@@ -1,7 +1,7 @@
 // Opening book: TSV parsing, EPD indexing and lookup (spec Section 9).
 //
 // The book ships as five TSV files (a.tsv … e.tsv) with columns
-// eco / name / pgn. Positions are keyed by EPD — the first four FEN fields
+// eco / name / pgn / epd. Positions are keyed by EPD — the first four FEN fields
 // (placement, side to move, castling, en passant) — so transpositions match.
 // The pure functions are unit-testable in node; loadOpeningIndex is the thin
 // browser loader that fetches the TSVs and caches the built index.
@@ -12,6 +12,8 @@ export interface OpeningEntry {
   eco: string;
   name: string;
   pgn: string;
+  /** Final position, stored by scripts/stamp-openings.mjs; replayed when absent. */
+  epd?: string;
 }
 
 export interface IndexedOpeningEntry extends OpeningEntry {
@@ -45,11 +47,16 @@ export function parseOpeningsTsv(text: string): OpeningEntry[] {
     if (!line.trim()) continue;
     const parts = line.split('\t');
     if (parts.length < 3) continue;
-    const [eco, name, ...pgnParts] = parts;
+    const [eco, name, pgn, epd] = parts;
     if (eco.trim().toLowerCase() === 'eco' && name.trim().toLowerCase() === 'name') {
       continue; // header row
     }
-    entries.push({ eco: eco.trim(), name: name.trim(), pgn: pgnParts.join('\t').trim() });
+    entries.push({
+      eco: eco.trim(),
+      name: name.trim(),
+      pgn: pgn.trim(),
+      ...(epd && { epd: epd.trim() }),
+    });
   }
   return entries;
 }
@@ -81,7 +88,8 @@ interface OpeningTrieNode {
  * (transpositions / shared prefixes); keep the most specific one — the most
  * plies, breaking ties by the longest (most detailed) name.
  *
- * Performance: opening lines share long prefixes, so instead of replaying
+ * Entries that carry their `epd` (all shipped ones) are indexed as they are.
+ * The rest are replayed here: opening lines share long prefixes, so instead of replaying
  * every line from the start position on its own board (37,700 SAN move()
  * calls for the bundled 3,865 entries — 16–21 s on the reference VM, paid
  * by every first-time visitor when the index is built in the browser), the
@@ -96,9 +104,15 @@ interface OpeningTrieNode {
  */
 export function buildOpeningIndex(entries: OpeningEntry[]): OpeningIndex {
   const root: OpeningTrieNode = { children: new Map(), terminalEntries: [], failed: false };
+  const played: ({ epd: string; plies: number } | null)[] = entries.map(() => null);
   entries.forEach((entry, i) => {
+    const tokens = sanTokensOf(entry.pgn);
+    if (entry.epd) {
+      played[i] = { epd: entry.epd, plies: tokens.length };
+      return;
+    }
     let node = root;
-    for (const token of sanTokensOf(entry.pgn)) {
+    for (const token of tokens) {
       let child = node.children.get(token);
       if (!child) {
         child = { children: new Map(), terminalEntries: [], failed: false };
@@ -109,13 +123,12 @@ export function buildOpeningIndex(entries: OpeningEntry[]): OpeningIndex {
     node.terminalEntries.push(i);
   });
 
-  const played: ({ fen: string; plies: number } | null)[] = entries.map(() => null);
   const chess = new Chess();
   const visit = (node: OpeningTrieNode, depth: number): void => {
     if (node.failed) return; // unparseable line: skip its entries, as a replay would
     if (node.terminalEntries.length > 0) {
-      const fen = chess.fen();
-      for (const i of node.terminalEntries) played[i] = { fen, plies: depth };
+      const epd = epdOf(chess.fen());
+      for (const i of node.terminalEntries) played[i] = { epd, plies: depth };
     }
     for (const [token, child] of node.children) {
       try {
@@ -134,7 +147,7 @@ export function buildOpeningIndex(entries: OpeningEntry[]): OpeningIndex {
   entries.forEach((entry, i) => {
     const result = played[i];
     if (!result) return;
-    const epd = epdOf(result.fen);
+    const { epd } = result;
     const candidate: IndexedOpeningEntry = { ...entry, depth: result.plies, epd };
     const existing = index.get(epd);
     if (
@@ -292,19 +305,18 @@ export function loadOpeningIndex(): Promise<OpeningIndex> {
     return Promise.resolve(cachedIndex);
   }
   loadingPromise = (async () => {
-    const entries: OpeningEntry[] = [];
-    await Promise.all(
+    const files = await Promise.all(
       TSV_FILES.map(async (letter) => {
         try {
           const response = await fetch(`/openings/${letter}.tsv`);
-          if (!response.ok) return;
-          entries.push(...parseOpeningsTsv(await response.text()));
+          return response.ok ? parseOpeningsTsv(await response.text()) : [];
         } catch {
-          // A missing file just means a smaller book, not an error.
+          return []; // A missing file just means a smaller book, not an error.
         }
       }),
     );
-    cachedIndex = buildOpeningIndex(entries);
+    // File order, not arrival order: ties between names must not depend on the network.
+    cachedIndex = buildOpeningIndex(files.flat());
     loadingPromise = null;
     return cachedIndex;
   })();

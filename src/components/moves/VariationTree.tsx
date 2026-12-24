@@ -2,6 +2,7 @@
 
 import { useMessages } from '@/i18n/useMessages';
 
+import Icon from '@/components/ui/Icon';
 import type { VariationNode } from '@/lib/types';
 
 export interface VariationTreeProps {
@@ -42,30 +43,35 @@ function VariationNodeView({
           onClick={() => onSelect(node)}
           aria-current={active ? 'true' : undefined}
           className={`rounded px-1 py-0.5 font-medium transition-colors ${
-            active ? 'bg-accent font-bold text-[#1d2b12]' : 'hover:bg-hover'
+            active ? 'bg-accent font-bold text-onaccent' : 'hover:bg-hover'
           }`}
           style={depth > 0 ? { marginLeft: depth * 2 } : undefined}
         >
           {node.san}
         </button>
-        <span className="hidden gap-0.5 group-hover:inline-flex">
+        {/* Always there for the selected move, so touch users can reach them. */}
+        <span
+          className={`gap-0.5 ${
+            active ? 'inline-flex' : 'hidden group-focus-within:inline-flex group-hover:inline-flex'
+          }`}
+        >
           <button
             type="button"
             onClick={() => onPromote(node.id)}
-            className="rounded px-1 text-[11px] text-muted hover:bg-hover hover:text-ink"
+            className="inline-grid h-7 w-7 place-items-center rounded text-muted hover:bg-hover hover:text-ink"
             aria-label={t('moves.promoteVariation', { san: node.san })}
             title={t('moves.promoteTitle')}
           >
-            ↑
+            <Icon name="promote" className="h-4 w-4" />
           </button>
           <button
             type="button"
             onClick={() => onDelete(node.id)}
-            className="rounded px-1 text-[11px] text-muted hover:bg-hover hover:text-[#ca3431]"
+            className="inline-grid h-7 w-7 place-items-center rounded text-muted hover:bg-hover hover:text-danger"
             aria-label={t('moves.deleteVariation', { san: node.san })}
             title={t('moves.deleteTitle')}
           >
-            ×
+            <Icon name="delete" className="h-4 w-4" />
           </button>
         </span>
       </span>
@@ -101,11 +107,7 @@ export default function VariationTree({
   const { t } = useMessages();
   if (nodes.length === 0) return null;
   return (
-    <div
-      className="rounded-base bg-panel p-3 text-sm leading-loose"
-      aria-label={t('moves.variationsLabel')}
-      style={{ paddingLeft: 12 }}
-    >
+    <div className="py-1 text-sm leading-loose" aria-label={t('moves.variationsLabel')}>
       {nodes.map((node, i) => (
         <div
           key={node.id}

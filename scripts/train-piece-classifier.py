@@ -6,7 +6,7 @@ Status (Round 2, Prompt 8, honest): this pipeline was written but NOT
 executed in the build environment — PyTorch is not installed there and no
 trained model is committed or shipped. The production recognizer remains
 the deterministic template matcher in src/vision, whose measured accuracy
-is published in the README. This script exists so the experiment is
+is published in docs/ANALYSIS.md. This script exists so the experiment is
 reproducible where a training stack is available; nothing in the app
 imports its output.
 

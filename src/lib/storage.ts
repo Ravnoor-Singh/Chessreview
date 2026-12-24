@@ -4,7 +4,8 @@
 // engine files. The collecting logic takes injectable dependencies so it
 // is unit-testable without a real Cache Storage / IndexedDB.
 import { engineSwCacheName, isEngineCacheName, ENGINE_VERSION } from './swCore.mjs';
-import { getCacheStats, getReviewStats } from '@/engine/cache';
+import { clearPositionCache, clearReviews, getCacheStats, getReviewStats } from '@/engine/cache';
+import { clearCustomBackgroundImage } from '@/themes/customBackground';
 
 export interface CacheLike {
   keys(): Promise<readonly Request[]>;
@@ -144,6 +145,24 @@ export function getStorageReport(): Promise<StorageReport> {
 export async function clearEngineFileCaches(): Promise<string[]> {
   if (typeof caches === 'undefined') return [];
   return clearEngineCaches(caches as unknown as CacheStorageLike);
+}
+
+/**
+ * Everything this site has stored in this browser; rejects when a part stays.
+ * The stores are emptied, not dropped: dropping waits for every open tab.
+ */
+export async function deleteEverything(): Promise<void> {
+  localStorage.clear();
+  sessionStorage.clear();
+  const registrations = (await navigator.serviceWorker?.getRegistrations()) ?? [];
+  await Promise.all(registrations.map((r) => r.unregister()));
+  const names = typeof caches === 'undefined' ? [] : await caches.keys();
+  await Promise.all([
+    clearPositionCache(),
+    clearReviews(),
+    clearCustomBackgroundImage(),
+    ...names.map((name) => caches.delete(name)),
+  ]);
 }
 
 /** The cache the SW would use for the current engine version (for tests/UI copy). */

@@ -21,14 +21,26 @@ async function expectNoViolations(
   label: string,
   opts?: { disableRules?: string[] },
 ): Promise<void> {
-  let builder = new AxeBuilder({ page });
-  if (opts?.disableRules) builder = builder.disableRules(opts.disableRules);
-  const results = await builder.analyze();
+  // Colors fade for a moment after the theme settles; audit the end state.
+  await page.waitForFunction(() =>
+    document.getAnimations().every((a) => !(a instanceof CSSTransition)),
+  );
+  // target-size (24 px, WCAG 2.2) is off by default in axe.
+  const rules: Record<string, { enabled: boolean }> = { 'target-size': { enabled: true } };
+  for (const id of opts?.disableRules ?? []) rules[id] = { enabled: false };
+  const results = await new AxeBuilder({ page }).options({ rules }).analyze();
   const summary = results.violations.map(
     (v) => `${v.id} (${v.impact}) on ${v.nodes.length} node(s): ${v.nodes[0]?.target}`,
   );
   expect(summary, `axe violations on ${label}`).toEqual([]);
 }
+
+/**
+ * The summary also has the loss chart: one bar per move, so a long game makes
+ * bars narrower than 24 px. Every bar's move is in the move list at full size,
+ * and the chart is one Tab stop with arrow keys (WCAG 2.5.8, "equivalent").
+ */
+const SUMMARY_EXCEPTIONS = ['label-content-name-mismatch', 'target-size'];
 
 async function seedReview(page: Page): Promise<void> {
   await page.goto('/');
@@ -89,9 +101,7 @@ test.describe('axe accessibility gate', () => {
     // rook"). The rule's voice-control intent is met by the name itself;
     // every other rule stays at zero tolerance, and the board's full
     // keyboard/ARIA model (Prompt 6) re-audits this surface.
-    await expectNoViolations(page, 'review summary', {
-      disableRules: ['label-content-name-mismatch'],
-    });
+    await expectNoViolations(page, 'review summary', { disableRules: SUMMARY_EXCEPTIONS });
   });
 
   test('settings page has no axe violations', async ({ page }) => {
@@ -100,6 +110,138 @@ test.describe('axe accessibility gate', () => {
     await expectNoViolations(page, 'settings page');
   });
 });
+
+for (const width of [360, 1280]) {
+  test(`import errors, dialogs and the empty review are axe clean at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    const review = page.getByRole('button', { name: /^review$/i });
+    const tab = (name: string) => page.getByRole('tab', { name }).click();
+
+    await page.getByLabel('PGN text').fill('hello world');
+    await review.click();
+    await expect(page.getByLabel('PGN text')).toHaveAccessibleDescription(/Failed to parse PGN/);
+    await expectNoViolations(page, 'PGN error');
+
+    await tab('FEN');
+    await page.getByLabel('FEN position').fill('bad fen');
+    await expectNoViolations(page, 'FEN error');
+    await page.getByRole('button', { name: /open board editor/i }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await expectNoViolations(page, 'board editor', {
+      disableRules: ['label-content-name-mismatch'], // coordinate letters, as on the board
+    });
+    await page.keyboard.press('Escape');
+
+    await tab('Link / Username');
+    await page.getByLabel('Game link or username').fill('https://www.chess.com/game/live/1');
+    await review.click();
+    await expect(page.getByTestId('chesscom-username-prompt')).toBeVisible();
+    await expectNoViolations(page, 'username prompt');
+
+    await tab('Image');
+    await page
+      .locator('input[type=file]')
+      .first()
+      .setInputFiles({ name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from('x') });
+    await expect(page.locator('main').getByRole('alert')).toBeVisible();
+    await expectNoViolations(page, 'image error');
+
+    await page.goto('/review');
+    await expect(page.getByText('Could not start the review')).toBeVisible();
+    await expectNoViolations(page, 'review without a game');
+  });
+}
+
+test('nothing in the review panel is cut off at 200% text size on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await seedReview(page);
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = '200%';
+  });
+  const cut = () =>
+    page.evaluate(() => {
+      const right = document.querySelector('aside')!.getBoundingClientRect().right;
+      return [...document.querySelectorAll('aside button:not([role="option"])')]
+        .filter((b) => b.getBoundingClientRect().right > right + 1)
+        .map((b) => b.textContent);
+    });
+  expect(await cut()).toEqual([]);
+  await page.getByRole('button', { name: /start review/i }).click();
+  const moves = page.getByRole('listbox', { name: 'Moves' });
+  await expect(moves).toBeVisible();
+  expect(await cut()).toEqual([]);
+  // The two move columns scroll sideways inside the list; Black's are reachable.
+  const blackMove = moves.getByRole('option').nth(1);
+  await blackMove.evaluate((el) => el.scrollIntoView({ inline: 'end', block: 'nearest' }));
+  await expect(blackMove).toBeInViewport({ ratio: 0.99 });
+});
+
+test('the main journey works with the keyboard alone', async ({ page }) => {
+  const focused = page.locator(':focus');
+  const tabTo = async (name: string | RegExp, role: 'button' | 'listbox' = 'button') => {
+    for (let i = 0; i < 40; i++) {
+      await page.keyboard.press('Tab');
+      if (await page.getByRole(role, { name }).and(focused).count()) return;
+    }
+    throw new Error(`Tab never reached ${name}`);
+  };
+
+  // Settings open, keep the focus inside, close with Escape and give it back.
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: /grandmaster/i })).toBeVisible();
+  await tabTo('Settings');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  for (let i = 0; i < 30; i++) {
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('dialog').locator(':focus')).toHaveCount(1);
+  }
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Settings' })).toBeFocused();
+
+  // Summary → moves → a move, read out by the live region.
+  await seedReview(page);
+  await tabTo(/start review/i);
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: 'Moves' })).toBeFocused();
+  await tabTo('Moves', 'listbox');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await expect(focused).toHaveAttribute('aria-activedescendant', 'move-3');
+  await expect(page.locator('div.sr-only[aria-live="polite"]').last()).toContainText(/Move \d+/);
+});
+
+/** Both themes, on a phone and on a wide screen, including the Moves view. */
+for (const theme of ['light', 'dark'] as const) {
+  for (const width of [360, 1280]) {
+    test(`home, review and not-found are axe clean in ${theme} at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.addInitScript((t) => {
+        window.localStorage.setItem(
+          'chess-review-settings',
+          JSON.stringify({ state: { settings: { theme: t } }, version: 0 }),
+        );
+      }, theme);
+      await seedReview(page);
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      const board = { disableRules: ['label-content-name-mismatch'] };
+      await expectNoViolations(page, `summary ${theme}`, { disableRules: SUMMARY_EXCEPTIONS });
+      await page.getByRole('button', { name: /start review/i }).click();
+      await expect(page.getByRole('listbox', { name: 'Moves' })).toBeVisible();
+      await page.getByRole('button', { name: 'Next move' }).click();
+      await expectNoViolations(page, `moves ${theme}`, board);
+      await page.goto('/');
+      await expect(page.getByRole('heading', { name: /grandmaster/i })).toBeVisible();
+      await expectNoViolations(page, `home ${theme}`);
+      await page.goto('/no-such-page');
+      await expectNoViolations(page, `not found ${theme}`);
+    });
+  }
+}
 
 /**
  * Stage C extension: axe over /settings in ALL FOUR locales, walking

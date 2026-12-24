@@ -5,7 +5,7 @@
 // directly, so the benchmark and the app can never drift apart. This file
 // only adds TypeScript types and preset → profile resolution.
 //
-// Rules summary (full text in budgetRules.mjs, README and Settings):
+// Rules summary (full text in budgetRules.mjs and Settings):
 // - A preset is a TARGET depth + HARD time ceiling, not a fixed depth.
 // - Search stops early once the best move is unchanged for 4 consecutive
 //   depths and the score moved < 15 cp across that window (never before

@@ -168,7 +168,7 @@ test.describe('per-locale surfaces (Round 2 Prompt 10)', () => {
     await page.getByRole('button', { name: /समीक्षा शुरू करें/ }).click();
     const moves = page.locator('[role="listbox"][aria-label="चालें"]');
     await expect(moves).toBeVisible({ timeout: 15_000 });
-    await moves.getByRole('button').nth(3).click();
+    await moves.getByRole('option').nth(3).click();
     const bodyText = await page.locator('body').innerText();
     expect(bodyText).toMatch(/[\u0900-\u097F]{4,}/);
     await expectNoHorizontalOverflow(page);

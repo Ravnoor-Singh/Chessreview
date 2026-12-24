@@ -345,6 +345,14 @@ describe('LiveSession', () => {
     expect(state.analyzeCalls).toBe(0);
   });
 
+  it('does not stop someone else’s search once its own has finished', async () => {
+    const { fake, state } = liveClient();
+    const session = new LiveSession(fake);
+    await session.start(new Chess().fen(), 3, () => {});
+    session.stop();
+    expect(state.stopCalls).toBe(0);
+  });
+
   it('suppresses updates after stop() and forwards stop to the client', async () => {
     const { fake, state } = liveClient();
     const session = new LiveSession(fake);

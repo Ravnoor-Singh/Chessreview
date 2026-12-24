@@ -2,22 +2,37 @@
 
 import { Chess, validateFen as chessValidateFen } from 'chess.js';
 import { t, type Locale } from '@/i18n';
+import { fenToSquares, possibleCastling, validatePosition } from '@/vision/validate';
+import { detectChess960 } from './pgn';
 
 export type FenValidation = { valid: true; fen: string } | { valid: false; error: string };
 
 /**
  * Validate a FEN string. On success returns the normalised FEN as produced
- * by chess.js (canonical spacing / en-passant handling).
+ * by chess.js (canonical spacing / en-passant handling), without castling
+ * rights the board makes impossible. Stricter than chess.js on purpose:
+ * Stockfish crashes on some illegal positions that chess.js accepts.
  */
 export function validateFen(fen: string, locale: Locale = 'en'): FenValidation {
   const trimmed = fen.trim();
   if (!trimmed) return { valid: false, error: t(locale, 'input.fenEmpty') };
-  const result = chessValidateFen(trimmed);
-  if (!result.ok) {
-    return { valid: false, error: result.error ?? t(locale, 'input.invalidFen') };
+  if (detectChess960({}, trimmed)) {
+    return { valid: false, error: t(locale, 'termination.chess960Body') };
   }
+  const result = chessValidateFen(trimmed);
+  // chess.js checks kings and pawns last, so the board is readable by then
+  // and validatePosition can explain the problem in the user's language.
+  if (!result.ok && !/king|pawn/.test(result.error ?? '')) {
+    const detail = result.error?.replace(/^Invalid FEN: /, '');
+    return { valid: false, error: [t(locale, 'input.invalidFen'), detail].join(': ') };
+  }
+  const fields = trimmed.split(/\s+/);
+  const squares = fenToSquares(trimmed);
+  const { errors } = validatePosition(squares, fields[1] === 'b' ? 'b' : 'w', locale);
+  if (errors.length > 0) return { valid: false, error: errors.join(' ') };
+  fields[2] = possibleCastling(fields[2], squares);
   try {
-    const chess = new Chess(trimmed);
+    const chess = new Chess(fields.join(' '));
     return { valid: true, fen: chess.fen() };
   } catch (err) {
     return {

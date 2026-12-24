@@ -67,3 +67,12 @@ test.describe('mobile 360px', () => {
     expect(h).toBeGreaterThanOrEqual(44);
   });
 });
+
+test('board editor: every square is reachable on a small phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto('/');
+  await page.getByRole('tab', { name: 'FEN' }).click();
+  await page.getByRole('button', { name: 'Open board editor' }).click();
+  const h1 = (await page.getByRole('gridcell', { name: /^h1/ }).boundingBox())!;
+  expect(h1.x + h1.width).toBeLessThanOrEqual(320);
+});

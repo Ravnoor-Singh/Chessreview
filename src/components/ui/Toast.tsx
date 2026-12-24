@@ -11,8 +11,8 @@ export interface ToastViewportProps {
 }
 
 const KIND_CLASS: Record<'info' | 'error', string> = {
-  info: 'border-line bg-panel2 text-ink',
-  error: 'border-[#ca3431]/60 bg-[#ca3431]/15 text-[#f0938f]',
+  info: 'bg-panel2 text-ink',
+  error: 'border-danger bg-dangerbg text-danger',
 };
 
 export function ToastViewport({ toasts }: ToastViewportProps) {
@@ -24,7 +24,7 @@ export function ToastViewport({ toasts }: ToastViewportProps) {
       {toasts.map((toast) => (
         <div
           key={toast.id}
-          role={toast.kind === 'error' ? 'alert' : 'status'}
+          role={toast.kind === 'error' ? 'alert' : undefined}
           className={`pointer-events-auto w-full rounded-base border px-3.5 py-2.5 text-sm font-medium shadow-xl ${KIND_CLASS[toast.kind ?? 'info']}`}
         >
           {toast.message}

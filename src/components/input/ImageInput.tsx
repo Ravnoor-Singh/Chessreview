@@ -1,15 +1,17 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import Button from '@/components/ui/Button';
 import BoardEditor from '@/components/input/BoardEditor';
-import { recognizeScreenshot } from '@/vision/client';
+import { reportProblem } from '@/lib/problems';
+import { IMAGE_TYPES, recognizeScreenshot, VisionWorkerError } from '@/vision/client';
 import {
   assembleFen,
   fenToSquares,
   flipSquares,
   squareName,
   validatePosition,
-  type SquareArray,
+  type Turn,
 } from '@/vision/validate';
 import type { PieceKey } from '@/vision/types';
 import { useMessages } from '@/i18n/useMessages';
@@ -26,8 +28,6 @@ type Phase =
   | { kind: 'working'; stage: string }
   | {
       kind: 'review';
-      /** Squares as recognized, a8-first, White at the bottom. */
-      squares: SquareArray;
       confidences: number[];
       meanConfidence: number;
       totalMs: number;
@@ -42,24 +42,21 @@ const STAGE_LABELS: Record<string, MessageKey> = {
   recognizing: 'vision.stageRecognizing',
 };
 
-const EMPTY_FEN = '8/8/8/8/8/8/8/8 w - - 0 1';
-
-/** Castling rights after a 180° board rotation: K↔q, Q↔k. */
-function flipCastling(castling: string): string {
-  if (castling === '-') return '-';
-  const map: Record<string, string> = { K: 'q', Q: 'k', k: 'Q', q: 'K' };
-  const out = ['K', 'Q', 'k', 'q'].filter((c) => castling.includes(map[c]));
-  return out.length > 0 ? out.join('') : '-';
-}
+/** Nobody has said whose move it is; the editor drops impossible rights. */
+const ASSUMED = '? KQkq - 0 1';
+const EMPTY_FEN = `8/8/8/8/8/8/8/8 ${ASSUMED}`;
 
 export default function ImageInput({ onOpenEditor, onAnalyzeFen }: ImageInputProps) {
-  const { t, locale, formatPercentFraction } = useMessages();
+  const { t, locale, formatDecimal1, formatPercentFraction } = useMessages();
   const fileRef = useRef<HTMLInputElement | null>(null);
-  const latestFenRef = useRef<string>(EMPTY_FEN);
+  /** The running recognition: only the latest one may update the page. */
+  const runRef = useRef<AbortController | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
   const [phase, setPhase] = useState<Phase>({ kind: 'idle' });
   const [editorFen, setEditorFen] = useState<string>(EMPTY_FEN);
+  /** What the editor shows now, with the user's changes. */
+  const [currentFen, setCurrentFen] = useState<string>(EMPTY_FEN);
   const [editorKey, setEditorKey] = useState(0);
 
   useEffect(() => {
@@ -67,69 +64,69 @@ export default function ImageInput({ onOpenEditor, onAnalyzeFen }: ImageInputPro
       if (previewUrl) URL.revokeObjectURL(previewUrl);
     };
   }, [previewUrl]);
+  useEffect(() => () => runRef.current?.abort(), []);
+
+  const showInEditor = (fen: string) => {
+    setEditorFen(fen);
+    setCurrentFen(fen);
+    setEditorKey((k) => k + 1);
+  };
 
   const analyze = (fen: string) => {
     if (onAnalyzeFen) onAnalyzeFen(fen);
     else onOpenEditor();
   };
 
-  const handleFile = (file: File) => {
-    setPreviewUrl((prev) => {
-      if (prev) URL.revokeObjectURL(prev);
-      return URL.createObjectURL(file);
-    });
+  const handleFile = async (file: File) => {
+    runRef.current?.abort();
+    runRef.current = new AbortController();
+    const { signal } = runRef.current;
+    setPreviewUrl(URL.createObjectURL(file));
     setFileName(file.name);
-    setPhase({ kind: 'working', stage: 'loading-pieces' });
-    void (async () => {
-      try {
-        const { outcome, totalMs } = await recognizeScreenshot(file, (stage) => {
-          setPhase({ kind: 'working', stage });
-        });
-        if (outcome.status === 'not-found') {
-          setPhase({ kind: 'failed', totalMs });
-          latestFenRef.current = EMPTY_FEN;
-          setEditorFen(EMPTY_FEN);
-          setEditorKey((k) => k + 1);
-          return;
-        }
-        const squares = outcome.result.squares.map((s) => s.piece) as (PieceKey | null)[];
-        const fen = assembleFen(squares, 'w');
-        latestFenRef.current = fen;
-        setEditorFen(fen);
-        setEditorKey((k) => k + 1);
-        setPhase({
-          kind: 'review',
-          squares,
-          confidences: outcome.result.squares.map((s) => s.confidence),
-          meanConfidence: outcome.result.meanConfidence,
-          totalMs,
-          flipped: false,
-        });
-      } catch (err) {
-        setPhase({
-          kind: 'error',
-          message: err instanceof Error ? err.message : t('vision.recognitionFailedUnexpected'),
-        });
+    setPhase({ kind: 'working', stage: 'checking' });
+    try {
+      const { outcome, totalMs } = await recognizeScreenshot(file, {
+        locale,
+        signal,
+        onProgress: (stage) => {
+          if (!signal.aborted) setPhase({ kind: 'working', stage });
+        },
+      });
+      if (signal.aborted) return;
+      if (outcome.status === 'not-found') {
+        reportProblem('vision/not-found');
+        setPhase({ kind: 'failed', totalMs });
+        showInEditor(EMPTY_FEN);
+        return;
       }
-    })();
+      const squares = outcome.result.squares.map((s) => s.piece) as (PieceKey | null)[];
+      showInEditor(assembleFen(squares, '?', 'KQkq'));
+      setPhase({
+        kind: 'review',
+        confidences: outcome.result.squares.map((s) => s.confidence),
+        meanConfidence: outcome.result.meanConfidence,
+        totalMs,
+        flipped: false,
+      });
+    } catch (err) {
+      if (signal.aborted) return;
+      if (err instanceof VisionWorkerError) reportProblem('vision/worker', err);
+      setPhase({
+        kind: 'error',
+        message: err instanceof Error ? err.message : t('vision.recognitionFailedUnexpected'),
+      });
+    }
   };
 
   const reset = () => {
+    runRef.current?.abort();
     setPhase({ kind: 'idle' });
-    setPreviewUrl((prev) => {
-      if (prev) URL.revokeObjectURL(prev);
-      return null;
-    });
+    setPreviewUrl(null);
     setFileName(null);
   };
 
-  // In review, the displayed position is the recognized one, possibly
-  // flipped 180° by the swap button. Highlights follow the same mapping.
+  // The swap button rotates the board 180°, and the highlights with it.
   const review = phase.kind === 'review' ? phase : null;
-  const displayedSquares = useMemo<SquareArray>(() => {
-    if (!review) return [];
-    return review.flipped ? flipSquares(review.squares) : review.squares;
-  }, [review]);
   const highlights = useMemo<Record<string, 'low' | 'uncertain'>>(() => {
     if (!review) return {};
     const out: Record<string, 'low' | 'uncertain'> = {};
@@ -140,33 +137,31 @@ export default function ImageInput({ onOpenEditor, onAnalyzeFen }: ImageInputPro
     }
     return out;
   }, [review]);
-  const validation = useMemo(
-    () => (review ? validatePosition(displayedSquares, 'w', locale) : null),
-    [review, displayedSquares, locale],
+  const warnings = useMemo(
+    () => validatePosition(fenToSquares(currentFen), '?', locale).warnings,
+    [currentFen, locale],
   );
 
   const swapOrientation = () => {
     if (!review) return;
-    // Flip the editor's CURRENT position (including any fixes the user
-    // already made), not just the raw recognition.
-    const current = latestFenRef.current || editorFen;
-    const parts = current.trim().split(/\s+/);
-    const turn = parts[1] === 'b' ? 'b' : 'w';
-    const castling = flipCastling(parts[2] ?? '-');
-    const fen = assembleFen(flipSquares(fenToSquares(current)), turn, castling);
-    latestFenRef.current = fen;
-    setEditorFen(fen);
-    setEditorKey((k) => k + 1);
+    // Rotate the editor's CURRENT position (including any fixes the user
+    // already made). The kings and rooks now stand somewhere else, so the
+    // castling rights are assumed afresh.
+    const turn = currentFen.split(' ')[1] as Turn;
+    showInEditor(assembleFen(flipSquares(fenToSquares(currentFen)), turn, 'KQkq'));
     setPhase({ ...review, flipped: !review.flipped });
   };
 
   const showEditor = phase.kind === 'review' || phase.kind === 'failed';
+  // Showing the picture decodes it, so it has to pass the checks first.
+  const checked =
+    phase.kind !== 'error' && !(phase.kind === 'working' && phase.stage === 'checking');
 
   return (
-    <div className="rounded-base border border-line bg-panel p-4">
+    <div>
       <div className="flex items-center gap-2">
-        <h3 className="text-sm font-bold text-ink">{t('vision.importTitle')}</h3>
-        <span className="rounded-full border border-line bg-panel2 px-2 py-0.5 text-[11px] font-semibold text-muted">
+        <h2 className="text-sm font-bold text-ink">{t('vision.importTitle')}</h2>
+        <span className="rounded-full border border-line bg-panel2 px-2 py-0.5 text-xs font-semibold text-muted">
           {t('vision.betaLabel')}
         </span>
       </div>
@@ -176,32 +171,27 @@ export default function ImageInput({ onOpenEditor, onAnalyzeFen }: ImageInputPro
       </p>
 
       <div className="mt-3 flex flex-wrap gap-2">
-        <button
-          type="button"
+        <Button
+          variant={phase.kind === 'idle' || phase.kind === 'error' ? 'primary' : 'secondary'}
           onClick={() => fileRef.current?.click()}
-          className="rounded bg-panel2 px-3 py-1.5 text-sm font-semibold text-ink hover:bg-hover"
         >
           {t('vision.chooseScreenshot')}
-        </button>
+        </Button>
         <input
           ref={fileRef}
           type="file"
-          accept="image/*"
+          accept={IMAGE_TYPES}
           className="hidden"
           onChange={(e) => {
             const file = e.target.files?.[0];
-            if (file) handleFile(file);
+            if (file) void handleFile(file);
             e.target.value = '';
           }}
         />
-        {(phase.kind === 'review' || phase.kind === 'failed' || phase.kind === 'error') && (
-          <button
-            type="button"
-            onClick={reset}
-            className="rounded bg-panel2 px-3 py-1.5 text-sm font-semibold text-ink hover:bg-hover"
-          >
-            {t('vision.startOver')}
-          </button>
+        {phase.kind !== 'idle' && (
+          <Button variant="secondary" onClick={reset}>
+            {t(phase.kind === 'working' ? 'common.cancel' : 'vision.startOver')}
+          </Button>
         )}
       </div>
 
@@ -212,7 +202,7 @@ export default function ImageInput({ onOpenEditor, onAnalyzeFen }: ImageInputPro
       )}
 
       {phase.kind === 'error' && (
-        <p role="alert" className="mt-3 text-sm text-[#f0938f]">
+        <p role="alert" className="mt-3 text-sm text-danger">
           {t('vision.recognitionFailedPrefix')} {phase.message}{' '}
           {t('vision.recognitionFailedSuffix')}
         </p>
@@ -221,10 +211,10 @@ export default function ImageInput({ onOpenEditor, onAnalyzeFen }: ImageInputPro
       {phase.kind === 'failed' && (
         <div
           role="alert"
-          className="mt-3 rounded border border-[#e58f2a]/40 bg-[#e58f2a]/10 p-3 text-sm text-ink"
+          className="mt-3 rounded border border-line bg-warnbg p-3 text-sm text-ink"
         >
           <strong>{t('vision.noBoardTitle')}</strong> {t('vision.noBoardBody')}{' '}
-          {t('vision.recognitionTook', { seconds: (phase.totalMs / 1000).toFixed(1) })}
+          {t('vision.recognitionTook', { seconds: formatDecimal1(phase.totalMs / 1000) })}
         </div>
       )}
 
@@ -235,52 +225,42 @@ export default function ImageInput({ onOpenEditor, onAnalyzeFen }: ImageInputPro
             <strong>{formatPercentFraction(review.meanConfidence)}</strong>{' '}
             <span className="text-muted">
               {t('vision.confidenceMeta', {
-                seconds: (review.totalMs / 1000).toFixed(1),
+                seconds: formatDecimal1(review.totalMs / 1000),
                 side: t(review.flipped ? 'common.black' : 'common.white'),
               })}
             </span>
           </p>
           {review.meanConfidence < 0.9 && (
-            <p
-              role="alert"
-              className="rounded border border-[#e58f2a]/40 bg-[#e58f2a]/10 p-2.5 text-sm text-ink"
-            >
+            <p role="alert" className="rounded border border-line bg-warnbg p-2.5 text-sm text-ink">
               {t('vision.lowConfidence')}
             </p>
           )}
-          {validation && validation.errors.length > 0 && (
-            <div
-              role="alert"
-              className="rounded border border-[#ca3431]/40 bg-[#ca3431]/10 p-2.5 text-sm text-ink"
-            >
-              <strong>{t('vision.positionProblems')}</strong>
-              <ul className="mt-1 list-inside list-disc">
-                {validation.errors.map((e) => (
-                  <li key={e}>{e}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {validation &&
-            validation.warnings.map((w) => (
-              <p key={w} className="text-sm text-[#e5c02a]">
-                ⚠ {w}
-              </p>
-            ))}
+          {warnings.map((w) => (
+            <p key={w} className="text-sm text-warn">
+              ⚠ {w}
+            </p>
+          ))}
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={swapOrientation}
-              className="rounded bg-panel2 px-3 py-1.5 text-sm font-semibold text-ink hover:bg-hover"
-            >
+            <Button variant="secondary" onClick={swapOrientation}>
               {t('vision.swapOrientation')}
-            </button>
+            </Button>
             <span className="text-xs text-muted">{t('vision.swapHint')}</span>
           </div>
         </div>
       )}
 
-      {previewUrl && (
+      {showEditor && (
+        <div className="mt-3 rounded border border-line bg-panel2 p-3 text-sm text-ink">
+          <p className="font-semibold">{t('vision.assumptionsTitle')}</p>
+          <ul className="mt-1 list-inside list-disc space-y-1">
+            <li>{t('vision.assumptionTurn')}</li>
+            <li>{t('vision.assumptionCastling')}</li>
+            <li>{t('vision.assumptionHistory')}</li>
+          </ul>
+        </div>
+      )}
+
+      {previewUrl && checked && (
         <figure className="mt-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -290,7 +270,7 @@ export default function ImageInput({ onOpenEditor, onAnalyzeFen }: ImageInputPro
             }
             className="max-h-72 w-auto max-w-full rounded border border-line object-contain"
           />
-          {fileName && <figcaption className="mt-1 text-[11px] text-muted">{fileName}</figcaption>}
+          {fileName && <figcaption className="mt-1 text-xs text-muted">{fileName}</figcaption>}
         </figure>
       )}
 
@@ -301,22 +281,16 @@ export default function ImageInput({ onOpenEditor, onAnalyzeFen }: ImageInputPro
             initialFen={editorFen}
             highlightSquares={review ? highlights : undefined}
             confirmLabel={t('vision.analyzePosition')}
-            onFenChange={(fen) => {
-              latestFenRef.current = fen;
-            }}
+            onFenChange={setCurrentFen}
             onDone={analyze}
             onCancel={reset}
           />
         </div>
       ) : (
-        phase.kind === 'idle' && (
-          <button
-            type="button"
-            onClick={onOpenEditor}
-            className="mt-4 rounded bg-accent px-3.5 py-2 text-sm font-semibold text-white shadow-[0_3px_0_0_var(--accent-shadow)] transition hover:brightness-110 active:translate-y-0.5 active:shadow-none"
-          >
+        (phase.kind === 'idle' || phase.kind === 'error') && (
+          <Button variant="secondary" className="mt-3" onClick={onOpenEditor}>
             {t('vision.openEditorManual')}
-          </button>
+          </Button>
         )
       )}
     </div>

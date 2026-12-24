@@ -1,6 +1,6 @@
 // Upload the Stockfish engine payload to an S3-compatible bucket so it can
 // be served from a CDN via NEXT_PUBLIC_ENGINE_BASE_URL (Round 2, Prompt 7;
-// see README "Engine payload" for the full recipe).
+// see docs/DEPLOYMENT.md for the full recipe).
 //
 //   node scripts/upload-engine.mjs [--dry-run]
 //

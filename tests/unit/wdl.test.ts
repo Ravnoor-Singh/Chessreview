@@ -37,5 +37,6 @@ describe('wdlToWhitePercentages', () => {
 describe('formatWdl', () => {
   it('formats the compact label', () => {
     expect(formatWdl({ w: 38, d: 52, l: 10 })).toBe('W 38% · D 52% · L 10%');
+    expect(formatWdl({ w: 38, d: 52, l: 10 }, 'es')).toBe('V 38% · T 52% · D 10%');
   });
 });

@@ -7,6 +7,10 @@ interface AnalysisStore {
   engineMode: 'multi' | 'single' | 'lite';
   /** WASM download progress while the engine loads: 0–100, null = idle/done/indeterminate-with-no-progress-yet. */
   engineLoadProgress: number | null;
+  /** Size of the engine file being loaded, in bytes; null = not known. */
+  engineLoadBytes: number | null;
+  /** The raw value the last engine load or crash failed with. */
+  engineError: unknown;
   engineBuildFile: string | null;
   engineWasmSize: number | null;
   engineVersion: string | null;
@@ -19,7 +23,8 @@ interface AnalysisStore {
   engineEnabled: boolean;
 
   setEngine: (name: string, mode: 'multi' | 'single' | 'lite') => void;
-  setEngineLoadProgress: (v: number | null) => void;
+  setEngineLoadProgress: (v: number | null, totalBytes?: number | null) => void;
+  setEngineError: (e: unknown) => void;
   setEngineDetails: (d: {
     buildFile: string | null;
     wasmSize: number | null;
@@ -37,6 +42,8 @@ export const useAnalysisStore = create<AnalysisStore>()((set) => ({
   engineName: 'Stockfish',
   engineMode: 'single',
   engineLoadProgress: null,
+  engineLoadBytes: null,
+  engineError: null,
   engineBuildFile: null,
   engineWasmSize: null,
   engineVersion: null,
@@ -49,7 +56,9 @@ export const useAnalysisStore = create<AnalysisStore>()((set) => ({
   engineEnabled: true,
 
   setEngine: (name, mode) => set({ engineReady: true, engineName: name, engineMode: mode }),
-  setEngineLoadProgress: (v) => set({ engineLoadProgress: v }),
+  setEngineLoadProgress: (v, totalBytes = null) =>
+    set({ engineLoadProgress: v, engineLoadBytes: totalBytes }),
+  setEngineError: (e) => set({ engineError: e, ...(e !== null && { engineReady: false }) }),
   setEngineDetails: (d) =>
     set({ engineBuildFile: d.buildFile, engineWasmSize: d.wasmSize, engineVersion: d.version }),
   setLive: (fen, lines, depth, nps) =>

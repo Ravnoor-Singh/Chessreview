@@ -5,13 +5,16 @@
 //  - KvTokenBucketRateLimiter: shared across instances via the Upstash /
 //    Vercel KV REST protocol, with the bucket math executed atomically
 //    in a Lua script on the store. Selected automatically when the KV
-//    env vars are present (same vars as the cache adapter). Fails OPEN
-//    (allows, with a logged warning) when the store is unreachable — a
-//    KV outage must never take the import routes down.
+//    env vars are present (same vars as the cache adapter). When the
+//    store is unreachable it degrades to a per-instance in-memory bucket
+//    (with a logged warning) — a KV outage neither takes the import
+//    routes down nor removes the limit.
 // Both are injectable (clock + config) so tests can advance time
 // deterministically.
 
+import { isIPv6 } from 'node:net';
 import { kvConfigFromEnv } from './cache';
+import { trustedProxyHops } from './config';
 
 export interface RateLimiterOptions {
   /** Bucket capacity = burst size. Default 10. */
@@ -20,6 +23,8 @@ export interface RateLimiterOptions {
   refillPerSecond?: number;
   /** Injectable clock (milliseconds). Default Date.now. */
   now?: () => number;
+  /** In-memory buckets kept before the least recently seen is dropped. */
+  maxKeys?: number;
 }
 
 export interface RateLimitResult {
@@ -45,11 +50,13 @@ export class TokenBucketRateLimiter implements RateLimiter {
   private readonly capacity: number;
   private readonly refillPerSecond: number;
   private readonly now: () => number;
+  private readonly maxKeys: number;
 
   constructor(options: RateLimiterOptions = {}) {
     this.capacity = options.capacity ?? 10;
     this.refillPerSecond = options.refillPerSecond ?? 0.5;
     this.now = options.now ?? Date.now;
+    this.maxKeys = options.maxKeys ?? 10_000;
   }
 
   /** Number of tracked client keys (test/diagnostic aid). */
@@ -64,10 +71,12 @@ export class TokenBucketRateLimiter implements RateLimiter {
 
   async tryConsume(key: string): Promise<RateLimitResult> {
     const nowMs = this.now();
-    let bucket = this.buckets.get(key);
-    if (!bucket) {
-      bucket = { tokens: this.capacity, updatedAt: nowMs };
-      this.buckets.set(key, bucket);
+    const bucket = this.buckets.get(key) ?? { tokens: this.capacity, updatedAt: nowMs };
+    // Re-inserting keeps the Map ordered by last use, oldest first.
+    this.buckets.delete(key);
+    this.buckets.set(key, bucket);
+    if (this.buckets.size > this.maxKeys) {
+      this.buckets.delete(this.buckets.keys().next().value as string);
     }
     const elapsedSeconds = Math.max(0, (nowMs - bucket.updatedAt) / 1000);
     bucket.tokens = Math.min(this.capacity, bucket.tokens + elapsedSeconds * this.refillPerSecond);
@@ -135,6 +144,7 @@ export class KvTokenBucketRateLimiter implements RateLimiter {
   private readonly refillPerSecond: number;
   private readonly now: () => number;
   private readonly keyPrefix: string;
+  private readonly fallback: TokenBucketRateLimiter;
 
   constructor(options: KvRateLimiterOptions) {
     this.url = options.url.replace(/\/+$/, '');
@@ -145,6 +155,7 @@ export class KvTokenBucketRateLimiter implements RateLimiter {
     this.refillPerSecond = options.refillPerSecond ?? 0.5;
     this.now = options.now ?? Date.now;
     this.keyPrefix = options.keyPrefix ?? 'ratelimit:import';
+    this.fallback = new TokenBucketRateLimiter(options);
   }
 
   async tryConsume(key: string): Promise<RateLimitResult> {
@@ -173,7 +184,7 @@ export class KvTokenBucketRateLimiter implements RateLimiter {
       });
       if (!res.ok) throw new Error(`KV HTTP ${res.status}`);
       const body = (await res.json()) as { result?: unknown; error?: string };
-      if (body.error) throw new Error(`KV error: ${body.error}`);
+      if (body.error) throw new Error(`KV error ${body.error.split(' ')[0]}`);
       const [allowed, retryAfterSeconds, remaining] = body.result as [number, number, number];
       return {
         allowed: allowed === 1,
@@ -181,11 +192,10 @@ export class KvTokenBucketRateLimiter implements RateLimiter {
         remaining,
       };
     } catch (err) {
-      // Fail OPEN: a KV outage must not take the import routes down.
       console.warn(
-        `[rate-limit] KV store unavailable, allowing request: ${err instanceof Error ? err.message : String(err)}`,
+        `[rate-limit] KV store unavailable, limiting per instance: ${err instanceof Error ? err.message : String(err)}`,
       );
-      return { allowed: true, retryAfterSeconds: 0, remaining: this.capacity };
+      return this.fallback.tryConsume(key);
     } finally {
       clearTimeout(timer);
     }
@@ -217,17 +227,37 @@ export function setImportRateLimiterForTests(limiter: RateLimiter | undefined): 
 }
 
 /**
- * Client IP for rate limiting: first entry of x-forwarded-for, then
- * x-real-ip, then a stable 'unknown' fallback (all such clients share one
- * bucket — fail-closed rather than unlimited).
+ * Client IP for rate limiting. Proxies append to x-forwarded-for, so only
+ * the entries counted from the RIGHT were written by our own edge; anything
+ * further left is client-supplied. No header at all → x-real-ip, then one
+ * shared 'unknown' bucket (fail-closed rather than unlimited).
  */
-export function clientIp(req: Request): string {
-  const xff = req.headers.get('x-forwarded-for');
-  if (xff) {
-    const first = xff.split(',')[0]?.trim();
-    if (first) return first.slice(0, 64);
+export function clientIp(
+  req: Request,
+  env: Record<string, string | undefined> = process.env,
+): string {
+  const entries = (req.headers.get('x-forwarded-for') ?? '')
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+  const ip = entries.at(-trustedProxyHops(env)) ?? entries[0] ?? req.headers.get('x-real-ip');
+  return clientNetwork(ip?.trim().slice(0, 64) || 'unknown');
+}
+
+/**
+ * An IPv6 customer gets a whole /64 network and can change address inside it
+ * at will, so the network counts as the client. IPv4 stays as it is.
+ */
+function clientNetwork(ip: string): string {
+  if (!isIPv6(ip)) return ip;
+  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(ip)?.[1];
+  if (mapped) return mapped;
+  // The URL parser writes every IPv6 address in one way, apart from the "::".
+  const [head, tail] = new URL(`http://[${ip}]`).hostname.slice(1, -1).split('::');
+  const groups = head ? head.split(':') : [];
+  if (tail !== undefined) {
+    const rest = tail ? tail.split(':') : [];
+    groups.push(...Array<string>(8 - groups.length - rest.length).fill('0'), ...rest);
   }
-  const real = req.headers.get('x-real-ip')?.trim();
-  if (real) return real.slice(0, 64);
-  return 'unknown';
+  return `${groups.slice(0, 4).join(':')}::/64`;
 }

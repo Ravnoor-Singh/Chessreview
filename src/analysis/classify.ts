@@ -24,7 +24,7 @@
 //    check and not losing the exchange, as "trivial". The fallback can
 //    misfire in both directions (a fresh equal capture looks like a
 //    recapture; a recapture that wins the exchange does not) — that is
-//    precisely what the exact path fixes. See README.
+//    precisely what the exact path fixes.
 //  - classifyMoveDetailed() returns { classification, reason } with a
 //    machine-readable reason; classifyMove() keeps its original
 //    signature and simply delegates, so existing callers/tests are
@@ -169,7 +169,7 @@ function givesCheck(fenBefore: string, moveUci: string): boolean {
  * ANY capture of material worth at least the moved piece that gives no
  * check and does not lose the exchange is treated as trivial. This can
  * misfire (fresh equal captures are blocked from Great; recaptures that
- * win material are not recognised) — documented in the README.
+ * win material are not recognised) — documented in docs/ANALYSIS.md.
  */
 function isTrivialRecapture(input: ClassifyInput): boolean {
   const { from, to } = parseUci(input.moveUci);

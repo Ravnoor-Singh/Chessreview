@@ -29,7 +29,7 @@ const PIECE_KEYS: PieceKey[] = [
   'bK',
 ];
 
-export const APP_PIECE_SETS = ['cburnett', 'neo', 'staunton-wood', 'minimal', 'high-contrast'];
+export { TEMPLATE_SET_IDS as APP_PIECE_SETS } from '../src/vision/templates';
 
 /** Rasterize one app piece set's SVGs (96×96) into gray+alpha planes. */
 export async function buildPieceRasters(root: string, set: string): Promise<PieceRasterMap> {

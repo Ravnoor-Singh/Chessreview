@@ -79,6 +79,19 @@ describe('settings page — Board & Pieces', () => {
     expectChecked('Green', true);
   });
 
+  it('tabs are one stop, move with the arrow keys and name their panel', () => {
+    render(<SettingsPage />);
+    const tab = (name: string) => screen.getByRole('tab', { name });
+    expect(tab('Pieces').tabIndex).toBe(-1);
+    tab('Boards').focus();
+    fireEvent.keyDown(tab('Boards'), { key: 'ArrowRight' });
+    expect(tab('Pieces')).toHaveFocus();
+    fireEvent.click(tab('Pieces'));
+    expect(screen.getByRole('tabpanel', { name: 'Pieces' }).id).toBe(
+      tab('Pieces').getAttribute('aria-controls'),
+    );
+  });
+
   it('Pieces and Background tabs edit the same draft', () => {
     render(<SettingsPage />);
     fireEvent.click(screen.getByRole('tab', { name: 'Pieces' }));
@@ -163,5 +176,58 @@ describe('settings page — other sections', () => {
     render(<SettingsPage />);
     expect(screen.getByLabelText('Preview')).toBeInTheDocument();
     expect(within(screen.getByLabelText('Preview')).getByText('Preview')).toBeInTheDocument();
+  });
+});
+
+describe('settings page — finding, resetting and understanding options', () => {
+  it('shows the first boards and the chosen one, all of them on request', () => {
+    useSettingsStore.setState({ settings: { ...DEFAULT_SETTINGS, boardTheme: 'checkers' } });
+    render(<SettingsPage />);
+    const boards = () =>
+      within(screen.getByRole('radiogroup', { name: 'Board theme' })).getAllByRole('radio');
+    expect(boards()).toHaveLength(13);
+    expectChecked('Checkers', true);
+    expect(screen.queryByRole('radio', { name: 'Neon' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /^Show all \d+$/ }));
+    expect(boards().length).toBeGreaterThan(30);
+    expect(screen.queryByRole('button', { name: /^Show all/ })).toBeNull();
+  });
+
+  it('a filter looks through every board', () => {
+    render(<SettingsPage />);
+    fireEvent.change(screen.getByLabelText('Search themes'), { target: { value: 'neon' } });
+    expect(radio('Neon')).toBeInTheDocument();
+  });
+
+  it('reset fills in the defaults, keeps personal things and waits for Save', () => {
+    const mine = {
+      ...DEFAULT_SETTINGS,
+      boardTheme: 'purple' as const,
+      depth: 'deep' as const,
+      favorites: ['board:purple'],
+      locale: 'en' as const,
+    };
+    useSettingsStore.setState({ settings: mine });
+    render(<SettingsPage />);
+    fireEvent.click(screen.getByRole('button', { name: 'Reset to defaults' }));
+    expectChecked('Green', true);
+    expect(screen.getByText(/^Default settings are filled in/)).toBeInTheDocument();
+    expect(useSettingsStore.getState().settings).toEqual(mine);
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(useSettingsStore.getState().settings).toEqual({
+      ...DEFAULT_SETTINGS,
+      favorites: ['board:purple'],
+      locale: 'en',
+    });
+    expect(screen.queryByText(/^Default settings are filled in/)).toBeNull();
+  });
+
+  it('a preset says what it changes', () => {
+    render(<SettingsPage />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Presets' }));
+    expect(screen.getByText(/^A preset changes the board, pieces/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Warm Wood' })).toHaveAccessibleDescription(
+      'Wood · Staunton Wood · Classic',
+    );
   });
 });

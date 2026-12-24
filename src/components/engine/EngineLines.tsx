@@ -92,26 +92,25 @@ export default function EngineLines({
             return (
               <li
                 key={line.multipv}
-                className="flex items-start gap-2 rounded bg-panel2 px-2 py-1.5"
+                className="flex items-start gap-2 rounded bg-panel2 px-2 py-1.5 max-sm:flex-wrap"
               >
                 <span
-                  className={`mt-0.5 shrink-0 rounded px-1.5 py-0.5 text-center font-mono text-[11px] font-bold tabular-nums ${
+                  className={`mt-0.5 shrink-0 rounded px-1.5 py-0.5 text-center font-mono text-xs font-bold tabular-nums ${
                     whiteWinning ? 'bg-white text-black' : 'bg-black text-white ring-1 ring-line'
                   }`}
                   title={t('engine.evalFromWhite')}
                 >
                   {evalText}
                 </span>
-                <span className="shrink-0 pt-1 text-[10px] tabular-nums text-muted">
-                  d{line.depth}
-                </span>
-                <p className="min-w-0 flex-1 break-words text-[13px] leading-relaxed text-ink">
+                <span className="shrink-0 pt-1 text-xs tabular-nums text-muted">d{line.depth}</span>
+                <p className="min-w-0 flex-1 break-words max-sm:order-last max-sm:basis-full text-[13px] leading-relaxed text-ink">
                   {sans.map((san, i) => (
                     <button
                       key={`${line.multipv}-${i}`}
                       type="button"
                       onClick={() => onPreviewPv(line.pv.slice(0, i + 1))}
-                      className="rounded px-0.5 hover:bg-hover hover:underline"
+                      data-inline // part of a line of text: exempt from the 44px touch size
+                      className="min-h-6 min-w-6 rounded px-1 py-0.5 hover:bg-hover hover:underline [@media(pointer:coarse)]:py-1.5"
                       title={t('engine.previewThrough', { san })}
                     >
                       {san}
@@ -121,7 +120,7 @@ export default function EngineLines({
                 <button
                   type="button"
                   onClick={() => onPlayPv(line.pv)}
-                  className="shrink-0 rounded bg-accent px-2 py-1 text-[11px] font-semibold text-[#1d2b12] hover:brightness-110"
+                  className="ml-auto shrink-0 rounded bg-accent px-2 py-1 text-xs font-semibold text-onaccent hover:brightness-110"
                 >
                   {t('engine.playLine')}
                 </button>

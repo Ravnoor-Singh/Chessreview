@@ -4,7 +4,8 @@
 // - HOST ALLOWLIST: the final URL's host must be api.chess.com,
 //   www.chess.com or lichess.org — checked before the first fetch AND on
 //   every redirect hop (redirects are followed manually, max 3).
-// - TIMEOUT: 8 s per attempt via AbortController.
+// - TIMEOUT: 8 s per attempt via AbortController — one deadline covering
+//   redirects, headers AND the body (a stalled body is cancelled).
 // - RETRY: exactly one retry with jittered 300–700 ms backoff, ONLY on
 //   network errors and 5xx responses (never on 4xx, timeouts, oversize
 //   bodies or blocked redirects).
@@ -86,7 +87,7 @@ function isAbortError(e: unknown): boolean {
   );
 }
 
-async function readCapped(res: Response, maxBytes: number): Promise<string> {
+async function readCapped(res: Response, maxBytes: number, signal: AbortSignal): Promise<string> {
   const declared = Number(res.headers.get('content-length') ?? '');
   if (Number.isFinite(declared) && declared > maxBytes) {
     throw new UpstreamError('too_large', `upstream body ${declared} bytes exceeds cap ${maxBytes}`);
@@ -99,6 +100,9 @@ async function readCapped(res: Response, maxBytes: number): Promise<string> {
     return text;
   }
   const reader = res.body.getReader();
+  // Cancelling resolves a pending read() as done; the check below the loop
+  // then reports the abort instead of returning a truncated body.
+  signal.addEventListener('abort', () => void reader.cancel().catch(() => {}), { once: true });
   const chunks: Uint8Array[] = [];
   let total = 0;
   for (;;) {
@@ -117,6 +121,7 @@ async function readCapped(res: Response, maxBytes: number): Promise<string> {
       chunks.push(value);
     }
   }
+  signal.throwIfAborted();
   const merged = new Uint8Array(total);
   let offset = 0;
   for (const chunk of chunks) {
@@ -131,50 +136,47 @@ async function attemptOnce(
   options: Required<Pick<UpstreamOptions, 'timeoutMs' | 'maxBytes'>> & UpstreamOptions,
   fetchFn: typeof fetch,
 ): Promise<UpstreamResult> {
-  let current = url;
-  for (let hop = 0; hop <= UPSTREAM_MAX_REDIRECTS; hop += 1) {
-    assertAllowedHost(current);
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), options.timeoutMs);
-    let res: Response;
-    try {
-      res = await fetchFn(current.toString(), {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), options.timeoutMs);
+  try {
+    let current = url;
+    for (let hop = 0; hop <= UPSTREAM_MAX_REDIRECTS; hop += 1) {
+      assertAllowedHost(current);
+      const res = await fetchFn(current.toString(), {
         headers: options.headers,
         cache: 'no-store',
         redirect: 'manual',
         signal: controller.signal,
       });
-    } catch (e) {
-      if (isAbortError(e)) {
-        throw new UpstreamError('timeout', `upstream timed out after ${options.timeoutMs} ms`);
+      if (res.status >= 300 && res.status < 400) {
+        const location = res.headers.get('location');
+        if (!location) {
+          return { status: res.status, text: '', headers: res.headers };
+        }
+        let next: URL;
+        try {
+          next = new URL(location, current);
+        } catch {
+          throw new UpstreamError('blocked_host', `unparseable redirect target: ${location}`);
+        }
+        current = next;
+        continue;
       }
-      throw new UpstreamError('network', e instanceof Error ? e.message : 'network error');
-    } finally {
-      clearTimeout(timer);
+      const text = await readCapped(res, options.maxBytes, controller.signal);
+      return { status: res.status, text, headers: res.headers };
     }
-    if (res.status >= 300 && res.status < 400) {
-      const location = res.headers.get('location');
-      if (!location) {
-        return { status: res.status, text: '', headers: res.headers };
-      }
-      if (hop === UPSTREAM_MAX_REDIRECTS) {
-        throw new UpstreamError('blocked_host', 'too many upstream redirects');
-      }
-      let next: URL;
-      try {
-        next = new URL(location, current);
-      } catch {
-        throw new UpstreamError('blocked_host', `unparseable redirect target: ${location}`);
-      }
-      assertAllowedHost(next);
-      current = next;
-      continue;
+    throw new UpstreamError('blocked_host', 'too many upstream redirects');
+  } catch (e) {
+    if (e instanceof UpstreamError) throw e;
+    if (isAbortError(e)) {
+      throw new UpstreamError('timeout', `upstream timed out after ${options.timeoutMs} ms`);
     }
-    const text = await readCapped(res, options.maxBytes);
-    return { status: res.status, text, headers: res.headers };
+    throw new UpstreamError('network', e instanceof Error ? e.message : 'network error');
+  } finally {
+    clearTimeout(timer);
+    // Frees the socket of any body left unread (redirects, refused sizes).
+    controller.abort();
   }
-  // Unreachable (the loop returns or throws), but keeps TS honest.
-  throw new UpstreamError('blocked_host', 'too many upstream redirects');
 }
 
 /**

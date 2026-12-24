@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Button from '@/components/ui/Button';
 import { formatFileSize } from '@/engine/engineManifest';
 import { useMessages } from '@/i18n/useMessages';
 import {
@@ -16,7 +17,7 @@ import {
  * persistent-storage request, and a confirmed clear of the engine files.
  */
 export default function StorageSection() {
-  const { t } = useMessages();
+  const { t, locale } = useMessages();
   const [report, setReport] = useState<StorageReport | null>(null);
   const [confirmingClear, setConfirmingClear] = useState(false);
   const [persisted, setPersisted] = useState<boolean | null>(null);
@@ -57,7 +58,7 @@ export default function StorageSection() {
         <div className="flex items-baseline justify-between gap-3">
           <dt className="text-muted">{t('settings.storageEngineFiles')}</dt>
           <dd className="tabular-nums text-ink">
-            {report ? formatFileSize(report.engineBytes) : '…'}
+            {report ? formatFileSize(report.engineBytes, locale) : '…'}
           </dd>
         </div>
         <div className="flex items-baseline justify-between gap-3">
@@ -66,7 +67,7 @@ export default function StorageSection() {
             {report
               ? t('settings.countAndSize', {
                   count: report.reviewsCount,
-                  size: formatFileSize(report.reviewsApproxBytes),
+                  size: formatFileSize(report.reviewsApproxBytes, locale),
                 })
               : '…'}
           </dd>
@@ -77,7 +78,7 @@ export default function StorageSection() {
             {report
               ? t('settings.countAndSize', {
                   count: report.positionsCount,
-                  size: formatFileSize(report.positionsApproxBytes),
+                  size: formatFileSize(report.positionsApproxBytes, locale),
                 })
               : '…'}
           </dd>
@@ -88,10 +89,12 @@ export default function StorageSection() {
             {report?.totalUsage != null
               ? report.totalQuota != null
                 ? t('settings.storageTotalFull', {
-                    usage: formatFileSize(report.totalUsage),
-                    quota: formatFileSize(report.totalQuota),
+                    usage: formatFileSize(report.totalUsage, locale),
+                    quota: formatFileSize(report.totalQuota, locale),
                   })
-                : t('settings.storageTotalOnly', { usage: formatFileSize(report.totalUsage) })
+                : t('settings.storageTotalOnly', {
+                    usage: formatFileSize(report.totalUsage, locale),
+                  })
               : t('common.notReported')}
           </dd>
         </div>
@@ -104,28 +107,14 @@ export default function StorageSection() {
       </dl>
 
       <div className="mt-3 flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={handlePersist}
-          className="rounded bg-panel2 px-3 py-2 text-sm font-semibold text-ink ring-1 ring-line transition-colors hover:bg-hover"
-        >
+        <Button variant="secondary" onClick={handlePersist}>
           {t('settings.keepPersistent')}
-        </button>
-        <button
-          type="button"
-          onClick={handleClear}
-          className={`rounded px-3 py-2 text-sm font-semibold ring-1 transition-colors ${
-            confirmingClear
-              ? 'bg-[#ca3431] text-white ring-[#ca3431]'
-              : 'bg-panel2 text-ink ring-line hover:bg-hover'
-          }`}
-        >
+        </Button>
+        <Button variant={confirmingClear ? 'danger' : 'secondary'} onClick={handleClear}>
           {confirmingClear ? t('settings.confirmClear') : t('settings.clearEngineFiles')}
-        </button>
+        </Button>
       </div>
-      <p className="mt-1.5 text-[11px] leading-relaxed text-muted">
-        {t('settings.storageClearHelp')}
-      </p>
+      <p className="mt-1.5 text-xs leading-relaxed text-muted">{t('settings.storageClearHelp')}</p>
     </div>
   );
 }

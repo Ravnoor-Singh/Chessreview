@@ -121,6 +121,23 @@ export function EvalGraph({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [plies, n, width, height]);
 
+  // Left, Right, Home and End are page shortcuts and work here as well.
+  const handleKeyDown = (e: React.KeyboardEvent): void => {
+    const to = { ArrowUp: currentIndex + 1, ArrowDown: currentIndex - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    if (plies[to]) onSeek(plies[to].ply);
+  };
+
+  const describe = (ply: PlyAnalysis, index: number): string =>
+    [
+      moveLabel(ply, index, locale),
+      formatEval(ply.evalWhiteCp, ply.mate),
+      ply.classification && classificationLabel(locale, ply.classification),
+    ]
+      .filter(Boolean)
+      .join(', ');
+
   const seekFromClientX = (clientX: number): void => {
     const el = containerRef.current;
     if (!el || n < 2) return;
@@ -173,16 +190,16 @@ export function EvalGraph({
   return (
     <div
       ref={containerRef}
-      className="relative w-full overflow-hidden rounded-sm"
-      style={{ height, backgroundColor: DARK, touchAction: 'none' }}
+      className="relative w-full overflow-hidden rounded-sm ring-1 ring-line"
+      style={{ height, backgroundColor: DARK, touchAction: 'pan-y' }}
       role="slider"
+      tabIndex={0}
       aria-label={t('engine.evalGraph')}
       aria-valuemin={0}
       aria-valuemax={Math.max(n - 1, 0)}
       aria-valuenow={currentIndex}
-      aria-valuetext={
-        n > 0 ? moveLabel(plies[currentIndex], currentIndex, locale) : t('engine.noMoves')
-      }
+      aria-valuetext={n > 0 ? describe(plies[currentIndex], currentIndex) : t('engine.noMoves')}
+      onKeyDown={handleKeyDown}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
@@ -227,12 +244,20 @@ export function EvalGraph({
                   cy={yFor(p.winProbWhite)}
                   r={3.5}
                   fill={style.color}
-                  stroke="rgba(0,0,0,0.35)"
-                  strokeWidth={0.75}
+                  stroke={DARK}
+                  strokeWidth={1}
                 />
               );
             })}
-            {/* cursor at the current ply */}
+            {/* cursor at the current ply; the dark edge keeps it visible on the light area */}
+            <line
+              x1={xFor(currentIndex)}
+              y1={0}
+              x2={xFor(currentIndex)}
+              y2={height}
+              stroke={DARK}
+              strokeWidth={4}
+            />
             <line
               x1={xFor(currentIndex)}
               y1={0}
@@ -262,20 +287,15 @@ export function EvalGraph({
             opacity={0.45}
           />
         )}
-        {resultLabel && n >= 1 && (
-          <text
-            data-testid="eval-graph-result"
-            x={width - 6}
-            y={height - 6}
-            textAnchor="end"
-            fontSize={11}
-            fontWeight={700}
-            fill="#e8b93c"
-          >
-            {resultLabel}
-          </text>
-        )}
       </svg>
+      {resultLabel && n >= 1 && (
+        <span
+          data-testid="eval-graph-result"
+          className="pointer-events-none absolute bottom-1 right-1 rounded-sm bg-accent px-1 py-px font-mono text-xs font-bold text-onaccent"
+        >
+          {resultLabel}
+        </span>
+      )}
 
       {hoverPly && hoverIndex !== null && (
         <div
@@ -292,7 +312,7 @@ export function EvalGraph({
           <span>{formatEval(hoverPly.evalWhiteCp, hoverPly.mate)}</span>
           {hoverClassLabel && (
             <span
-              className="ml-1.5 rounded-sm px-1 py-px text-[10px] font-semibold"
+              className="ml-1.5 rounded-sm px-1 py-px text-xs font-semibold"
               style={{
                 backgroundColor:
                   hoverPly.classification !== undefined

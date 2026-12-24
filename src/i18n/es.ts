@@ -9,6 +9,7 @@ export const es: Messages = {
     closeSettings: 'Cerrar ajustes',
     closeDialog: 'Cerrar diálogo',
     cancel: 'Cancelar',
+    tryAgain: 'Intentar de nuevo',
     white: 'Blancas',
     black: 'Negras',
     vs: 'contra',
@@ -19,6 +20,13 @@ export const es: Messages = {
     whiteLower: 'blancas',
     blackLower: 'negras',
     ellipsis: '…',
+    undo: 'Deshacer',
+    backHome: 'Volver al inicio',
+    notFoundTitle: 'Esta página no existe',
+    notFoundBody: 'Puede que el enlace sea antiguo o esté mal escrito.',
+    errorTitle: 'Algo salió mal',
+    errorBody:
+      'Tus revisiones guardadas siguen en este dispositivo. Inténtalo de nuevo o vuelve al inicio.',
   },
   meta: {
     title: 'Revisión de Partidas — Análisis con Stockfish',
@@ -37,7 +45,7 @@ export const es: Messages = {
     heroTitlePrefix: 'Revisa tu partida como un',
     heroTitleAccent: 'Gran Maestro',
     heroSubtitle:
-      'Stockfish se ejecuta localmente en tu navegador: precisión, genialidades, errores y líneas del motor para cada jugada. Sin subidas, sin cuenta.',
+      'Stockfish se ejecuta localmente en tu navegador: precisión, genialidades, errores y líneas del motor para cada jugada. Las partidas que pegas se quedan en tu dispositivo. Sin cuenta.',
     gameInputLabel: 'Entrada de partida',
     inputMethodLabel: 'Método de entrada de partida',
     tabPgn: 'PGN',
@@ -67,7 +75,6 @@ export const es: Messages = {
     noRecentGamesFor: 'No se encontraron partidas recientes de "{username}".',
     unrecognizedInput:
       'No se pudo reconocer esa entrada. Pega un enlace de partida de chess.com o Lichess, un nombre de usuario, un PGN o un FEN.',
-    setupInEditor: 'Configura la posición en el editor de tablero y luego analízala.',
     linkHintShort:
       'Funciona con enlaces de partida de chess.com (en vivo/diarias), nombres de usuario de chess.com y enlaces de partida de Lichess.',
     pgnPlaceholder:
@@ -77,6 +84,8 @@ export const es: Messages = {
     uploadPgn: 'Subir archivo .pgn',
     loadSample: 'Cargar partida de ejemplo',
     couldNotReadFile: 'No se pudo leer {name}.',
+    pgnTooLarge:
+      'Este PGN es demasiado grande (el límite es {size} MB). Divide el archivo o pega una sola partida.',
     fenLabel: 'Posición FEN',
     fenValid: 'FEN válido: listo para analizar desde esta posición.',
     fenHint: 'Pega un FEN completo (piezas, turno, enroque, captura al paso, relojes).',
@@ -93,13 +102,18 @@ export const es: Messages = {
     chesscomFallbackBody:
       'Abre la partida en chess.com, elige Compartir → PGN, copia el texto PGN y pégalo en la pestaña PGN: la revisión funciona exactamente igual.',
     switchToPgn: 'Pegar el PGN en su lugar',
+    lichessFallbackTitle: 'La importación de Lichess no funcionó',
+    lichessFallbackBody:
+      'Inténtalo de nuevo, o abre la partida en Lichess, copia su PGN desde la pestaña "Share & export" bajo el tablero y pégalo en la pestaña PGN.',
+    importing: 'Importando…',
+    importCancelled: 'Importación cancelada.',
     chesscomUsernameTitle: '¿Qué jugador de chess.com jugó esta partida?',
     chesscomUsernameBody:
       'Introduce el nombre de usuario de chess.com de uno de los dos jugadores. Buscaremos esta partida en los archivos mensuales públicos de ese jugador — del más reciente hacia atrás, hasta 12 meses — usando solo la API pública oficial de chess.com.',
     chesscomUsernameLabel: 'Usuario de Chess.com',
     chesscomUsernamePlaceholder: 'p. ej., hikaru',
     searchArchives: 'Buscar en archivos',
-    searchingMonth: 'Buscando en {month}…',
+    searchingMonth: 'Buscando en {month}… ({n} de {total})',
     searchCancelled: 'Búsqueda cancelada. Prueba con otro usuario o pega el PGN.',
     archiveSearchNotFound:
       'Búsqueda en archivos terminada: esta partida no se encontró en los últimos 12 meses de archivos de "{username}". Puede ser más antigua de 12 meses, privada o jugada con otro usuario. Prueba con el usuario del otro jugador o pega el PGN.',
@@ -110,6 +124,10 @@ export const es: Messages = {
     filterSearchLabel: 'Buscar partidas',
     filterSearchPlaceholder: 'Buscar por nombre de jugador…',
     filterTimeControl: 'Control de tiempo',
+    timeBullet: 'Bala',
+    timeBlitz: 'Blitz',
+    timeRapid: 'Rápida',
+    timeDaily: 'Diaria',
     filterResult: 'Resultado',
     filterMonth: 'Mes',
     filterAll: 'Todos',
@@ -118,19 +136,45 @@ export const es: Messages = {
     resultDraw: 'Tablas',
     noGamesMatchFilters: 'Ninguna partida coincide con estos filtros.',
     clearFilters: 'Borrar filtros',
-    depthQuick: 'Rápido (adaptativo · profundidad objetivo 14 · ≤600 ms)',
-    depthStandard: 'Estándar (adaptativo · profundidad objetivo 18 · ≤1,5 s)',
-    depthDeep: 'Profundo (adaptativo · profundidad objetivo 22 · ≤4 s)',
+    depthQuick: 'Rápido · el más veloz',
+    depthStandard: 'Estándar · equilibrado',
+    depthDeep: 'Profundo · el más completo',
+    helpPgn:
+      'El PGN es el registro en texto de toda una partida. Cualquier sitio de ajedrez puede exportarlo.',
+    helpFen:
+      'El FEN es una línea de texto que describe una sola posición, no una partida completa.',
+    helpLink:
+      'Abre una partida con su enlace, o escribe un nombre de usuario para elegir entre sus partidas recientes.',
+    helpImage:
+      'Convierte una imagen de un tablero en una posición que puedes comprobar y analizar.',
+    pgnFound: {
+      one: '{count} partida encontrada. Pulsa Revisar para empezar.',
+      other: '{count} partidas encontradas. Pulsa Revisar para elegir una.',
+    },
+    depthHelpQuick:
+      'Para un primer vistazo. Encuentra los errores grandes, pero juzga peor las decisiones ajustadas.',
+    depthHelpStandard: 'La opción adecuada para la mayoría de las partidas.',
+    depthHelpDeep:
+      'Para las partidas importantes. Es el que más tarda y el que da las etiquetas más fiables.',
+    recentReviewsNote: 'Guardadas solo en este dispositivo.',
+    noRecentReviews:
+      'Aún no hay revisiones. Cada revisión terminada aparecerá aquí, guardada solo en este dispositivo.',
+    reviewDeleted: 'Eliminada: {white} contra {black}.',
   },
   editor: {
     title: 'Editor de tablero',
     hint: 'Elige una pieza y luego haz clic en una casilla para colocarla. Haz clic derecho en una casilla para quitar su pieza.',
     piecePalette: 'Paleta de piezas',
     placePiece: 'Colocar {piece} de {color}',
-    eraser: '🧽 Borrador',
+    eraser: 'Borrador',
     boardLabel: 'Tablero editor de posición',
     squareEmpty: '{square}, vacía',
-    squarePiece: '{square}, {piece}',
+    uncertainSquare: '{square}: dudosa, compruébala',
+    squaresToCheck: {
+      one: 'Comprueba {count} casilla dudosa: {squares}',
+      other: 'Comprueba {count} casillas dudosas: {squares}',
+    },
+    chooseSideToMove: 'Elige a quién le toca mover.',
     sideToMove: 'Turno',
     whiteKingName: '♔ Blancas',
     blackKingName: '♚ Negras',
@@ -143,10 +187,6 @@ export const es: Messages = {
     startPosition: 'Posición inicial',
     flipBoard: 'Girar tablero',
     positionValid: 'La posición es válida.',
-    invalidPosition: 'Posición no válida.',
-    needWhiteKing: 'La posición necesita exactamente un rey blanco.',
-    needBlackKing: 'La posición necesita exactamente un rey negro.',
-    pawnOnBackRank: 'Los peones no pueden estar en la primera ni en la octava fila.',
     done: 'Hecho',
   },
   vision: {
@@ -156,7 +196,7 @@ export const es: Messages = {
       'Sube una captura de un tablero de ajedrez y la posición se reconoce en este dispositivo por coincidencia de plantillas con los conjuntos de piezas de esta app; luego la revisas y la corriges casilla por casilla antes de analizar nada.',
     neverLeave: 'Las imágenes nunca salen de tu dispositivo',
     importIntroTail:
-      ': el reconocimiento se ejecuta localmente en un Web Worker, sin subidas ni llamadas de red.',
+      ': el reconocimiento se ejecuta localmente en un Web Worker y la imagen nunca se sube.',
     chooseScreenshot: 'Elegir captura…',
     startOver: 'Empezar de nuevo',
     stageLoadingPieces: 'Cargando plantillas de piezas…',
@@ -175,10 +215,15 @@ export const es: Messages = {
       '(media de las confianzas de las 64 casillas · tardó {seconds}s · {side} abajo)',
     lowConfidence:
       'La confianza del reconocimiento es baja: comprueba cada casilla resaltada con tu captura antes de analizar. Los anillos naranjas marcan las casillas menos seguras y los amarillos, las dudosas.',
-    positionProblems: 'La posición reconocida tiene problemas:',
     swapOrientation: 'Cambiar orientación (girar el tablero 180°)',
     swapHint:
-      'Se supone que las capturas muestran las blancas abajo: cámbialo si la tuya muestra las negras abajo. El turno y los derechos de enroque se ajustan en el editor (el enroque se infirió de las casillas del rey y la torre).',
+      'Se supone que las capturas muestran las blancas abajo: cámbialo si la tuya muestra las negras abajo.',
+    assumptionsTitle: 'Lo que una captura no puede mostrar',
+    assumptionTurn: 'Turno: elígelo abajo.',
+    assumptionCastling:
+      'Enroque: se supone posible donde el rey y la torre están en sus casillas iniciales. Desactívalo si alguno ya se ha movido.',
+    assumptionHistory:
+      'Jugadas anteriores: desconocidas. No se tienen en cuenta la captura al paso, la repetición ni la cuenta de cincuenta jugadas, y solo se analiza esta posición, no la partida.',
     uploadedAlt: 'Captura de tablero subida: {name}',
     uploadedAltPlain: 'Captura de tablero subida',
     analyzePosition: 'Analizar esta posición',
@@ -203,13 +248,18 @@ export const es: Messages = {
       'El bando que no mueve está en jaque: la jugada anterior habría dejado a su propio rey atacado, así que esta posición no puede darse en una partida real. Comprueba las piezas alrededor de ambos reyes.',
     canvasUnavailable: 'Canvas 2D no está disponible en este navegador.',
     couldNotLoadArtwork: 'No se pudo cargar el gráfico de la pieza ({set}/{key}).',
-    workerFailed: 'El trabajador de reconocimiento no pudo iniciarse.',
+    workerFailed: 'El proceso de reconocimiento no pudo iniciarse.',
+    unsupportedType:
+      'Este tipo de archivo no es compatible. Usa una imagen PNG, JPEG, WebP, GIF, BMP o AVIF.',
+    fileTooLarge: 'El archivo es demasiado grande (el límite es {size} MB).',
+    tooManyPixels:
+      'La imagen es demasiado grande (el límite es {size} megapíxeles). Recórtala al tablero.',
+    unreadableImage: 'No se pudo abrir la imagen. Puede estar dañada.',
   },
   review: {
     title: 'Revisión de la partida',
     backToInput: 'Volver a la entrada',
     couldNotStart: 'No se pudo iniciar la revisión',
-    enginePrefix: 'Motor: {error}',
     newGame: 'Nueva partida',
     cancelAnalysis: 'Cancelar análisis',
     loadingReview: 'Cargando revisión…',
@@ -221,7 +271,10 @@ export const es: Messages = {
     couldNotParsePgn: 'No se pudo analizar ese PGN.',
     engineFailedToLoad: 'El motor no se pudo cargar: {error}',
     loadingEngine: 'Cargando motor…',
-    loadingEnginePct: 'Cargando motor… {pct}%',
+    engineDownloading:
+      'Descargando el motor de ajedrez ({size}): {pct}%. Funciona en tu dispositivo y se guarda para la próxima vez.',
+    engineDownloadCancelled: 'Descarga del motor cancelada.',
+    analysisStopped: 'Análisis detenido.',
     analyzingGame: 'Analizando tu partida…',
     gettingReady: 'Preparando tu revisión…',
     analyzingProgress: 'Jugada {done} de {total}: las clasificaciones aparecen sobre la marcha.',
@@ -231,14 +284,12 @@ export const es: Messages = {
     positionCoach:
       'Analizando esta posición. Juega movimientos en el tablero y los evaluaré en vivo.',
     engineSection: 'Motor',
-    thinking: 'Pensando…',
-    thinkingNps: 'Pensando… {nps} mil nodos/s',
     variations: 'Variantes',
     coachSummary: 'Bien, veamos qué podemos aprender de tu partida.',
     players: 'Jugadores',
     accuracy: 'Precisión',
     performanceEstimate: 'Estimación de rendimiento',
-    startReview: '▶ Iniciar revisión',
+    startReview: 'Iniciar revisión',
     engineFooter:
       '{name}{version} · {build}{file} · {size} WASM · el análisis se ejecutó localmente en tu navegador',
     engineFooterNoSize:
@@ -248,16 +299,12 @@ export const es: Messages = {
     leftBookPlayed: 'Salió del libro en la jugada {move}: se jugó {san}.',
     noBookContinuations: 'No hay continuaciones de libro en los datos para esta posición.',
     bookContinuations: 'Continuaciones de libro:',
-    backToSummary: 'Volver al resumen',
-    summary: '★ Resumen',
-    share: '↗ Compartir',
-    reviewNavigation: 'Navegación de la revisión',
+    summary: 'Resumen',
     firstMove: 'Primera jugada',
     previousMove: 'Jugada anterior',
     nextMove: 'Jugada siguiente',
     lastMove: 'Última jugada',
     flipBoard: 'Girar tablero',
-    flipShort: '⇅ Girar',
     backToGame: 'Volver a la partida',
     navigationControls: 'Controles de navegación',
     copyPgn: 'Copiar PGN',
@@ -281,15 +328,14 @@ export const es: Messages = {
     skip: 'Saltar',
     startingPosition: 'Posición inicial',
     startingHint: 'Pulsa Siguiente y te guiaré por la partida, jugada a jugada.',
-    explain: '💡 Explicar',
-    finish: 'Terminar ✓',
-    next: 'Siguiente →',
+    explain: 'Explicar',
+    finish: 'Terminar',
+    next: 'Siguiente',
     hideBestMove: 'Ocultar mejor jugada',
     showBestMove: 'Mostrar mejor jugada',
-    retryThisMove: '⟳ Reintentar esta jugada',
+    retryThisMove: 'Reintentar esta jugada',
     nextCriticalMoment: 'Siguiente momento crítico',
     engineExplanation: 'Explicación del motor',
-    engineLines: 'Líneas del motor',
     bestWas: 'La mejor era {best}.',
     liveMove: 'Jugada {move}: {san}',
     liveMoveClassified: 'Jugada {move}: {san}, clasificada como {classification}',
@@ -314,6 +360,12 @@ export const es: Messages = {
     reanalyzingDeeper: 'Reanalizando a profundidad {depth}…',
     deeperResult: 'Análisis más profundo (profundidad {depth})',
     positionEvent: 'Análisis de posición',
+    viewLabel: 'Resumen o jugadas',
+    details: 'Detalles del análisis',
+    exploring: 'Estás probando tus propias jugadas.',
+    materialLead: 'Ventaja de material: {count}',
+    graphHelp:
+      'Cuanto más alta la zona clara, mejor para las blancas. Haz clic o arrastra para ir a una jugada.',
   },
   termination: {
     bannerCheckmate: '{winner} ganó por jaque mate',
@@ -339,7 +391,7 @@ export const es: Messages = {
     chess960Title: 'Chess960 aún no es compatible',
     chess960Body:
       'Esta es una partida de Chess960 (Fischer Random). El enroque en Chess960 sigue reglas diferentes y esta aplicación no puede analizarla correctamente como ajedrez estándar, por lo que la partida no se ha analizado para no arriesgar resultados incorrectos.',
-    parseErrorTitle: 'Este PGN se detuvo en la jugada {ply}',
+    parseErrorTitle: 'Este PGN se detuvo en la media jugada {ply}',
     parseErrorBody: {
       one: 'La jugada \"{san}\" no es legal en esa posición, por lo que solo se pudo leer la primera jugada. Puedes analizar la parte válida de la partida.',
       other:
@@ -380,6 +432,8 @@ export const es: Messages = {
     eplBars: 'Barras de PPE',
     eplBarLabel: 'Jugada {move} {san}: puntos esperados perdidos {epl}',
     eplBarJump: 'Jugada {move} {san}: puntos esperados perdidos {epl}. Ir a esta jugada.',
+    eplHelp:
+      'Una barra más alta es un error mayor. Las claras son de las blancas y las oscuras de las negras. Haz clic en una barra para ver la jugada.',
   },
   moves: {
     movesLabel: 'Jugadas',
@@ -418,6 +472,7 @@ export const es: Messages = {
     evalFromWhite: 'Evaluación desde la perspectiva de las blancas',
     previewThrough: 'Vista previa hasta {san}',
     playLine: 'Jugar línea',
+    wdlShort: 'V {w}% · T {d}% · D {l}%',
     wdlForWhite: 'Probabilidades de victoria, tablas y derrota para las blancas: {label}',
     wdlWhitePerspective: 'Perspectiva de las blancas: {label}',
     evalGraph: 'Gráfico de evaluación',
@@ -442,7 +497,7 @@ export const es: Messages = {
   },
   classifications: {
     brilliant: 'Brillante',
-    great: 'Excelente jugada',
+    great: 'Gran jugada',
     best: 'La mejor',
     excellent: 'Excelente',
     good: 'Buena',
@@ -487,7 +542,6 @@ export const es: Messages = {
     headlineBlunder: '{san} es un error grave.',
     headlineMiss: '{san} pierde una oportunidad ganadora.',
     headlineFallback: '{san}.',
-    moveIsPhrase: '{san} es {phrase}.',
     moveIsPhraseNoPeriod: '{san} es {phrase}',
     classifiedAs: '{san} se clasifica como {label}.',
     played: 'Se jugó {san}.',
@@ -496,8 +550,8 @@ export const es: Messages = {
     nearlyBest: 'Casi tan fuerte como la primera opción del motor.',
     keepsOnTrack: 'Mantiene la posición en buen camino.',
     bookKnown: 'Una jugada teórica muy conocida.',
-    bookNamed: 'Esto es la {name}.',
-    bookNamedEco: 'Esto es la {name} ({eco}).',
+    bookNamed: 'Apertura: {name}.',
+    bookNamedEco: 'Apertura: {name} ({eco}).',
     forcedOnly: 'Era la única jugada legal en la posición.',
     missIntro: 'La jugada anterior de tu rival te dio una oportunidad.',
     bestWas: 'La mejor era {best}.',
@@ -584,15 +638,17 @@ export const es: Messages = {
     buildLite: 'Lite (la más pequeña)',
     engineBundleLiteOnly:
       'Esta implementación incluye solo la versión Lite del motor (~1,8 MB): un Stockfish más pequeño y débil, elegido para mantener la implementación reducida. El análisis funciona como siempre; las versiones completas no están disponibles en este host.',
+    speedQualityHelp:
+      'Rápido da la revisión más veloz. Estándar y Profundo buscan más tiempo en cada posición, así que sus evaluaciones y etiquetas son más fiables. Un dispositivo más rápido llega a más profundidad en el mismo tiempo.',
     engineBuildHelp:
-      'La automática elige la versión más rápida que admite este dispositivo. La completa necesita aislamiento de origen cruzado, SharedArrayBuffer, al menos 4 GB de memoria informada y un navegador no móvil: no se puede forzar cuando falta algo y vuelve atrás automáticamente. Lite es una versión de ~1,8 MB que se usa siempre en dispositivos que informan de 2 GB o menos. Surte efecto tras recargar.',
+      'La automática elige la versión más rápida que admite este dispositivo. La completa necesita aislamiento de origen cruzado, SharedArrayBuffer, al menos 4 GB de memoria informada y un navegador no móvil: no se puede forzar cuando falta algo y vuelve atrás automáticamente. Lite es una versión mucho más pequeña (~1,8 MB) y más débil que se usa siempre en dispositivos que informan de 2 GB o menos. Surte efecto tras recargar.',
     linesMultiPv: 'Líneas (MultiPV)',
     linesLabel: 'Número de líneas del motor, de 1 a 5',
     threads: 'Hilos',
     threadsLabel: 'Hilos del motor, de 1 a 8',
     hash: 'Hash (MB)',
     hashLabel: 'Tamaño del hash del motor en megabytes, de 16 a 512',
-    parallelWorkers: 'Trabajadores en paralelo',
+    parallelWorkers: 'Procesos en paralelo',
     clearEngineCache: 'Borrar caché del motor',
     cacheHelp: 'Elimina las evaluaciones de posiciones en caché guardadas en este dispositivo.',
     cacheCurrently: {
@@ -623,6 +679,14 @@ export const es: Messages = {
       'Al borrar se eliminan las descargas de Stockfish en caché; el motor volverá a descargarse (~95 MB para la versión completa, ~1,8 MB para lite) en el próximo análisis. Las revisiones guardadas y la caché de posiciones no se tocan.',
     countAndSize: '{count} · ~{size}',
     fullSettingsPage: 'Abrir la página completa de ajustes',
+    advancedEngine: 'Opciones avanzadas del motor',
+    linesHelp: 'Cuántas de las mejores jugadas muestra el motor. Más líneas tardan más.',
+    threadsHelp:
+      'Qué parte del procesador puede usar el motor. Auto sirve para la mayoría de los dispositivos.',
+    hashHelp: 'Memoria que puede usar el motor. Auto sirve para la mayoría de los dispositivos.',
+    parallelWorkersHelp: 'Analiza varias posiciones a la vez. Usa más memoria.',
+    arrowsHelp: 'Dibuja en el tablero la mejor jugada del motor.',
+    boardSizeHelp: 'Es el tamaño máximo. En una ventana pequeña el tablero se reduce para caber.',
   },
   themes: {
     boards: {
@@ -887,7 +951,14 @@ export const es: Messages = {
     backgroundNote:
       'Los fondos quedan detrás del tablero y los paneles. Se aplica automáticamente una capa de legibilidad para que el texto siga siendo legible.',
     originalArtNote:
-      'Todos los tableros, piezas y fondos de esta app son obras originales creadas para este proyecto.',
+      'Las piezas del juego Clásico son de Colin M.L. Burnett. Los demás tableros, piezas y fondos son obras originales creadas para este proyecto.',
+    presetsHelp:
+      'Un preajuste cambia a la vez el tablero, las piezas, el fondo, los sonidos y la animación. El resto de tu configuración no cambia.',
+    showAll: 'Mostrar los {count}',
+    resetDefaults: 'Restablecer valores',
+    resetNotice:
+      'Se han puesto los valores predeterminados. Pulsa Guardar para conservarlos o Cancelar para volver atrás.',
+    resetHelp: 'Se conservan el idioma, los favoritos y tus propios preajustes.',
   },
   errors: {
     chesscomUserNotFound: 'Usuario de Chess.com "{username}" no encontrado.',
@@ -922,19 +993,33 @@ export const es: Messages = {
     notConfigured:
       'Este método de importación está desactivado en este servidor. Pega el PGN en su lugar.',
     internal: 'Algo salió mal durante la importación. Inténtalo de nuevo.',
+    importNetwork:
+      'No se pudo contactar con el servicio de importación. Comprueba tu conexión e inténtalo de nuevo.',
+    unsupportedVariant:
+      'Esta es una partida de {variant}. Solo se puede revisar el ajedrez estándar.',
     pgnEmpty: 'No se pudo analizar el PGN: la entrada está vacía',
     pgnNoGames: 'No se pudo analizar el PGN: no se encontraron partidas',
     pgnFailed: 'No se pudo analizar el PGN: {detail}',
     pgnTruncated:
-      'El PGN se detuvo en la jugada {ply}: "{san}" no es una jugada legal en esa posición',
+      'El PGN se detuvo en la media jugada {ply}: "{san}" no es una jugada legal en esa posición',
     decodeMoveList: 'No se pudo decodificar la lista de jugadas de chess.com',
     engineLoadFailed: 'El archivo del motor no se pudo cargar (HTTP {status}): {url}',
     engineLoadAllFailed:
-      'No se pudo cargar el motor Stockfish: se probaron {builds}. {detail} Comprueba tu conexión y recarga; si el motor está alojado en un CDN, verifica sus cabeceras CORS (consulta el README).',
+      'No se pudo cargar el motor Stockfish: se probaron {builds}. {detail} Comprueba tu conexión y recarga; si el motor está alojado en un CDN, verifica sus cabeceras CORS (consulta el docs/DEPLOYMENT.md).',
     engineIntegrityFailed:
       'La comprobación de integridad del motor falló para {file}: SHA-256 esperado {expected}, obtenido {actual}. La descarga parece dañada: comprueba tu conexión y recarga la página.',
     engineFailedToLoad: 'El motor no se pudo cargar',
     couldNotLoadPieceArtwork: 'No se pudo cargar el gráfico de la pieza ({set}/{key}).',
+  },
+  help: {
+    privacyLink: 'Privacidad e informes de errores',
+    reportTitle: 'Informar de un problema',
+    reportBody:
+      'Estos detalles técnicos ayudan a encontrar la causa. No contienen partidas, nombres ni imágenes, y no se envían a ningún sitio hasta que tú los publiques.',
+    details: 'Detalles técnicos',
+    copyDetails: 'Copiar detalles',
+    detailsCopied: 'Detalles copiados.',
+    openIssue: 'Informar en GitHub',
   },
   pwa: {
     offlineBanner:

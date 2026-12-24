@@ -1,6 +1,9 @@
 'use client';
 
+import { INPUT_CLASS } from '@/components/settings/controls';
+import Button from '@/components/ui/Button';
 import { useMessages } from '@/i18n/useMessages';
+import { validateFen } from '@/parsers/fen';
 
 export interface FenInputProps {
   value: string;
@@ -11,7 +14,7 @@ export interface FenInputProps {
 
 export default function FenInput({ value, onChange, error, onOpenEditor }: FenInputProps) {
   const { t } = useMessages();
-  const valid = value.trim().length > 0 && !error;
+  const valid = !error && validateFen(value).valid;
   return (
     <div>
       <label htmlFor="fen-input" className="text-sm font-semibold text-ink">
@@ -26,11 +29,11 @@ export default function FenInput({ value, onChange, error, onOpenEditor }: FenIn
         spellCheck={false}
         aria-invalid={error ? true : undefined}
         aria-describedby="fen-feedback"
-        className="mt-1.5 w-full rounded-base border border-line bg-panel px-3 py-2.5 font-mono text-[13px] text-ink placeholder:text-muted focus:border-accent focus:outline-none"
+        className={`mt-1.5 font-mono text-[13px] ${INPUT_CLASS}`}
       />
       <div id="fen-feedback" className="mt-1.5 min-h-[1.25rem] text-xs" aria-live="polite">
         {error ? (
-          <span role="alert" className="text-[#f0938f]">
+          <span role="alert" className="text-danger">
             {error}
           </span>
         ) : valid ? (
@@ -39,13 +42,9 @@ export default function FenInput({ value, onChange, error, onOpenEditor }: FenIn
           <span className="text-muted">{t('input.fenHint')}</span>
         )}
       </div>
-      <button
-        type="button"
-        onClick={onOpenEditor}
-        className="mt-2 rounded bg-panel2 px-3 py-1.5 text-sm font-semibold text-ink hover:bg-hover"
-      >
+      <Button variant="secondary" className="mt-2" onClick={onOpenEditor}>
         {t('input.openBoardEditor')}
-      </button>
+      </Button>
     </div>
   );
 }

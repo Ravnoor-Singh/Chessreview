@@ -72,7 +72,6 @@ export interface PlyAnalysis {
   timeSpentMs?: number;
   bookName?: string;
   bookEco?: string;
-  feedback?: string;
   bestMoveSan?: string;
   bestMoveUci?: string;
 }
@@ -84,7 +83,7 @@ export type ClassCounts = Record<MoveClass, number>;
  * NOT a numeric rating: measured on 250 real games, single-game
  * accuracy + ACPL cannot pin a rating closer than ≈ ±490 Elo (80%
  * band), so the app shows a rough labelled band instead. See
- * src/analysis/rating.ts and README "How accuracy is computed".
+ * src/analysis/rating.ts and docs/ANALYSIS.md.
  */
 export interface PerformanceEstimate {
   band: 'beginner' | 'club' | 'strong-club' | 'expert' | 'master';
@@ -212,7 +211,7 @@ export interface ParsedGame {
    * NOT supported: chess.js 1.4 generates only standard castling (king
    * ±2 squares, KQkq castling rights), so a 960 game must never be
    * analyzed as standard chess — the UI shows a localized "not
-   * supported yet" screen instead (see README "Chess960").
+   * supported yet" screen instead (see docs/ANALYSIS.md).
    */
   isChess960?: boolean;
   /**

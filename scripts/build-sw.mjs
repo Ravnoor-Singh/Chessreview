@@ -13,7 +13,9 @@
 // copy can never ship: edit swCore.mjs or the handlers below, never sw.js.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { DOCUMENT_URLS, precacheUrls } from '../src/lib/swCore.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const coreSource = readFileSync(join(root, 'src/lib/swCore.mjs'), 'utf8');
@@ -27,7 +29,6 @@ let core = coreSource.replace(/^export (?=(?:const|let|var|function|class) )/gm,
 // changes sw.js (triggering the SW update flow) and the engine cache
 // name (orphaning stale engine bytes). Absent manifest → 'nomanifest'.
 {
-  const { createHash } = await import('node:crypto');
   let fingerprint = 'nomanifest';
   try {
     const manifest = JSON.parse(
@@ -69,6 +70,27 @@ let core = coreSource.replace(/^export (?=(?:const|let|var|function|class) )/gm,
     `const ENGINE_FILE_NAMES = ${JSON.stringify(fileNames)};`,
   );
 }
+// Same idea for the files served cache-first under fixed names, and for the
+// release itself. BUILD_ID is not a content hash on purpose: this script runs
+// before `next build`, so it cannot see the page files.
+{
+  const hash = createHash('sha256');
+  for (const url of precacheUrls().filter((u) => !DOCUMENT_URLS.includes(u))) {
+    // Without CR, so that a Windows checkout gives the same result.
+    const bytes = readFileSync(join(root, 'public', url)).filter((b) => b !== 13);
+    hash.update(url).update(bytes);
+  }
+  const commit = process.env.BUILD_ID || process.env.VERCEL_GIT_COMMIT_SHA || 'local';
+  const stamps = {
+    ASSETS_FINGERPRINT: hash.digest('hex').slice(0, 16),
+    BUILD_ID: commit.replace(/[^\w.-]/g, '').slice(0, 12),
+  };
+  for (const [name, value] of Object.entries(stamps)) {
+    const literal = new RegExp(`const ${name} = '[^']*';`);
+    if (!literal.test(core)) throw new Error(`build-sw: ${name} literal not found in swCore.mjs.`);
+    core = core.replace(literal, `const ${name} = '${value}';`);
+  }
+}
 if (core.includes('\nexport ') || core.startsWith('export ')) {
   throw new Error('build-sw: un-stripped export left in swCore.mjs — check its export style.');
 }
@@ -83,75 +105,59 @@ const handlers = `
 // (classification, cache names, header injection) come from swCore.
 // ---------------------------------------------------------------------------
 
-var PRECACHE_URLS = precacheUrls();
-
-async function precacheBuildAssets() {
-  // Hashed chunk names change every build, so they cannot be listed in
-  // swCore. Instead, discover the CURRENT build's assets from the served
-  // documents themselves: every /_next/static/* URL referenced by / and
-  // /review, plus url() assets (the self-hosted fonts) inside their CSS.
-  // Anything still missed (lazily loaded chunks) is runtime-cached on
-  // first use — see the README's one-visit caveat.
-  var runtime = await caches.open(RUNTIME_CACHE);
-  var assets = new Set();
-  var cssAssets = [];
-  for (var doc of ['/', '/review']) {
-    try {
-      var res = await fetch(doc);
-      if (!res.ok) continue;
-      var html = await res.text();
-      var re = new RegExp('(?:src|href)="(/_next/static/[^"]+)"', 'g');
-      var m;
-      while ((m = re.exec(html)) !== null) {
-        assets.add(m[1]);
-        if (m[1].endsWith('.css')) cssAssets.push(m[1]);
-      }
-    } catch (err) {
-      // Document unreachable — runtime caching will cover it later.
-    }
-  }
-  for (var css of cssAssets) {
-    try {
-      var cssRes = await fetch(css);
-      if (!cssRes.ok) continue;
-      var cssText = await cssRes.text();
-      var urlRe = new RegExp('url\\((/?_next/static/[^)]+)\\)', 'g');
-      var um;
-      while ((um = urlRe.exec(cssText)) !== null) {
-        assets.add(um[1].startsWith('/') ? um[1] : '/' + um[1]);
-      }
-    } catch (err) {
-      // Non-fatal.
-    }
-  }
+async function precacheFiles() {
+  // The cache is named after the content of these files, so one that is
+  // already there is current. no-cache: the HTTP cache may still hold the
+  // file of an earlier release under the same name.
+  var cache = await caches.open(APP_CACHE);
   await Promise.all(
-    Array.from(assets).map(async function (url) {
+    precacheUrls().map(async function (url) {
+      if (DOCUMENT_URLS.includes(url) || (await cache.match(url))) return;
       try {
-        await runtime.add(url);
+        await cache.add(new Request(url, { cache: 'no-cache' }));
       } catch (err) {
-        // Non-fatal: runtime cache-first populates on first real request.
+        // One missing picture must not fail the install: the runtime cache
+        // fills it on first use.
       }
     }),
   );
 }
 
-self.addEventListener('install', function (event) {
-  event.waitUntil(
-    (async function () {
-      var cache = await caches.open(APP_CACHE);
-      // Add one by one: a single 404 must not fail the whole install.
-      await Promise.all(
-        PRECACHE_URLS.map(async function (url) {
-          try {
-            await cache.add(url);
-          } catch (err) {
-            // Optional asset missing — the runtime cache will fill it later.
-          }
-        }),
-      );
-      await precacheBuildAssets();
-    })(),
+async function precachePages() {
+  // Hashed chunk names change every build, so they cannot be listed in
+  // swCore. Instead, discover them from the served documents: every
+  // /_next/static/* URL they reference, plus url() assets (the self-hosted
+  // fonts) inside their CSS. Lazily loaded chunks are cached on first use.
+  //
+  // Everything here is required. A failure rejects the install, so the old
+  // worker and its complete caches stay, and the browser tries again on the
+  // next visit.
+  var runtime = await caches.open(RUNTIME_CACHE);
+  var assets = new Set();
+  await Promise.all(
+    DOCUMENT_URLS.map(async function (doc) {
+      var res = await fetch(doc, { cache: 'no-cache' });
+      if (!res.ok) throw new Error('precache: ' + doc + ' answered ' + res.status);
+      var html = await res.clone().text();
+      await runtime.put(doc, res);
+      for (var m of html.matchAll(new RegExp('(?:src|href)="(/_next/static/[^"]+)"', 'g'))) {
+        assets.add(m[1]);
+      }
+    }),
   );
+  await runtime.addAll(Array.from(assets));
+  var fonts = new Set();
+  for (var css of Array.from(assets).filter(function (url) { return url.endsWith('.css'); })) {
+    var text = await (await runtime.match(css)).text();
+    for (var u of text.matchAll(new RegExp('url\\\\((/?_next/static/[^)]+)\\\\)', 'g'))) {
+      fonts.add(u[1].startsWith('/') ? u[1] : '/' + u[1]);
+    }
+  }
+  await runtime.addAll(Array.from(fonts));
+}
+
+self.addEventListener('install', function (event) {
+  event.waitUntil(precachePages().then(precacheFiles));
 });
 
 self.addEventListener('activate', function (event) {
@@ -199,12 +205,8 @@ async function putInCache(cacheName, request, response) {
   }
 }
 
-async function cacheFirst(request, cacheName, searchAllCaches) {
-  var hit = searchAllCaches ? await caches.match(request) : undefined;
-  if (!hit) {
-    var own = await caches.open(cacheName);
-    hit = await own.match(request);
-  }
+async function cacheFirst(request, cacheName, hit) {
+  if (!hit) hit = await caches.match(request, { cacheName: cacheName });
   if (hit) return injectIsolationHeaders(hit);
   var response = await fetch(request);
   if (response && response.ok) putInCache(cacheName, request, response.clone());
@@ -233,12 +235,12 @@ async function networkFirstEngineManifest(request) {
 async function networkFirstNavigation(request) {
   try {
     var response = await fetch(request);
-    if (response && response.ok) putInCache(APP_CACHE, request, response.clone());
+    if (response && response.ok) putInCache(RUNTIME_CACHE, request, response.clone());
     return injectIsolationHeaders(response);
   } catch (err) {
-    var hit = await caches.match(request);
+    var hit = await caches.match(request, { cacheName: RUNTIME_CACHE });
     if (hit) return injectIsolationHeaders(hit);
-    var shell = await caches.match('/');
+    var shell = await caches.match('/', { cacheName: RUNTIME_CACHE });
     if (shell) return injectIsolationHeaders(shell);
     throw err;
   }
@@ -255,15 +257,22 @@ self.addEventListener('fetch', function (event) {
   if (kind === 'engine-manifest') {
     event.respondWith(networkFirstEngineManifest(request));
   } else if (kind === 'engine') {
-    event.respondWith(cacheFirst(request, engineSwCurrentCacheName(), false));
+    event.respondWith(cacheFirst(request, engineSwCurrentCacheName()));
   } else if (kind === 'static') {
-    event.respondWith(cacheFirst(request, RUNTIME_CACHE, false));
+    // Hashed names: a hit in the previous release's cache is just as good.
+    event.respondWith(
+      caches.match(request).then(function (hit) { return cacheFirst(request, RUNTIME_CACHE, hit); }),
+    );
   } else if (kind === 'navigation') {
     event.respondWith(networkFirstNavigation(request));
   } else {
-    // runtime: pieces/openings/sounds/icons/manifest are precached, so a
-    // hit in ANY cache wins; otherwise network + populate the runtime cache.
-    event.respondWith(cacheFirst(request, RUNTIME_CACHE, true));
+    // runtime: precached files first, then the runtime cache, then network.
+    // Never an older cache: these names do not change with their content.
+    event.respondWith(
+      caches.match(request, { cacheName: APP_CACHE }).then(function (hit) {
+        return cacheFirst(request, RUNTIME_CACHE, hit);
+      }),
+    );
   }
 });
 `;

@@ -61,7 +61,8 @@ describe('vision privacy — no network surface', () => {
     for (const file of sourceFiles(VISION_DIR)) {
       const source = readFileSync(file, 'utf8');
       for (const match of source.matchAll(/\bfetch\s*\(\s*([A-Za-z]+)/g)) {
-        fetchSites.push(`${path.relative(process.cwd(), file)} :: fetch(${match[1]}(`);
+        const rel = path.relative(process.cwd(), file).replaceAll('\\', '/');
+        fetchSites.push(`${rel} :: fetch(${match[1]}(`);
       }
     }
     expect(fetchSites).toEqual(['src/vision/client.ts :: fetch(pieceSrc(']);

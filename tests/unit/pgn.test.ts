@@ -115,3 +115,47 @@ describe('splitPgnGames', () => {
     expect(games[0]).toContain('Test Match');
   });
 });
+
+describe('games without an [Event] tag', () => {
+  it('are all found, not only the first', () => {
+    const games = parsePgn(
+      '[White "A"]\n[Result "1-0"]\n\n1. e4 e5 1-0\n\n[White "B"]\n[Result "0-1"]\n\n1. d4 d5 0-1',
+    );
+    expect(games.map((g) => [g.headers.White, g.moves[0]])).toEqual([
+      ['A', 'e4'],
+      ['B', 'd4'],
+    ]);
+  });
+
+  it('a comment line that looks like a tag does not start a game', () => {
+    expect(splitPgnGames('[White "A"]\n\n1. e4 {\n[Foo "bar"]\n} e5 *')).toHaveLength(1);
+  });
+});
+
+describe('unusual start positions', () => {
+  const from = (fen: string, moves: string) =>
+    parsePgn(`[Event "p"]\n[SetUp "1"]\n[FEN "${fen}"]\n\n${moves}`)[0];
+
+  it('starts with Black to move', () => {
+    const game = from('4k3/8/8/8/8/8/4P3/4K3 b - - 0 5', '5... Kd7 6. e4 *');
+    expect(game.moves).toEqual(['Kd7', 'e4']);
+  });
+
+  it('rejects a start position that would crash the engine', () => {
+    expect(() => from('4k3/4R3/8/8/8/8/8/4K3 w - - 0 1', '1. Kd2 *')).toThrow(/in check/);
+  });
+});
+
+describe('chess variants', () => {
+  const variant = (name: string) => () =>
+    parsePgn(`[Event "v"]\n[Variant "${name}"]\n\n1. e4 e5 2. Nf3 *`);
+
+  it.each(['Crazyhouse', 'Atomic', 'King of the Hill', 'Three-check', 'Antichess', 'Horde'])(
+    '%s is refused, not analyzed as standard chess',
+    (name) => expect(variant(name)).toThrow(name),
+  );
+
+  it.each(['Standard', 'From Position', 'chess'])('%s is standard chess', (name) =>
+    expect(variant(name)()[0].moves).toHaveLength(3),
+  );
+});

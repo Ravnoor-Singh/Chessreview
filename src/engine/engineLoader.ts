@@ -2,15 +2,13 @@
 // download with progress, SHA-256 integrity verification and Cache API
 // storage.
 //
-// Honest design note (see README "Engine loading & caching"): the packaged
-// Stockfish builds are worker scripts that fetch and instantiate their own
-// .wasm. This module therefore does NOT hand bytes to the worker. Instead it
-// downloads the chosen build's .wasm first — reporting progress and verifying
-// it against the manifest — which warms the browser HTTP cache (the files are
-// served `immutable`). The worker is then constructed exactly as before and
-// its own fetch resolves from the warm HTTP cache. An integrity mismatch is
-// a hard error: the engine is never started from unverified bytes when a
-// manifest entry exists.
+// The packaged Stockfish builds are worker scripts that fetch their own
+// .wasm from the URL in their location hash. This module downloads and
+// verifies the bytes and hands them over as a blob: URL, so every worker
+// starts from exactly the verified bytes and nothing is downloaded twice.
+// (Browsers do not keep a ~95 MB file in their HTTP cache: before this, each
+// worker downloaded it again wherever no service worker was in control.)
+// An integrity mismatch is a hard error.
 //
 // Prompt 9 cache reconciliation: same-origin, the SERVICE WORKER already
 // caches /engine/* in its dedicated versioned cache, so this loader no
@@ -37,7 +35,8 @@ import {
   type EngineManifest,
 } from './engineManifest';
 
-export type LoadProgressFn = (percent: number | null) => void;
+/** Percent 0–100 (null when the total is unknown) and the total in bytes. */
+export type LoadProgressFn = (percent: number | null, totalBytes: number | null) => void;
 
 /**
  * Thrown when the deployment's manifest does not list a build's complete
@@ -79,7 +78,12 @@ export interface FetchedWasm {
  */
 export async function fetchWasmBytes(
   url: string,
-  opts: { expectedSize?: number; cacheName?: string; onProgress?: LoadProgressFn } = {},
+  opts: {
+    expectedSize?: number;
+    cacheName?: string;
+    onProgress?: LoadProgressFn;
+    signal?: AbortSignal | null;
+  } = {},
 ): Promise<FetchedWasm> {
   const cacheApi = typeof caches !== 'undefined' ? caches : null;
 
@@ -89,7 +93,7 @@ export async function fetchWasmBytes(
       const hit = await cache.match(url);
       if (hit) {
         const bytes = await hit.arrayBuffer();
-        opts.onProgress?.(100);
+        opts.onProgress?.(100, bytes.byteLength);
         return { bytes, fromCache: true };
       }
     } catch {
@@ -97,7 +101,7 @@ export async function fetchWasmBytes(
     }
   }
 
-  const res = await fetch(url);
+  const res = await fetch(url, { signal: opts.signal });
   if (!res.ok) {
     throw new Error(
       t(detectBrowserLocale(), 'errors.engineLoadFailed', { status: res.status, url }),
@@ -105,9 +109,8 @@ export async function fetchWasmBytes(
   }
 
   let bytes: ArrayBuffer;
-  const headerTotal = Number(res.headers.get('Content-Length'));
-  const total =
-    Number.isFinite(headerTotal) && headerTotal > 0 ? headerTotal : (opts.expectedSize ?? 0);
+  // Content-Length counts compressed bytes; the manifest has the real size.
+  const total = opts.expectedSize || Number(res.headers.get('Content-Length')) || 0;
 
   if (res.body && typeof res.body.getReader === 'function') {
     const reader = res.body.getReader();
@@ -119,7 +122,10 @@ export async function fetchWasmBytes(
       if (value) {
         chunks.push(value);
         loaded += value.byteLength;
-        opts.onProgress?.(total > 0 ? Math.min(99, Math.round((loaded / total) * 100)) : null);
+        opts.onProgress?.(
+          total > 0 ? Math.min(99, Math.round((loaded / total) * 100)) : null,
+          total || null,
+        );
       }
     }
     const merged = new Uint8Array(loaded);
@@ -132,7 +138,7 @@ export async function fetchWasmBytes(
   } else {
     bytes = await res.arrayBuffer();
   }
-  opts.onProgress?.(100);
+  opts.onProgress?.(100, bytes.byteLength);
 
   if (cacheApi && opts.cacheName) {
     try {
@@ -156,6 +162,18 @@ export interface PreparedEngine {
   wasmFile: string;
   wasmSize: number;
   fromCache: boolean;
+  /** blob: URL of the verified bytes; lives as long as the page. */
+  wasmUrl: string;
+}
+
+/** Remove a file from every Cache API cache, so the next load downloads it. */
+async function dropFromCaches(url: string): Promise<void> {
+  if (typeof caches === 'undefined') return;
+  try {
+    for (const name of await caches.keys()) await (await caches.open(name)).delete(url);
+  } catch {
+    // Best effort: the integrity error is reported either way.
+  }
 }
 
 /**
@@ -163,13 +181,14 @@ export interface PreparedEngine {
  * may fall back to the next build) and with `EngineIntegrityError` on a
  * manifest hash mismatch (caller must NOT fall back silently — see header).
  * When no manifest (or no entry for this file) exists, verification is
- * skipped and the download still warms the caches.
+ * skipped.
  */
 export async function prepareEngineBuild(
   baseUrl: string,
   mode: EngineMode,
   onProgress?: LoadProgressFn,
   knownManifest?: EngineManifest | null,
+  signal?: AbortSignal | null,
 ): Promise<PreparedEngine> {
   const urls = resolveEngineUrls(baseUrl, mode);
   const manifest = knownManifest !== undefined ? knownManifest : await loadEngineManifest(baseUrl);
@@ -192,10 +211,12 @@ export async function prepareEngineBuild(
         )
       : undefined,
     onProgress,
+    signal,
   });
   if (entry?.sha256) {
     const result = await verifyWasmIntegrity(new Uint8Array(bytes), entry.sha256);
     if (!result.ok) {
+      await dropFromCaches(urls.wasmUrl);
       // Structured error: the English message is composed from the
       // catalogue as a fallback; the UI recomposes it in the active
       // locale from these fields via formatEngineError (engineErrors.ts).
@@ -215,5 +236,6 @@ export async function prepareEngineBuild(
     wasmFile: urls.wasmFile,
     wasmSize: bytes.byteLength,
     fromCache,
+    wasmUrl: URL.createObjectURL(new Blob([bytes], { type: 'application/wasm' })),
   };
 }

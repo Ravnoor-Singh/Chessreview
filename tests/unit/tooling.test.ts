@@ -98,4 +98,41 @@ describe('tooling contract', () => {
     expect(pkg.engines?.node).toBe('>=22');
     expect(read('.nvmrc').trim()).toBe('22');
   });
+
+  it('the Docker image builds and runs on the .nvmrc major', () => {
+    const images = [...read('Dockerfile').matchAll(/^FROM node:(\d+)/gm)].map((m) => m[1]);
+    expect(images).toHaveLength(3);
+    expect(new Set(images)).toEqual(new Set([read('.nvmrc').trim()]));
+  });
+});
+
+describe('CI workflows', () => {
+  const ci = read('.github/workflows/ci.yml');
+  const nightly = read('.github/workflows/nightly.yml');
+
+  it('coverage is tied to a Node version the matrix really runs', () => {
+    // It sat behind `matrix.node == 20` after the matrix moved to 22/24, so
+    // the thresholds were silently never enforced.
+    const matrix = /^\s+node: \[(.+)\]$/m.exec(ci)?.[1].split(', ') ?? [];
+    expect(matrix).toContain(read('.nvmrc').trim());
+    const conditions = [...ci.matchAll(/if: matrix\.node == (\d+)/g)].map((m) => m[1]);
+    expect(conditions).toHaveLength(2); // run + upload
+    for (const version of conditions) expect(matrix).toContain(version);
+    expect(ci).toMatch(/path: coverage\/\n\s+if-no-files-found: error/);
+  });
+
+  it('the workflow token is read-only', () => {
+    for (const workflow of [ci, nightly]) {
+      expect(workflow).toMatch(/^permissions:\n {2}contents: read$/m);
+      expect(workflow).not.toMatch(/: write\b/);
+    }
+  });
+
+  it('a step that pipes through tee cannot hide a failure', () => {
+    // Without an explicit `shell: bash` GitHub runs `bash -e` with no
+    // pipefail, and the step's status would be tee's.
+    for (const step of `${ci}\n${nightly}`.split(/\n\s+- name: /)) {
+      if (/\| tee /.test(step)) expect(step).toContain('shell: bash');
+    }
+  });
 });

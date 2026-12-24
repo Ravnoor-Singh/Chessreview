@@ -19,7 +19,7 @@
 import { readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { buildSync } from 'esbuild';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -35,7 +35,7 @@ buildSync({
   alias: { '@': join(root, 'src') },
   logLevel: 'silent',
 });
-const { accuraciesFromEvals } = await import(bundlePath);
+const { accuraciesFromEvals } = await import(pathToFileURL(bundlePath));
 
 const { games } = JSON.parse(readFileSync(FIXTURE, 'utf8'));
 if (!Array.isArray(games) || games.length < 15) {

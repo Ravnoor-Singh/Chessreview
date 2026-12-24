@@ -1,7 +1,7 @@
 // Minimal "CDN origin" static server for the cross-origin engine test
 // (Round 2, Prompt 7). Serves public/engine under /engine/ on its own
 // port — a DIFFERENT origin from the app — with exactly the headers the
-// README's CDN recipe prescribes:
+// CDN recipe in docs/DEPLOYMENT.md prescribes:
 //   Access-Control-Allow-Origin: *
 //   Cross-Origin-Resource-Policy: cross-origin
 //   Cache-Control: public, max-age=31536000, immutable

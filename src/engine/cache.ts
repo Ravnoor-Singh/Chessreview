@@ -42,6 +42,18 @@ function db(): Promise<IDBPDatabase> {
           d.createObjectStore('reviews', { keyPath: 'id' });
         }
       },
+      // Another tab needs a newer version, or the browser dropped the
+      // connection (for example when site data was cleared): open it again.
+      blocking: (_current, _blocked, event) => {
+        (event.target as IDBDatabase).close();
+        dbPromise = null;
+      },
+      terminated: () => {
+        dbPromise = null;
+      },
+    });
+    dbPromise.catch(() => {
+      dbPromise = null;
     });
   }
   return dbPromise;
@@ -279,16 +291,22 @@ export async function listReviews(): Promise<ReviewSummary[]> {
       .sort((a, b) => b.createdAt - a.createdAt)
       .map((r) => ({
         id: r.id,
-        white: r.headers.White ?? 'White',
-        black: r.headers.Black ?? 'Black',
-        result: r.headers.Result ?? '*',
-        date: r.headers.Date ?? '',
+        // A damaged entry must not hide the others.
+        white: r.headers?.White ?? 'White',
+        black: r.headers?.Black ?? 'Black',
+        result: r.headers?.Result ?? '*',
+        date: r.headers?.Date ?? '',
         createdAt: r.createdAt,
         pgn: r.pgn,
       }));
   } catch {
     return [];
   }
+}
+
+/** Rejects when the reviews are still there. */
+export async function clearReviews(): Promise<void> {
+  await (await db()).clear('reviews');
 }
 
 export async function deleteReview(id: string): Promise<void> {

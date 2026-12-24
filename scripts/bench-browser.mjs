@@ -1,6 +1,10 @@
 // Real-browser analysis benchmark (Round 2, Prompt 3).
 //
-//   node scripts/bench-browser.mjs [--only multi|single] [--fixtures opera,41,86]
+//   node scripts/bench-browser.mjs [--only multi|single|lite]
+//     [--fixtures opera,41,86] [--presets quick,standard,deep] [--skip-fixed]
+//
+// `--presets ""` runs only the fixed-depth reference. BENCH_CHANNEL=chrome
+// uses the installed Chrome instead of Playwright's Chromium.
 //
 // Runs the REAL app origin in Chromium (Playwright) with the REAL
 // Stockfish 19 WASM builds served by the app itself:
@@ -8,7 +12,8 @@
 //             Hash 128 MB — exactly the app's multi-thread configuration;
 //   - single: a pool of min(4, cores−1) workers from
 //             /engine/stockfish-19-single.js, Hash 32 MB each — the app's
-//             single-thread fallback configuration (src/engine/pool.ts).
+//             single-thread fallback configuration (src/engine/pool.ts);
+//   - lite:   the same pool with /engine/stockfish-19-lite-single.js.
 //
 // The adaptive budget logic is NOT reimplemented: the page dynamically
 // imports the exact src/engine/budgetRules.mjs source (blob URL), so the
@@ -50,7 +55,11 @@ const argVal = (name) => {
 };
 const onlyMode = argVal('--only');
 const onlyFixtures = argVal('--fixtures')?.split(',') ?? null;
-const onlyPresets = argVal('--presets')?.split(',') ?? ['quick', 'standard', 'deep'];
+const onlyPresets = argVal('--presets')?.split(',').filter(Boolean) ?? [
+  'quick',
+  'standard',
+  'deep',
+];
 const skipFixed = args.includes('--skip-fixed');
 
 // ---------------------------------------------------------------------------
@@ -281,7 +290,8 @@ async function ensureServer() {
   if (!existsSync(join(root, '.next', 'BUILD_ID'))) {
     throw new Error('No production build found — run `npm run build` first.');
   }
-  const child = spawn('npx', ['next', 'start', '-p', String(PORT)], {
+  const next = join(root, 'node_modules', 'next', 'dist', 'bin', 'next');
+  const child = spawn(process.execPath, [next, 'start', '-p', String(PORT)], {
     cwd: root,
     stdio: 'ignore',
     env: { ...process.env, PORT: String(PORT) },
@@ -352,7 +362,7 @@ function statsOf(records) {
 
 async function main() {
   const server = await ensureServer();
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ channel: process.env.BENCH_CHANNEL });
   try {
     const page = await browser.newPage();
     // The app's CSP (script-src 'self') forbids blob:/data: module
@@ -420,6 +430,7 @@ async function main() {
         poolSize: Math.max(1, Math.min(4, env.hardwareConcurrency - 1)),
       },
     ];
+    modes.push({ ...modes[1], id: 'lite', build: '/engine/stockfish-19-lite-single.js' });
 
     for (const mode of modes) {
       if (onlyMode && mode.id !== onlyMode) continue;

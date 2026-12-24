@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { useState } from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import MoveList from '@/components/moves/MoveList';
 import { useKeyboard } from '@/hooks/useKeyboard';
@@ -11,7 +11,7 @@ import { buildPlies } from './fixture';
 
 // Prompt 6 (bug-fix round): the 400-ply fixture game through the real
 // MoveList. Virtualization: only a window of rows is mounted while
-// aria-rowcount exposes the full 200 move rows. Keyboard navigation:
+// aria-setsize exposes all 400 moves. Keyboard navigation:
 // the same useKeyboard map shape the review page binds (ArrowLeft /
 // ArrowRight step one ply, Home / End jump) driven against a harness
 // holding the current ply. Render timing below is jsdom timing (test
@@ -57,7 +57,7 @@ describe('MoveList — 400-ply fixture game', () => {
       games[0].moves.map(() => ({})),
     );
     const started = performance.now();
-    const { container } = render(
+    render(
       <MoveList plies={plies} currentPly={400} onSelect={() => {}} filterClass={null} showEval />,
     );
     const elapsedMs = performance.now() - started;
@@ -65,11 +65,9 @@ describe('MoveList — 400-ply fixture game', () => {
     console.log(`[bench] MoveList 400-ply fixture render (jsdom): ${elapsedMs.toFixed(1)}ms`);
     expect(elapsedMs).toBeLessThan(5000);
 
-    const listbox = screen.getByRole('listbox');
-    expect(listbox).toHaveAttribute('aria-rowcount', '200');
-    const renderedRows = container.querySelectorAll('li[aria-rowindex]').length;
-    expect(renderedRows).toBeGreaterThan(0);
-    expect(renderedRows).toBeLessThan(60); // a window, not all 200 rows
+    const options = within(screen.getByRole('listbox')).getAllByRole('option');
+    expect(options.length).toBeLessThan(120); // a window, not all 400 moves
+    expect(options[0]).toHaveAttribute('aria-setsize', '400');
   });
 
   it('keyboard navigation steps and jumps across the 400-ply list', () => {

@@ -8,6 +8,8 @@
 // (floor everything, then hand the leftover points to the largest
 // fractional remainders, ties broken W → D → L).
 
+import { t, type Locale } from '@/i18n';
+
 export interface WdlPercentages {
   /** White wins, percent 0..100. */
   w: number;
@@ -76,6 +78,6 @@ export function wdlToWhitePercentages(
 }
 
 /** "W 38% · D 52% · L 10%" — the compact label used by the bar and tooltips. */
-export function formatWdl(p: WdlPercentages): string {
-  return `W ${p.w}% · D ${p.d}% · L ${p.l}%`;
+export function formatWdl(p: WdlPercentages, locale: Locale = 'en'): string {
+  return t(locale, 'engine.wdlShort', { ...p });
 }

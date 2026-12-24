@@ -101,6 +101,40 @@ test.describe('hydration — no #418 across color schemes and locales', () => {
     expect(problems).toEqual([]);
   });
 
+  for (const stored of ['light', null] as const) {
+    test(`the theme never flashes on a light OS (stored: ${stored})`, async ({
+      browser,
+      baseURL,
+    }) => {
+      const context = await browser.newContext({ colorScheme: 'light', baseURL });
+      await context.addInitScript((theme) => {
+        if (theme) {
+          localStorage.setItem(
+            'chess-review-settings',
+            JSON.stringify({ state: { settings: { theme } }, version: 0 }),
+          );
+        }
+        // Every theme the page has once its body exists, in order.
+        const seen: (string | undefined)[] = [];
+        (window as unknown as { seenThemes: typeof seen }).seenThemes = seen;
+        new MutationObserver(() => {
+          const now = document.documentElement?.dataset.theme;
+          if (document.body && seen.at(-1) !== now) seen.push(now);
+        }).observe(document, { subtree: true, childList: true, attributes: true });
+      }, stored);
+      const page = await context.newPage();
+      for (const route of ['/', '/settings']) {
+        await page.goto(route);
+        await page.waitForTimeout(700);
+        const seen = await page.evaluate(
+          () => (window as unknown as { seenThemes: string[] }).seenThemes,
+        );
+        expect(seen, route).toEqual([stored ?? 'dark']);
+      }
+      await context.close();
+    });
+  }
+
   test('the seeded theme and locale actually settle after hydration', async ({
     browser,
     baseURL,

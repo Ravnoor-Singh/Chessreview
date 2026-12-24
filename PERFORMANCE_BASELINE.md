@@ -339,3 +339,26 @@ Useful subsets: `node scripts/bench-browser.mjs --only multi --fixtures 41 --pre
 `--skip-fixed` is added) and `--fixtures opera` for the short fixture.
 The bench resumes from an existing `PERFORMANCE_BASELINE.raw.json`, so
 an interrupted run continues where it stopped.
+
+---
+
+## 2026-12-24: re-measurement postponed
+
+A full re-run on Windows 11, Ryzen 7 155 (12 threads, 15.3 GB RAM) and
+Chrome 159 was started and then stopped at the owner's request. No preset was
+timed and no agreement was computed, so every figure above stands as it was,
+and `agreement-runtime.json` is unchanged. The adaptive budgets, depths and
+classification thresholds were not changed in this work.
+
+To finish it (about 75 minutes on this computer; keep it otherwise idle):
+
+```
+BENCH_CHANNEL=chrome node scripts/bench-browser.mjs --only multi --presets ""
+BENCH_CHANNEL=chrome node scripts/bench-browser.mjs --skip-fixed
+node scripts/agreement.mjs --write
+```
+
+The first command resumes after the finished games in
+`PERFORMANCE_BASELINE.raw.json`. The script now also measures the lite build
+(`--only lite`) and runs on Windows. The single and lite benchmarks use the
+desktop pool of up to 4 engines; phones use 2 for the single build.

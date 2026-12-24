@@ -132,6 +132,13 @@ export function gradientMagnitude(data: Float32Array): Float32Array {
 }
 
 /**
+ * The app piece sets used as templates. The accuracy tests measure exactly
+ * these: matching all 36 sets scored lower on the fixtures (1265 instead of
+ * 1280 of 1280 clean squares) and took over three times as long.
+ */
+export const TEMPLATE_SET_IDS = ['cburnett', 'neo', 'staunton-wood', 'minimal', 'high-contrast'];
+
+/**
  * Build the template list for one background gray from one or more piece
  * sets. Passing several sets costs linearly more matching time but makes
  * recognition work for screenshots drawn with any of the app's sets.

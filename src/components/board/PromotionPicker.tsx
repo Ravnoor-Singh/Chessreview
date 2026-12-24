@@ -3,6 +3,7 @@
 import React from 'react';
 import { PieceImage, pieceLetterToSetKey } from './Piece';
 import { useMessages } from '@/i18n/useMessages';
+import { useModal } from '@/hooks/useModal';
 
 export type PromotionPiece = 'q' | 'r' | 'b' | 'n';
 
@@ -43,6 +44,7 @@ export function PromotionPicker({
   onCancel,
 }: PromotionPickerProps): React.JSX.Element {
   const { t } = useMessages();
+  const ref = useModal(true, onCancel);
   // Display row (0 = top) of the promotion square itself.
   const promoRow = color === 'w' ? (orientation === 'w' ? 0 : 7) : orientation === 'w' ? 7 : 0;
   // The column fills rows promoRow … promoRow±3, growing toward the center.
@@ -51,7 +53,9 @@ export function PromotionPicker({
 
   return (
     <div
-      className="absolute inset-0"
+      ref={ref}
+      tabIndex={-1}
+      className="absolute inset-0 outline-none"
       style={{ zIndex: 60 }}
       role="dialog"
       aria-modal="true"
@@ -60,6 +64,7 @@ export function PromotionPicker({
       <button
         type="button"
         aria-label={t('engine.cancelPromotion')}
+        tabIndex={-1}
         onClick={onCancel}
         className="absolute inset-0 h-full w-full cursor-default"
         style={{ backgroundColor: 'rgba(0,0,0,0.45)', border: 'none', padding: 0 }}
@@ -84,7 +89,7 @@ export function PromotionPicker({
               type="button"
               aria-label={t('engine.promoteTo', { piece: t(PIECE_NAME_KEY[p]) })}
               onClick={() => onPick(p)}
-              className="flex items-center justify-center transition-colors"
+              className="flex items-center justify-center transition-colors focus-visible:-outline-offset-4 focus-visible:outline-black"
               style={{
                 height: '25%',
                 width: '100%',

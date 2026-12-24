@@ -52,7 +52,6 @@
    "epl": 5,
    "accuracy": 95,
    "classification": "book",
-   "feedback": "A known book move.",
    "bestMoveSan": "e4",
    "bestMoveUci": "e2e4"
   },
@@ -78,7 +77,6 @@
    "epl": 5,
    "accuracy": 95,
    "classification": "book",
-   "feedback": "A known book move.",
    "bestMoveSan": "e5",
    "bestMoveUci": "e7e5"
   },
@@ -104,7 +102,6 @@
    "epl": 5,
    "accuracy": 95,
    "classification": "book",
-   "feedback": "A known book move.",
    "bestMoveSan": "Nf3",
    "bestMoveUci": "g1f3"
   },
@@ -130,7 +127,6 @@
    "epl": 5,
    "accuracy": 95,
    "classification": "book",
-   "feedback": "A known book move.",
    "bestMoveSan": "d6",
    "bestMoveUci": "d7d6"
   },
@@ -156,7 +152,6 @@
    "epl": 5,
    "accuracy": 95,
    "classification": "book",
-   "feedback": "A known book move.",
    "bestMoveSan": "d4",
    "bestMoveUci": "d2d4"
   },
@@ -182,7 +177,6 @@
    "epl": 32,
    "accuracy": 65,
    "classification": "inaccuracy",
-   "feedback": "A slight inaccuracy — a more precise move was available.",
    "bestMoveSan": "Bg4",
    "bestMoveUci": "c8g4"
   },
@@ -208,7 +202,6 @@
    "epl": 4,
    "accuracy": 96,
    "classification": "best",
-   "feedback": "The best move in the position.",
    "bestMoveSan": "dxe5",
    "bestMoveUci": "d4e5"
   },
@@ -234,7 +227,6 @@
    "epl": 9,
    "accuracy": 90,
    "classification": "excellent",
-   "feedback": "An excellent move, keeping the pressure on.",
    "bestMoveSan": "Bxf3",
    "bestMoveUci": "g4f3"
   },
@@ -260,7 +252,6 @@
    "epl": 16,
    "accuracy": 82,
    "classification": "good",
-   "feedback": "A good, solid move.",
    "bestMoveSan": "Qxf3",
    "bestMoveUci": "d1f3"
   },
@@ -286,7 +277,6 @@
    "epl": 4,
    "accuracy": 96,
    "classification": "best",
-   "feedback": "The best move in the position.",
    "bestMoveSan": "dxe5",
    "bestMoveUci": "d6e5"
   },
@@ -312,7 +302,6 @@
    "epl": 16,
    "accuracy": 82,
    "classification": "good",
-   "feedback": "A good, solid move.",
    "bestMoveSan": "Bc4",
    "bestMoveUci": "f1c4"
   },
@@ -338,7 +327,6 @@
    "epl": 9,
    "accuracy": 90,
    "classification": "excellent",
-   "feedback": "An excellent move, keeping the pressure on.",
    "bestMoveSan": "Nf6",
    "bestMoveUci": "g8f6"
   },
@@ -364,7 +352,6 @@
    "epl": 16,
    "accuracy": 82,
    "classification": "good",
-   "feedback": "A good, solid move.",
    "bestMoveSan": "Qb3",
    "bestMoveUci": "f3b3"
   },
@@ -390,7 +377,6 @@
    "epl": 16,
    "accuracy": 82,
    "classification": "good",
-   "feedback": "A good, solid move.",
    "bestMoveSan": "Qe7",
    "bestMoveUci": "d8e7"
   },
@@ -416,7 +402,6 @@
    "epl": 4,
    "accuracy": 96,
    "classification": "best",
-   "feedback": "The best move in the position.",
    "bestMoveSan": "Nc3",
    "bestMoveUci": "b1c3"
   },
@@ -442,7 +427,6 @@
    "epl": 32,
    "accuracy": 65,
    "classification": "inaccuracy",
-   "feedback": "A slight inaccuracy — a more precise move was available.",
    "bestMoveSan": "c6",
    "bestMoveUci": "c7c6"
   },
@@ -468,7 +452,6 @@
    "epl": 16,
    "accuracy": 82,
    "classification": "good",
-   "feedback": "A good, solid move.",
    "bestMoveSan": "Bg5",
    "bestMoveUci": "c1g5"
   },
@@ -494,7 +477,6 @@
    "epl": 4,
    "accuracy": 96,
    "classification": "best",
-   "feedback": "The best move in the position.",
    "bestMoveSan": "b5",
    "bestMoveUci": "b7b5"
   },
@@ -520,7 +502,6 @@
    "epl": 0,
    "accuracy": 100,
    "classification": "brilliant",
-   "feedback": "A brilliant sacrifice — the engine agrees this is the strongest idea.",
    "bestMoveSan": "Nxb5",
    "bestMoveUci": "c3b5"
   },
@@ -546,7 +527,6 @@
    "epl": 50,
    "accuracy": 45,
    "classification": "mistake",
-   "feedback": "A mistake that gives the opponent chances.",
    "bestMoveSan": "cxb5",
    "bestMoveUci": "c6b5"
   },
@@ -572,7 +552,6 @@
    "epl": 4,
    "accuracy": 96,
    "classification": "best",
-   "feedback": "The best move in the position.",
    "bestMoveSan": "Bxb5+",
    "bestMoveUci": "c4b5"
   },
@@ -598,7 +577,6 @@
    "epl": 16,
    "accuracy": 82,
    "classification": "good",
-   "feedback": "A good, solid move.",
    "bestMoveSan": "Nbd7",
    "bestMoveUci": "b8d7"
   },
@@ -624,7 +602,6 @@
    "epl": 9,
    "accuracy": 90,
    "classification": "excellent",
-   "feedback": "An excellent move, keeping the pressure on.",
    "bestMoveSan": "O-O-O",
    "bestMoveUci": "e1c1"
   },
@@ -650,7 +627,6 @@
    "epl": 32,
    "accuracy": 65,
    "classification": "inaccuracy",
-   "feedback": "A slight inaccuracy — a more precise move was available.",
    "bestMoveSan": "Rd8",
    "bestMoveUci": "a8d8"
   },
@@ -676,7 +652,6 @@
    "epl": 0,
    "accuracy": 100,
    "classification": "brilliant",
-   "feedback": "A brilliant sacrifice — the engine agrees this is the strongest idea.",
    "bestMoveSan": "Rxd7",
    "bestMoveUci": "d1d7"
   },
@@ -702,7 +677,6 @@
    "epl": 16,
    "accuracy": 82,
    "classification": "good",
-   "feedback": "A good, solid move.",
    "bestMoveSan": "Rxd7",
    "bestMoveUci": "d8d7"
   },
@@ -728,7 +702,6 @@
    "epl": 4,
    "accuracy": 96,
    "classification": "best",
-   "feedback": "The best move in the position.",
    "bestMoveSan": "Rd1",
    "bestMoveUci": "h1d1"
   },
@@ -754,7 +727,6 @@
    "epl": 9,
    "accuracy": 90,
    "classification": "excellent",
-   "feedback": "An excellent move, keeping the pressure on.",
    "bestMoveSan": "Qe6",
    "bestMoveUci": "e7e6"
   },
@@ -780,7 +752,6 @@
    "epl": 16,
    "accuracy": 82,
    "classification": "good",
-   "feedback": "A good, solid move.",
    "bestMoveSan": "Bxd7+",
    "bestMoveUci": "b5d7"
   },
@@ -806,7 +777,6 @@
    "epl": 4,
    "accuracy": 96,
    "classification": "best",
-   "feedback": "The best move in the position.",
    "bestMoveSan": "Nxd7",
    "bestMoveUci": "f6d7"
   },
@@ -832,7 +802,6 @@
    "epl": 0,
    "accuracy": 100,
    "classification": "brilliant",
-   "feedback": "A brilliant sacrifice — the engine agrees this is the strongest idea.",
    "bestMoveSan": "Qb8+",
    "bestMoveUci": "b3b8"
   },
@@ -858,7 +827,6 @@
    "epl": 68,
    "accuracy": 25,
    "classification": "blunder",
-   "feedback": "A blunder — this loses material by force.",
    "bestMoveSan": "Nxb8",
    "bestMoveUci": "d7b8"
   },
@@ -875,7 +843,6 @@
    "epl": 4,
    "accuracy": 96,
    "classification": "best",
-   "feedback": "The best move in the position.",
    "bestMoveSan": "Rd8#",
    "bestMoveUci": "d1d8"
   }

@@ -46,8 +46,11 @@ describe('manifest.webmanifest', () => {
     const urls = manifest.shortcuts.map((s) => s.url);
     expect(urls).toContain('/');
     expect(urls).toContain('/#recent');
-    // The #recent anchor must exist in the home page source.
-    const home = readFileSync(join(__dirname, '..', '..', 'src', 'app', 'page.tsx'), 'utf8');
+    // The #recent anchor must exist on the home page.
+    const home = readFileSync(
+      join(__dirname, '..', '..', 'src', 'components', 'input', 'RecentReviews.tsx'),
+      'utf8',
+    );
     expect(home).toContain('id="recent"');
   });
 });

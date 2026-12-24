@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Chess } from 'chess.js';
 import { buildOpeningIndex, epdOf, findOpening, parseOpeningsTsv } from '@/analysis/openings';
 
@@ -130,5 +132,43 @@ describe('openings task-spec fixture (Najdorf + Queen\u2019s Gambit only)', () =
   it('returns null for a French Defense game that is not in the tiny index', () => {
     const fens = fensForSans(['e4', 'e6', 'd4', 'd5', 'Nc3', 'Nf6']);
     expect(findOpening(fens, tinyIndex)).toBeNull();
+  });
+});
+
+// --- Shipped data: positions are stored, not replayed in the browser --------
+
+describe('shipped opening files', () => {
+  const entries = ['a', 'b', 'c', 'c2', 'd', 'e'].flatMap((f) =>
+    parseOpeningsTsv(readFileSync(join(process.cwd(), 'public', 'openings', `${f}.tsv`), 'utf8')),
+  );
+  afterEach(() => vi.restoreAllMocks());
+
+  it('builds the index without playing a single move', () => {
+    const move = vi.spyOn(Chess.prototype, 'move');
+    expect(buildOpeningIndex(entries).size).toBeGreaterThan(3000);
+    expect(move).not.toHaveBeenCalled();
+  });
+
+  it('stores exactly the positions a replay gives', { timeout: 60_000 }, () => {
+    const replayed = buildOpeningIndex(entries.map(({ eco, name, pgn }) => ({ eco, name, pgn })));
+    const strip = (index: typeof replayed) =>
+      [...index].map(([key, { eco, name, pgn, depth, epd }]) => [key, eco, name, pgn, depth, epd]);
+    expect(strip(buildOpeningIndex(entries))).toEqual(strip(replayed));
+  });
+});
+
+describe('loadOpeningIndex', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('gives the same names whichever file downloads first', async () => {
+    const files: Record<string, string> = { a: 'A00\tFirst\t1. e4', e: 'E00\tOther\t1. e4' };
+    vi.stubGlobal('fetch', async (url: string) => {
+      const id = /(\w+)\.tsv$/.exec(url)![1];
+      await new Promise((r) => setTimeout(r, id === 'a' ? 20 : 0));
+      return new Response(files[id] ?? '');
+    });
+    vi.resetModules();
+    const { loadOpeningIndex } = await import('@/analysis/openings');
+    expect([...(await loadOpeningIndex()).values()].map((o) => o.name)).toEqual(['First']);
   });
 });

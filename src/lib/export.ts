@@ -1,11 +1,14 @@
 // Export helpers: annotated PGN, share links (spec Section 11).
 import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from 'lz-string';
 import type { GameReview } from '@/lib/types';
-import { CLASS_NAG, CLASS_STYLE } from '@/lib/constants';
+import { CLASS_NAG } from '@/lib/constants';
+import { plyFeedback } from '@/analysis/feedback';
+import type { Locale } from '@/i18n';
+import { classificationLabel } from '@/i18n/helpers';
 import { formatEval } from '@/lib/format';
 
 /** Build an annotated PGN with [%eval], [%clk] and classification comments + NAGs. */
-export function buildAnnotatedPgn(review: GameReview): string {
+export function buildAnnotatedPgn(review: GameReview, locale: Locale = 'en'): string {
   const headers = { ...review.headers };
   if (!headers.Event) headers.Event = 'Game Review';
   const headerLines = Object.entries(headers)
@@ -38,9 +41,8 @@ export function buildAnnotatedPgn(review: GameReview): string {
     }
     token += ` {${annotations.join(' ')}`;
     if (ply.classification) {
-      const label = CLASS_STYLE[ply.classification]?.label ?? ply.classification;
-      token += ` ${label}.`;
-      if (ply.feedback) token += ` ${ply.feedback.replace(/[{}]/g, '')}`;
+      token += ` ${classificationLabel(locale, ply.classification)}.`;
+      token += ` ${plyFeedback(review.plies[i - 1], ply, locale).replace(/[{}]/g, '')}`;
     }
     token += '}';
     parts.push(token);

@@ -24,7 +24,7 @@ vi.mock('@/hooks/useEngine', () => ({
   getEngineClient: vi.fn(async () => {
     throw new Error('engine not available in component test');
   }),
-  getEnginePool: () => null,
+  createEnginePool: () => null,
 }));
 
 vi.mock('@/engine/cache', async (importOriginal) => {
@@ -41,7 +41,7 @@ vi.mock('@/engine/cache', async (importOriginal) => {
 // Imported after the mocks are registered.
 import ReviewPage from '@/app/review/page';
 
-const HINDI_NOTE = 'सटीकता और औसत सेंटिपawn हानि से मोटा एकल-गेम अनुमान — यह रेटिंग नहीं है।';
+const HINDI_NOTE = 'सटीकता और औसत सेंटीपॉन हानि से मोटा एकल-गेम अनुमान — यह रेटिंग नहीं है।';
 const ENGLISH_NOTE =
   'Rough single-game band from accuracy and average centipawn loss — not a rating.';
 

@@ -245,6 +245,14 @@ describe('op=searchArchives (scoped single month) + op=archiveMonths', () => {
     expect(body.month).toBe('2026-09');
   });
 
+  it('a month-by-month walk fetches the archive index once', async () => {
+    useSearch(monthSeries(2026, 10, 2), {});
+    await GET(apiRequest(`/api/chesscom?op=archiveMonths&user=${USER}`));
+    await GET(apiRequest(searchPath('&year=2026&month=10')));
+    await GET(apiRequest(searchPath('&year=2026&month=9')));
+    expect(indexCalls).toBe(1);
+  });
+
   it('archiveMonths returns at most 12 months, newest first', async () => {
     const months = monthSeries(2026, 10, 14);
     useSearch(months, {});

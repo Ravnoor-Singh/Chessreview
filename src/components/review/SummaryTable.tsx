@@ -3,8 +3,8 @@
 import { useMessages } from '@/i18n/useMessages';
 import { classificationLabel } from '@/i18n/helpers';
 
-import { CLASS_STYLE } from '@/lib/constants';
 import type { ClassCounts, GameReview, MoveClass } from '@/lib/types';
+import Icon from '@/components/ui/Icon';
 import { ClassBadge } from '@/components/board/SquareBadge';
 
 export interface SummaryTableProps {
@@ -42,32 +42,32 @@ export default function SummaryTable({
   const rows: MoveClass[] = forcedTotal > 0 ? [...ORDER, 'forced'] : ORDER;
 
   return (
-    <section className="px-4 py-2" aria-label={t('summary.classificationSummary')}>
+    <section className="border-t px-4 py-2" aria-label={t('summary.classificationSummary')}>
       {activeClass !== null && (
         <div className="mb-1 flex items-center justify-between">
-          <p className="text-[11px] text-muted">
+          <p className="text-xs text-muted">
             {t('summary.filtering', { label: classificationLabel(locale, activeClass) })}
           </p>
           <div className="flex items-center gap-1">
             <button
               type="button"
               onClick={() => onStepClass(-1)}
-              className="flex h-7 w-7 items-center justify-center rounded bg-panel2 text-base text-ink hover:bg-hover"
+              className="flex h-9 w-9 items-center justify-center rounded-base border bg-panel2 text-ink hover:bg-hover"
               aria-label={t('summary.previousClassMove', {
                 label: classificationLabel(locale, activeClass),
               })}
             >
-              ‹
+              <Icon name="previous" className="h-4 w-4" />
             </button>
             <button
               type="button"
               onClick={() => onStepClass(1)}
-              className="flex h-7 w-7 items-center justify-center rounded bg-panel2 text-base text-ink hover:bg-hover"
+              className="flex h-9 w-9 items-center justify-center rounded-base border bg-panel2 text-ink hover:bg-hover"
               aria-label={t('summary.nextClassMove', {
                 label: classificationLabel(locale, activeClass),
               })}
             >
-              ›
+              <Icon name="next" className="h-4 w-4" />
             </button>
           </div>
         </div>
@@ -81,7 +81,6 @@ export default function SummaryTable({
         aria-label={t('summary.moveCountsTable', { white: whiteName, black: blackName })}
       >
         {rows.map((cls) => {
-          const style = CLASS_STYLE[cls];
           const active = activeClass === cls;
           const w: ClassCounts[MoveClass] = counts.white[cls];
           const b: ClassCounts[MoveClass] = counts.black[cls];
@@ -99,8 +98,7 @@ export default function SummaryTable({
                 {classificationLabel(locale, cls)}
               </span>
               <span
-                className="text-center text-[15px] font-bold tabular-nums"
-                style={{ color: w > 0 ? style.color : 'var(--text-muted)' }}
+                className={`text-center text-[15px] tabular-nums ${w > 0 ? 'font-bold' : 'text-muted'}`}
               >
                 {formatNumber(w)}
               </span>
@@ -108,8 +106,7 @@ export default function SummaryTable({
                 <ClassBadge classification={cls} size={22} />
               </span>
               <span
-                className="text-center text-[15px] font-bold tabular-nums"
-                style={{ color: b > 0 ? style.color : 'var(--text-muted)' }}
+                className={`text-center text-[15px] tabular-nums ${b > 0 ? 'font-bold' : 'text-muted'}`}
               >
                 {formatNumber(b)}
               </span>

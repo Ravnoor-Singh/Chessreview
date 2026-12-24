@@ -5,7 +5,7 @@
 // paths run: put/get round trips, the depth-reuse scan, review storage.
 import 'fake-indexeddb/auto';
 import { openDB } from 'idb';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EngineLine, GameReview } from '@/lib/types';
 import {
   clearPositionCache,
@@ -153,5 +153,28 @@ describe('review storage (real IndexedDB)', () => {
     await saveReview(sparse);
     const list = await listReviews();
     expect(list[0]).toMatchObject({ white: 'White', black: 'Black', result: '*', date: '' });
+  });
+});
+
+describe('recovery', () => {
+  it('one damaged review does not hide the others, and can be deleted', async () => {
+    await saveReview(fakeReview('good', 2));
+    await saveReview({ id: 'damaged', createdAt: 1 } as unknown as GameReview);
+    expect((await listReviews()).map((r) => r.id)).toEqual(['good', 'damaged']);
+    await deleteReview('damaged');
+    expect((await listReviews()).map((r) => r.id)).toEqual(['good']);
+  });
+
+  it('opens the database again after an earlier failure', async () => {
+    vi.resetModules();
+    const fresh = await import('@/engine/cache');
+    const realOpen = indexedDB.open.bind(indexedDB);
+    // Asking for an older version makes a real open request fail.
+    const open = vi.spyOn(indexedDB, 'open').mockImplementationOnce((name) => realOpen(name, 1));
+    expect(await fresh.getReview('x')).toBeUndefined();
+    open.mockRestore();
+    await fresh.saveReview(fakeReview('x', 1));
+    expect((await fresh.getReview('x'))?.id).toBe('x');
+    await fresh.deleteReview('x');
   });
 });

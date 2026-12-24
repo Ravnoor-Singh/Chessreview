@@ -13,8 +13,8 @@
 // far wider than the ≈ ±300 at which a point estimate could be called
 // meaningful. Single-game accuracy is simply too noisy (and too
 // opponent/position dependent) to name a rating. What it CAN honestly
-// support is a rough band, labelled as such. See README,
-// "How accuracy is computed".
+// support is a rough band, labelled as such. See
+// docs/ANALYSIS.md.
 
 import type { PerformanceEstimate } from '@/lib/types';
 import { t, type Locale } from '@/i18n';

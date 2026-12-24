@@ -155,3 +155,14 @@ describe('detectInput', () => {
     });
   });
 });
+
+describe('awkward input', () => {
+  it('a link with a broken escape is unknown, not a crash', () => {
+    expect(detectInput('https://chess.com/member/foo%')).toEqual({ type: 'unknown' });
+  });
+
+  it('finds a PGN without a space after the move number or without [Event]', () => {
+    expect(detectInput('1.e4 e5 2.Nf3')).toEqual({ type: 'pgn' });
+    expect(detectInput('[White "A"]\n\n1. e4 *')).toEqual({ type: 'pgn' });
+  });
+});

@@ -55,7 +55,12 @@ function pathSegments(url: URL): string[] {
 export function parseChessComUrl(input: string): ChessComUrl {
   const url = toUrl(input);
   if (!url || !isChessComHost(url.hostname)) return null;
-  const segments = pathSegments(url).map((s) => decodeURIComponent(s));
+  let segments: string[];
+  try {
+    segments = pathSegments(url).map((s) => decodeURIComponent(s));
+  } catch {
+    return null; // broken %-escape
+  }
 
   // Game URLs: find a "game" segment followed by live/daily and an id, or
   // the /live/game/{id} ordering.
@@ -161,7 +166,7 @@ export function detectInput(text: string): DetectedInput {
 
   if (looksLikeFen(trimmed)) return { type: 'fen', fen: trimmed };
 
-  if (trimmed.includes('[Event') || /^\s*1\.\s/.test(trimmed)) return { type: 'pgn' };
+  if (/^\s*\[\w+\s+"/m.test(trimmed) || /^1\.\s*\S/.test(trimmed)) return { type: 'pgn' };
 
   if (BARE_USERNAME_RE.test(trimmed)) return { type: 'username', username: trimmed };
 

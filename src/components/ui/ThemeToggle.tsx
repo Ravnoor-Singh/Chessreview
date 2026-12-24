@@ -17,7 +17,7 @@ export default function ThemeToggle({ theme, onToggle }: ThemeToggleProps) {
       aria-label={isDark ? t('settings.switchToLight') : t('settings.switchToDark')}
       aria-pressed={isDark}
       title={isDark ? t('settings.lightMode') : t('settings.darkMode')}
-      className="flex h-9 w-9 items-center justify-center rounded bg-panel2 text-ink transition-colors hover:bg-hover"
+      className="flex h-9 w-9 items-center justify-center rounded-base border bg-panel2 text-ink transition-colors hover:bg-hover"
     >
       {isDark ? (
         <svg

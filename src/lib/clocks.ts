@@ -1,7 +1,7 @@
 // Clock maths: TimeControl parsing, per-move time-spent derivation,
 // player-bar clock formatting and time-trouble detection (Prompt 6).
 //
-// Time-spent derivation (also documented in README):
+// Time-spent derivation (in short in docs/ANALYSIS.md):
 //   A PGN [%clk] comment after a move records that player's REMAINING
 //   clock after the move. For move i by a player whose previous remaining
 //   clock (after their own previous move) was `prev`, whose remaining
@@ -76,7 +76,7 @@ export function computeTimeSpentMs(
 }
 
 /**
- * Player-bar clock format (Prompt 6). Rule (chosen, documented in README):
+ * Player-bar clock format (Prompt 6). Rule (chosen):
  * tenths are shown when the clock is under 20 seconds — earlier than
  * chess.com's under-10 rule, so the precise time is visible while there
  * is still time to act on it.

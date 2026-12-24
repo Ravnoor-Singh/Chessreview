@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   ImportApiError,
   importChesscomGame,
+  importChesscomUserGames,
   importLichessGame,
   readApiError,
 } from '@/lib/importApi';
@@ -117,5 +118,60 @@ describe('importChesscomGame', () => {
     expect(err).toBeInstanceOf(ImportApiError);
     expect((err as ImportApiError).code).toBe('NOT_CONFIGURED');
     expect((err as ImportApiError).retryable).toBe(false);
+  });
+});
+
+describe('recovery and cancel', () => {
+  const PGN = '[Event "x"]\n\n1. e4 e5 2. Nf3 *';
+  const failure = (status: number, code: string, headers?: HeadersInit) =>
+    new Response(JSON.stringify({ error: { code, message: 'from server', retryable: true } }), {
+      status,
+      headers,
+    });
+
+  it('waits out our own rate limit once for a username import', async () => {
+    const fetchFn = vi
+      .fn()
+      .mockResolvedValueOnce(failure(429, 'RATE_LIMITED', { 'Retry-After': '0.01' }))
+      .mockResolvedValueOnce(new Response('{"games":[]}'));
+    await expect(importChesscomUserGames('bob', 'en', fetchFn)).resolves.toEqual([]);
+  });
+
+  it('gives a readable, localized error when the network is down or the answer is not JSON', async () => {
+    const down = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'));
+    const html = vi.fn().mockResolvedValue(new Response('<html>'));
+    for (const fetchFn of [down, html]) {
+      const e = await importChesscomUserGames('bob', 'hi', fetchFn).catch((x: unknown) => x);
+      expect(e).toBeInstanceOf(ImportApiError);
+      expect((e as Error).message).toMatch(/[\u0900-\u097f]/);
+    }
+  });
+
+  it('Lichess: tries the site directly when the proxy cannot be reached', async () => {
+    const fetchFn = vi
+      .fn()
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockResolvedValueOnce(new Response(PGN));
+    expect((await importLichessGame('AbCdEfGh', 'en', fetchFn)).pgn).toContain('1. e4');
+  });
+
+  it('Lichess: when both ways fail, shows the localized proxy message', async () => {
+    const fetchFn = vi
+      .fn()
+      .mockResolvedValueOnce(failure(502, 'UPSTREAM_ERROR'))
+      .mockResolvedValueOnce(new Response('', { status: 503 }));
+    await expect(importLichessGame('AbCdEfGh', 'en', fetchFn)).rejects.toThrow('from server');
+  });
+
+  it('a cancelled Lichess import does not go on to the direct call', async () => {
+    const controller = new AbortController();
+    const fetchFn = vi.fn((_url: unknown, init?: RequestInit) => {
+      controller.abort();
+      return Promise.reject(init?.signal?.reason as Error);
+    });
+    await expect(
+      importLichessGame('AbCdEfGh', 'en', fetchFn as typeof fetch, controller.signal),
+    ).rejects.toBeTruthy();
+    expect(fetchFn).toHaveBeenCalledTimes(1);
   });
 });

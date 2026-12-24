@@ -81,7 +81,7 @@
     "test:e2e:cdn": "npm run build:cdn && E2E_CDN=1 playwright test --project=chromium-cdn",
     "build:lite": "ENGINE_BUNDLE=lite-only node scripts/copy-engine.mjs && node scripts/build-sw.mjs && LITE=1 next build",
     "start:lite": "LITE=1 next start",
-    "test:e2e:lite": "sh -c 'npm run build:lite && E2E_LITE=1 playwright test --project=chromium-lite; code=$?; node scripts/copy-engine.mjs; npm run build:sw >/dev/null; exit $code'",
+    "test:e2e:lite": "sh -c 'npm run build:lite && E2E_LITE=1 playwright test --project=chromium-lite \"$@\"; code=$?; node scripts/copy-engine.mjs; npm run build:sw >/dev/null; exit $code' sh",
     "vision:eval": "node scripts/vision-eval.mjs",
     "check:unused": "node scripts/check-unused.mjs",
     "glossary:check": "node scripts/check-glossary.mjs",

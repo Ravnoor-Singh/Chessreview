@@ -198,13 +198,15 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Run heavy e2e tests (incl. no-isolation pool project)
-        run: npm run test:e2e:heavy -- --reporter=list,html
+        run: npm run test:e2e:heavy -- --reporter=list,html,github
 
       - name: Run cross-origin CDN engine e2e (Prompt 7)
-        run: npm run test:e2e:cdn -- --reporter=list
+        if: ${{ !cancelled() }}
+        run: npm run test:e2e:cdn -- --reporter=list,github
 
       - name: Run lite-only profile e2e (Prompt 7)
-        run: npm run test:e2e:lite -- --reporter=list
+        if: ${{ !cancelled() }}
+        run: npm run test:e2e:lite -- --reporter=list,github
 
       - name: Upload Playwright report
         if: failure()

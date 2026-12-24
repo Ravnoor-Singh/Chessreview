@@ -151,10 +151,8 @@ Details and the comparison with depth 18 are in
 
 These need the accounts, a device or a person, so no test here covers them.
 
-1. Create the reference pictures for the screenshot comparison again on
-   Linux. The easiest way: download `playwright-report-heavy` from the failed
-   CI run, look at the new pictures, and replace the 8 files in
-   `tests/e2e/visual.spec.ts-snapshots/`.
+1. Done on 2026-12-25: the 10 outdated Linux reference pictures were replaced
+   with those of CI run 51661048319, after comparing each with the old one.
 2. In Vercel: check that `KV_REST_API_URL` and `KV_REST_API_TOKEN` are set for
    production (without them each instance counts requests alone), choose Node
    22 or 24 (it uses 26, which CI does not test), and decide whether preview

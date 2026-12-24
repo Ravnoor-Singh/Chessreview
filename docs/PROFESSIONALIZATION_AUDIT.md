@@ -56,8 +56,15 @@ integration tests, coverage 84.94 / 84.05 / 76.39, 58 of 58 light and
 better performance numbers come mostly from a less busy computer, not from
 this phase.
 
-Not run: screenshot comparison (the committed images are from Linux), the
-Docker build, the timed engine benchmarks and the agreement study.
+After Phases 6 and 7, in a clean copy: 1315 of 1315 unit and component tests,
+16 of 16 engine integration tests, coverage 85.06 / 84.06 / 76.19, 62 of 62
+light and 19 of 19 heavy e2e tests, and the CDN and lite projects. Bundle
+167.0 KB and 209.4 KB. Lighthouse medians: `/` 0.99, TBT 137 ms; `/review`
+0.86, TBT 193 ms; accessibility, best practices and SEO 1.00 on both. All
+results: [PROFESSIONALIZATION_REPORT.md](PROFESSIONALIZATION_REPORT.md).
+
+Not run: the Docker build. The 8 screenshot comparisons fail in CI until their
+reference pictures are renewed.
 
 ## 2.1 Security, dependencies and CI
 
@@ -134,7 +141,7 @@ Docker build, the timed engine benchmarks and the agreement study.
 | A54     | Focus style                                           | Low      | Fixed in Phase 5               | One outline everywhere, inside clipped frames too; black and white ring on board squares; focus no longer lost when the view changes                                                                                                                                        | 5     | —                                                  |
 | A55     | Landmarks and screen-reader testing                   | Medium   | Partly fixed, owner check left | Landmarks, headings, errors tied to their fields, single announcements. No test with a real screen reader                                                                                                                                                                   | 5     | `landmark-one-main` passes                         |
 | A56     | Four languages                                        | Medium   | Fixed in Phase 5               | All 870 texts read in three languages; wrong ones corrected (Hindi said "won by a chess move" for checkmate). No native-speaker review                                                                                                                                      | 5     | Native-speaker or visual review                    |
-| A57     | Inert or misleading controls                          | Medium   | Fixed in Phases 3 to 7         | The Review button on the Image tab (A30), claims about privacy (A59), and the note that all artwork was made for this project (N34).                                                                                                                                        | 3     | —                                                  |
+| A57     | Inert or misleading controls                          | Medium   | Fixed in Phases 3 to 7         | The Review button on the Image tab (A30), claims about privacy (A59), and the note that all artwork was made for this project (N34). All 563 visible controls were pressed by a script; only N35 gave no answer                                                             | 3     | —                                                  |
 | A58     | Keep information for experienced players              | —        | Kept                           | Nothing was removed: engine lines, loss chart, statistics and exports are all still there, some one click deeper                                                                                                                                                            | 4     | —                                                  |
 
 ## 2.6 Privacy, observability, docs and release
@@ -187,3 +194,4 @@ Docker build, the timed engine benchmarks and the agreement study.
 | N32 | Unexpected route errors left no trace                                                      | Medium   | Fixed in Phase 6              | `catch` without a log line in the Chess.com route. Now logged by name and code position                                                                                                                                                                                                                           |
 | N33 | The KV warning repeated the store’s message                                                | Low      | Fixed in Phase 6              | It can contain the key, and with it the IP address. Now only the first word, the kind of error                                                                                                                                                                                                                    |
 | N34 | Settings said that all pieces are original artwork                                         | Low      | Fixed in Phase 7              | The Classic pieces are by Colin M.L. Burnett. `LICENSES.md` and the footer said so; the note in Settings did not. All four languages                                                                                                                                                                              | 7     | The note names the author                        |
+| N35 | "Keep storage persistent" gives no answer when the browser refuses                         | Low      | Open                          | Found by pressing every control in Phase 7. The state stays "Off" without a reason                                                                                                                                                                                                                                | 7     | A message says that the browser refused          |

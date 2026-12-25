@@ -1,15 +1,15 @@
 {
   "dependencies": {
     "chess.js": "1.4.0",
-    "framer-motion": "12.43.0",
+    "framer-motion": "15.0.3",
     "idb": "8.0.4",
     "lz-string": "1.5.0",
-    "next": "15.5.31",
+    "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "stockfish": "19.0.1",
+    "stockfish": "19.0.2",
     "zod": "4.6.7",
-    "zustand": "5.0.16"
+    "zustand": "5.1.1"
   },
   "description": "Chess.com-style game review powered by Stockfish WASM in the browser",
   "devDependencies": {

@@ -34,14 +34,15 @@ PGN / FEN / screenshot / link ──► parsers, vision ──► review page
 
 ## One review
 
-1. The home page parses the input and hands it over in `sessionStorage`.
+1. The home page parses the input and hands it over in `sessionStorage`. It
+   stays there until the next game, so a reload finds the game again.
 2. `src/hooks/useEngine.ts` loads one Stockfish build. `engineLoader.ts`
    checks its SHA-256 against `engine-manifest.json` before it runs, and
    tries the next smaller build when one fails.
 3. `analyzer.ts` evaluates every position within the budget of
    `budgetRules.mjs`. Without multi-threading, `pool.ts` spreads positions
    over up to four single-threaded workers (two on phones and with little
-   memory).
+   memory). The engine that is already loaded is one of them.
 4. `src/analysis` turns the lines into labels and accuracy
    ([ANALYSIS.md](ANALYSIS.md)).
 5. The review is saved in IndexedDB.
@@ -57,11 +58,11 @@ headers from `next.config.js`. Without them the app works, but slower.
 `scripts/build-sw.mjs` generates `public/sw.js` from `src/lib/swCore.mjs`
 before each build. Three caches, each with its own reason to change:
 
-| Cache                      | Name changes when             | Holds                                      |
-| -------------------------- | ----------------------------- | ------------------------------------------ |
-| `chess-review-app-…`       | A precached file changes      | Pieces, openings, sounds, icons, manifests |
-| `chess-review-runtime-…`   | `BUILD_ID` changes            | Pages, scripts, styles, fonts              |
-| `chess-review-sw-engine-…` | The Stockfish version changes | The engine build the device uses           |
+| Cache                      | Name changes when        | Holds                                      |
+| -------------------------- | ------------------------ | ------------------------------------------ |
+| `chess-review-app-…`       | A precached file changes | Pieces, openings, sounds, icons, manifests |
+| `chess-review-runtime-…`   | `BUILD_ID` changes       | Pages, scripts, styles, fonts              |
+| `chess-review-sw-engine-…` | An engine file changes   | The engine build the device uses           |
 
 - A new worker first loads all pages. If one fails, the update is dropped and
   the old version keeps working, also offline.
@@ -71,7 +72,9 @@ before each build. Three caches, each with its own reason to change:
   release stays, for tabs that are still open.
 
 The engine is not part of the first download. It is stored when it is first
-used, so the first analysis needs a connection.
+used, so the first analysis needs a connection. Its file names stay the same
+from one version to the next. That is why the server sends them with `no-cache`:
+the browser asks whether they changed.
 
 `BUILD_ID` must differ between releases ([DEPLOYMENT.md](DEPLOYMENT.md)).
 Tests: `offline`, `engine-update` and `app-update` in `tests/e2e`.

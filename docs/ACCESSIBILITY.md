@@ -38,6 +38,8 @@ The chess board is a single tab stop when interactive:
   plays the move. This is the exact click-click plumbing, shared with
   the pointer path.
 - **Escape** clears the selection.
+- Square names also say what the colours show: "in check", "selected" and
+  "legal move".
 - A polite **live region** announces every step: the focused square
   ("e4, white pawn"), selections with their legal-move list ("e2, white
   pawn selected. 2 legal moves: e3, e4"), played moves by SAN ("e4
@@ -67,7 +69,9 @@ Each of these is one Tab stop:
 | Board editor                                            | Arrow keys walk the squares, Enter places the chosen piece |
 
 On the review page Left, Right, Home and End go through the game from anywhere
-except form fields and the controls above. When a view switch removes the
+except form fields and the controls above. Combinations with Ctrl, Cmd or Alt
+stay with the browser. Settings > Accessibility turns all page shortcuts off
+(Escape stays), for people who scroll with the keys or use voice control. When a view switch removes the
 button that was pressed ("Start Review"), the focus goes to the switch that
 names the new view.
 
@@ -87,6 +91,7 @@ names the new view.
   `<aside>` with a dialog role until Prompt 5's axe run flagged the
   disallowed combination. All dialogs share `useModal`: focus moves in, Tab
   stays inside, Escape closes, and focus returns to where it was.
+- The game statistics are a real table with row and column headers.
 - The summary counts panel is a labelled `role="group"` of toggle
   buttons (it is not a data table; `role="table"` around buttons was an
   axe `aria-required-children` violation, fixed in Prompt 5).

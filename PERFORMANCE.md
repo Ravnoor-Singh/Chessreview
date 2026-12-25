@@ -88,6 +88,11 @@ the reason recorded in the config; it should be tightened to `error`
 once a dedicated runner shows stable numbers. No score in this table is
 estimated or rounded up.
 
+Measured again on 2026-12-25 on the same computer, before and after the second
+font was no longer loaded on every page: `/review` 0.89 → 0.93 (LCP 3,816 →
+3,254 ms, TBT 24 ms); `/` stays at 1.00 (LCP 925 ms). First Load is 166.9 KB
+(`/`) and 210.8 KB (`/review`).
+
 ## Review page cost
 
 Production build, installed Chrome, 4× CPU slowdown, 412×823, median of 3

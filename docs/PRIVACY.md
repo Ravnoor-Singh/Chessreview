@@ -10,7 +10,7 @@ There are no accounts, cookies, advertising or visitor statistics.
 
 | Data                                       | Where                                                                    | Kept until                                            |
 | ------------------------------------------ | ------------------------------------------------------------------------ | ----------------------------------------------------- |
-| Pasted PGN and FEN, analysis               | Memory; `sessionStorage` while the review page opens                     | The tab closes                                        |
+| Pasted PGN and FEN, analysis               | Memory; `sessionStorage`, so that a reload keeps the game                | The tab closes                                        |
 | Screenshots                                | Memory. Decoded and recognised in a Web Worker                           | The import ends                                       |
 | Saved reviews                              | IndexedDB `chess-review` / `reviews`                                     | Deleted on the home page, or with everything          |
 | Position cache                             | IndexedDB `chess-review` / `positions` (50,000 at most)                  | Cleared in the settings, or with everything           |

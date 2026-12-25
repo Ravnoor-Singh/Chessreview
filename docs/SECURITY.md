@@ -96,11 +96,8 @@ Every request to `/api/chesscom` and `/api/lichess` costs one token before
 validation or cache lookup. A client has a burst of 10 tokens, refilled at
 one every 2 seconds (30 per minute). Both routes share the bucket.
 
-**Cost per token.** Most requests make at most two or three upstream calls.
-The exception is `op=searchArchives` without a month, which reads up to 13
-URLs one after another. It is bounded by the 12-month cap, stops at the
-first match, and reuses cached months; the app itself searches one month
-per request.
+**Cost per token.** A request makes at most three upstream calls (before a
+retry); `op=searchArchives` searches one month.
 
 **Production needs a shared store.** Without `KV_REST_API_URL` and
 `KV_REST_API_TOKEN` each serverless instance counts on its own, so the

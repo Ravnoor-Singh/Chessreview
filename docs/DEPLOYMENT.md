@@ -67,7 +67,7 @@ decision:
 BUILD_ID=$(git rev-parse HEAD) docker compose up --build
 ```
 
-The app listens on port 3000 as the user `node`, not as root. For the public
+The app listens on port 3000 of this computer only, as the user `node`, not as root. For the public
 internet, put a proxy with HTTPS in front. It must pass on the COOP and COEP
 headers and set `x-forwarded-for`.
 
@@ -90,7 +90,7 @@ games still do. Cloudflare Pages accepts files up to 25 MiB, so it needs
    ```text
    Access-Control-Allow-Origin: *
    Cross-Origin-Resource-Policy: cross-origin
-   Cache-Control: public, max-age=31536000, immutable
+   Cache-Control: no-cache
    ```
 
 4. The Content-Security-Policy needs the address in `script-src`,

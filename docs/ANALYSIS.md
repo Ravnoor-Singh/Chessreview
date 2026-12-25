@@ -47,7 +47,8 @@ about 430 points.
 The first rule that fits decides:
 
 1. **Forced**: only one legal move.
-2. **Book**: a known opening position since move 1.
+2. **Book**: a known opening position, without a gap since move 1. Coming back
+   to a position that was already on the board does not count.
 3. **Brilliant**: a sound sacrifice among the engine's top moves, not already
    winning. Rarely more than one in ten moves.
 4. **Great**: the best move where all others are clearly worse, or a turning
@@ -69,6 +70,14 @@ The labels will not always match those of Chess.com, whose rules are not
 public. Close to a limit, a little more depth can change a label.
 `tests/fixtures/games/CALIBRATION.md` shows how often each label occurs in
 real master games.
+
+## Draws
+
+- Stalemate, too little material, the same position five times and 75 moves
+  without a capture or pawn move end the game: 0.0.
+- The same position three times and 50 such moves only end it when a player
+  claims the draw. The app counts them when the game was drawn there; when it
+  went on, the engine's evaluation stands.
 
 ## Clocks
 

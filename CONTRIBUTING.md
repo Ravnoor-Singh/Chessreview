@@ -15,7 +15,7 @@ How the code is organised: `docs/ARCHITECTURE.md`.
 ## Checks (run before opening a PR)
 
 ```bash
-npm run typecheck     # tsc --noEmit
+npm run typecheck     # tsc --noEmit, tests included
 npm run lint          # eslint
 npm test              # unit + component suite (Vitest)
 npm run i18n:check    # locale catalogues: key parity + placeholders

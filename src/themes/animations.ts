@@ -63,10 +63,6 @@ export const ANIMATION_STYLE_DEFS: readonly AnimationStyleDef[] = [
 
 const BY_ID = new Map(ANIMATION_STYLE_DEFS.map((d) => [d.id, d]));
 
-export function isAnimationStyleId(value: unknown): value is string {
-  return typeof value === 'string' && BY_ID.has(value);
-}
-
 export function normalizeAnimationStyleId(value: unknown): string {
   return typeof value === 'string' && BY_ID.has(value) ? value : 'slide';
 }

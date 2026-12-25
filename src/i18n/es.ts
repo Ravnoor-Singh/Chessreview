@@ -5,9 +5,7 @@ export const es: Messages = {
   common: {
     appName: 'Chess Review',
     settings: 'Ajustes',
-    close: 'Cerrar',
     closeSettings: 'Cerrar ajustes',
-    closeDialog: 'Cerrar diálogo',
     cancel: 'Cancelar',
     tryAgain: 'Intentar de nuevo',
     white: 'Blancas',
@@ -19,7 +17,6 @@ export const es: Messages = {
     notReported: 'Este navegador no lo informa',
     whiteLower: 'blancas',
     blackLower: 'negras',
-    ellipsis: '…',
     undo: 'Deshacer',
     backHome: 'Volver al inicio',
     notFoundTitle: 'Esta página no existe',
@@ -69,8 +66,6 @@ export const es: Messages = {
     pastePgnOrSample: 'Pega un PGN o carga la partida de ejemplo.',
     noCompleteGame: 'No se encontró ninguna partida completa en ese PGN.',
     couldNotParsePgn: 'No se pudo analizar ese PGN.',
-    chesscomImportFailed: 'La importación de Chess.com falló.',
-    lichessImportFailed: 'La importación de Lichess falló.',
     importFailed: 'La importación falló.',
     noRecentGamesFor: 'No se encontraron partidas recientes de "{username}".',
     unrecognizedInput:
@@ -340,16 +335,7 @@ export const es: Messages = {
     liveMove: 'Jugada {move}: {san}',
     liveMoveClassified: 'Jugada {move}: {san}, clasificada como {classification}',
     analysisComplete: '✓ Análisis completo',
-    analyzingMove: 'Analizando jugada {done} / {total}',
     analysisProgress: 'Progreso del análisis',
-    engineModeMulti: 'multihilo',
-    engineModeSingle: 'modo de un solo hilo',
-    engineModeLite: 'modo lite de un solo hilo',
-    engineBadge: '{name} · profundidad {depth} · {mode}',
-    engineBadgeDegraded: 'Motor: {mode}',
-    engineDegradedTitle:
-      'Este navegador no puede ejecutar el motor multihilo (aislamiento de origen cruzado no disponible), así que el análisis usa una versión de un solo hilo.',
-    engineNameDepth: '{name} · profundidad {depth}',
     presetQuick: 'Rápido',
     presetStandard: 'Estándar',
     presetDeep: 'Profundo',
@@ -386,7 +372,6 @@ export const es: Messages = {
     bannerDecisiveUnknown: '{winner} ganó',
     bannerDrawUnknown: 'Tablas',
     bannerLabel: 'Resultado de la partida: {text}',
-    finalResult: 'Resultado final: {result}',
     chess960Label: 'Chess960',
     chess960Title: 'Chess960 aún no es compatible',
     chess960Body:
@@ -404,18 +389,10 @@ export const es: Messages = {
     analyzeFirst200: 'Primeras 200 jugadas',
   },
   summary: {
-    accuracyLabel: 'Precisión',
-    accuracyPercent: 'Precisión del {value} por ciento',
-    accuracyUnavailable: 'Precisión no disponible',
-    notEnoughMoves: 'Jugadas insuficientes',
-    performanceTitle:
-      'Banda aproximada de una sola partida a partir de la precisión y la pérdida media en centipeones: no es una puntuación Elo.',
-    opening: 'Apertura',
-    leftBookAtMove: 'Salió del libro en la jugada {move}',
-    keyMoments: 'Momentos clave',
-    noCriticalMoments: 'Sin momentos críticos.',
     classificationSummary: 'Resumen de clasificación de jugadas',
     filtering: 'Filtro: {label}. Haz clic de nuevo en la fila para quitarlo.',
+    clearFilter: 'Mostrar todas las jugadas',
+    countsRow: '{label}: {white} {whiteCount}, {black} {blackCount}',
     previousClassMove: 'Jugada {label} anterior',
     nextClassMove: 'Jugada {label} siguiente',
     moveCountsTable: 'Recuento de jugadas de {white} contra {black}',
@@ -447,14 +424,7 @@ export const es: Messages = {
     deleteVariation: 'Eliminar la variante que empieza con {san}',
     promoteTitle: 'Promover a línea principal',
     deleteTitle: 'Eliminar variante',
-    coachFeedback: 'Comentarios del entrenador',
-    selectMoveFeedback: 'Selecciona una jugada para ver comentarios.',
-    nextCriticalMoment: 'Siguiente momento crítico',
-    showBestMove: 'Mostrar mejor jugada',
-    retry: 'Reintentar',
-    bestWas: 'La mejor era {best}',
-    moveHeading: 'Jugada {move}{sep} {san}',
-    moveHeadingClass: 'Jugada {move}{sep} {san} · {label}',
+    deleteConfirm: '¿Eliminar {san} y todas las jugadas posteriores de esta variante?',
   },
   engine: {
     toggleEngine: 'Activar o desactivar el motor',
@@ -486,6 +456,9 @@ export const es: Messages = {
     cancelPromotion: 'Cancelar promoción',
     promoteTo: 'Promocionar a {piece}',
     squareWithPiece: '{square}, {piece} de {color}',
+    squareInCheck: '{label}, en jaque',
+    squareSelected: '{label}, seleccionada',
+    squareLegalMove: '{label}, jugada legal',
     kbSelected: {
       one: '{label} seleccionada. 1 movimiento legal: {moves}',
       other: '{label} seleccionada. {count} movimientos legales: {moves}',
@@ -543,7 +516,6 @@ export const es: Messages = {
     headlineMiss: '{san} pierde una oportunidad ganadora.',
     headlineFallback: '{san}.',
     moveIsPhraseNoPeriod: '{san} es {phrase}',
-    classifiedAs: '{san} se clasifica como {label}.',
     played: 'Se jugó {san}.',
     sacrificeApproved: 'Un sacrificio que el motor aprueba por completo.',
     onlyMoveHolds: 'Es la única jugada que mantiene la posición.',
@@ -615,7 +587,6 @@ export const es: Messages = {
     animationSpeed: 'Velocidad de animación · {ms} ms',
     animationSpeedLabel: 'Velocidad de animación en milisegundos',
     language: 'Idioma',
-    machineAssisted: 'Traducción automática asistida',
     machineAssistedShort: 'traducción automática',
     languageLabel: 'Idioma',
     engineSection: 'Motor',
@@ -673,6 +644,8 @@ export const es: Messages = {
     storageTotalOnly: '{usage}',
     storagePersistent: 'Almacenamiento persistente',
     keepPersistent: 'Mantener el almacenamiento persistente',
+    persistentRefused:
+      'El navegador no lo permitió. Suele permitirlo para un sitio instalado o visitado con frecuencia.',
     confirmClear: 'Haz clic de nuevo para confirmar el borrado',
     clearEngineFiles: 'Borrar archivos del motor descargados',
     storageClearHelp:
@@ -892,7 +865,6 @@ export const es: Messages = {
     speedNormal: 'Normal',
     speedFast: 'Rápida',
     animationStyle: 'Estilo de animación',
-    selectedBadge: 'Seleccionado',
     lowReadabilityBadge: 'Menor legibilidad',
     favoriteAdd: 'Añadir a favoritos',
     favoriteRemove: 'Quitar de favoritos',
@@ -915,12 +887,10 @@ export const es: Messages = {
     imageFailed: 'No se pudo leer esa imagen.',
     imageStored: 'Imagen guardada en este dispositivo.',
     lowPowerBackgrounds: 'Reducir el movimiento del fondo',
-    curatedPresets: 'Preajustes seleccionados',
     samplePresets: 'Preajustes de ejemplo',
     myPresets: 'Mis preajustes',
     applyPreset: 'Aplicar preajuste {name}',
     presetApplied: 'Preajuste aplicado: revísalo y guarda para conservarlo.',
-    saveCurrentAsPreset: 'Guardar actual como preajuste',
     presetNameLabel: 'Nombre del preajuste',
     presetNamePlaceholder: 'p. ej. Mi aspecto de torneo',
     createPreset: 'Crear preajuste',
@@ -947,6 +917,9 @@ export const es: Messages = {
     interfaceHelp: 'Apariencia de toda la app.',
     soundsHelp: 'Los sonidos de jugada suenan durante la revisión y en el editor de tablero.',
     accessibilityHelp: 'Opciones que hacen el tablero más fácil de leer y usar.',
+    shortcuts: 'Atajos de teclado',
+    shortcutsHint:
+      'Teclas que actúan en toda la página de revisión, como F, B, Espacio y las flechas. Desactívalas si estorban al desplazarte, al control por voz o al lector de pantalla.',
     languageHelp:
       'Idioma para toda la app. Las traducciones a otros idiomas son asistidas por máquina.',
     backgroundNote:
@@ -962,6 +935,11 @@ export const es: Messages = {
     resetHelp: 'Se conservan el idioma, los favoritos y tus propios preajustes.',
   },
   errors: {
+    reviewNotSaved:
+      'Este navegador no pudo guardar esta revisión. Se perderá al salir de esta página.',
+    savedDataUnreadable:
+      'No se pudieron leer tus revisiones guardadas. Puede que sigan en este dispositivo: recarga la página para intentarlo de nuevo.',
+    savedDataUnchanged: 'El navegador no pudo cambiar los datos guardados. Inténtalo de nuevo.',
     chesscomUserNotFound: 'Usuario de Chess.com "{username}" no encontrado.',
     chesscomRateLimited: 'Chess.com está limitando las solicitudes. Inténtalo de nuevo en breve.',
     chesscomArchiveFailed: 'No se pudo cargar el índice de archivos de Chess.com.',
@@ -982,10 +960,6 @@ export const es: Messages = {
     lichessEmpty: 'Lichess devolvió una partida vacía.',
     lichessNetwork: 'No se pudo contactar con Lichess. Comprueba tu conexión.',
     chesscomBadUsername: 'Ese nombre de usuario de chess.com no parece válido.',
-    chesscomSearchNotFound:
-      'Esa partida no se encontró en los últimos 12 archivos mensuales de este jugador. Puede ser más antigua de 12 meses o privada. Prueba con el usuario del otro jugador o pega el PGN.',
-    chesscomSearchEmpty:
-      'Este jugador no tiene partidas públicas archivadas en los últimos 12 meses. Comprueba el usuario o pega el PGN.',
     rateLimited: 'Demasiadas solicitudes de importación. Inténtalo de nuevo en un momento.',
     upstreamTimeout:
       'El servidor de partidas tardó demasiado en responder. Inténtalo de nuevo en breve.',
@@ -1010,7 +984,6 @@ export const es: Messages = {
     engineIntegrityFailed:
       'La comprobación de integridad del motor falló para {file}: SHA-256 esperado {expected}, obtenido {actual}. La descarga parece dañada: comprueba tu conexión y recarga la página.',
     engineFailedToLoad: 'El motor no se pudo cargar',
-    couldNotLoadPieceArtwork: 'No se pudo cargar el gráfico de la pieza ({set}/{key}).',
   },
   help: {
     privacyLink: 'Privacidad e informes de errores',

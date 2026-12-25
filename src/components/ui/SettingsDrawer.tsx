@@ -7,7 +7,7 @@ import type { EngineBuildPreference } from '@/engine/engineManifest';
 import { formatFileSize } from '@/engine/engineManifest';
 import { DEPTH_PRESETS, type ClassificationProfileName } from '@/lib/constants';
 import type { AnalysisDepth } from '@/lib/types';
-import { getCacheStats, type CacheStats } from '@/engine/cache';
+import { clearPositionCache, getCacheStats, type CacheStats } from '@/engine/cache';
 import { boardThemeTokens } from '@/lib/boardThemes';
 import type { CustomBackgroundSettings } from '@/themes/customBackground';
 import { PIECE_SETS, pieceSetInfo } from '@/lib/pieces';
@@ -60,6 +60,8 @@ export interface SettingsState {
   animationStyleId: string;
   /** How the last-move highlight is drawn (Themes & Presets, Stage A). */
   highlightStyle: 'solid' | 'ring';
+  /** Keys that act anywhere on the review page. */
+  shortcuts: boolean;
   /** How legal-move hints are drawn (Themes & Presets, Stage A). */
   moveHintStyle: 'dots' | 'rings' | 'none';
   /** Favorite theme assets, stored as `<kind>:<id>` (Themes & Presets, Stage A). */
@@ -85,7 +87,6 @@ export interface SettingsDrawerProps {
   onClose: () => void;
   settings: SettingsState;
   onChange: (patch: Partial<SettingsState>) => void;
-  onClearCache: () => void;
 }
 
 const DEPTH_KEY: Record<AnalysisDepth, MessageKey> = {
@@ -119,13 +120,7 @@ const QUICK_PIECE_IDS = [
   'high-contrast',
 ] as const;
 
-export default function SettingsDrawer({
-  open,
-  onClose,
-  settings,
-  onChange,
-  onClearCache,
-}: SettingsDrawerProps) {
+export default function SettingsDrawer({ open, onClose, settings, onChange }: SettingsDrawerProps) {
   const { t, locale } = useMessages();
   const dialogRef = useModal(open, onClose);
   // prefers-reduced-motion (Prompt 6 audit): framer-motion animations are
@@ -133,6 +128,7 @@ export default function SettingsDrawer({
   // the media query here by removing the slide/fade entirely.
   const reduceMotion = useReducedMotion();
   const [cacheStats, setCacheStats] = useState<CacheStats | null>(null);
+  const [cacheNote, setCacheNote] = useState<MessageKey | null>(null);
 
   // Cache statistics (position count + approximate size), refreshed when
   // the drawer opens and after a clear.
@@ -148,11 +144,13 @@ export default function SettingsDrawer({
   }, [open]);
 
   const handleClearCache = (): void => {
-    onClearCache();
-    // The clear is fire-and-forget at the call site; re-read shortly after.
-    setTimeout(() => {
-      void getCacheStats().then(setCacheStats);
-    }, 350);
+    clearPositionCache().then(
+      () => {
+        setCacheNote('review.engineCacheCleared');
+        void getCacheStats().then(setCacheStats);
+      },
+      () => setCacheNote('errors.savedDataUnchanged'),
+    );
   };
 
   return (
@@ -449,6 +447,9 @@ export default function SettingsDrawer({
                     <Button variant="secondary" onClick={handleClearCache}>
                       {t('settings.clearEngineCache')}
                     </Button>
+                    <p role="status" className="mt-1.5 text-xs font-semibold empty:sr-only">
+                      {cacheNote && t(cacheNote)}
+                    </p>
                     <p className="mt-1.5 text-xs text-muted">
                       {t('settings.cacheHelp')}
                       {cacheStats

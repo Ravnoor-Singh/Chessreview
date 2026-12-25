@@ -3,6 +3,7 @@
 import { useMessages } from '@/i18n/useMessages';
 import { moveFocus } from '@/lib/tabs';
 
+import { moveNumberOf } from '@/lib/format';
 import type { PlyAnalysis } from '@/lib/types';
 
 export interface EplChartProps {
@@ -39,7 +40,7 @@ export default function EplChart({ plies, currentPly, onJump }: EplChartProps) {
       >
         {moves.map((p) => {
           const epl = p.epl ?? 0;
-          const moveNo = Math.ceil(p.ply / 2);
+          const moveNo = moveNumberOf(p);
           const params = {
             move: `${moveNo}${p.color === 'b' ? '…' : '.'}`,
             san: p.san ?? '',

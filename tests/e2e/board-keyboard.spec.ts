@@ -55,9 +55,9 @@ test.describe('board keyboard model', () => {
   }) => {
     await seedReviewAtStart(page);
 
-    const board = page.locator('div:has(> [role="grid"])').first();
-    const live = board.locator('[aria-live="polite"]');
-    // Focus the board container (the single tab stop) directly.
+    const board = page.getByRole('grid').first();
+    const live = board.locator('..').locator('[aria-live="polite"]');
+    // Focus the board (the single tab stop) directly.
     await board.evaluate((el) => (el as HTMLElement).focus());
 
     // Default focus square is e2: Enter selects the pawn.
@@ -66,9 +66,9 @@ test.describe('board keyboard model', () => {
 
     // Navigate e2 -> e4 and play it.
     await page.keyboard.press('ArrowUp');
-    await expect(live).toHaveText(/^e3$/);
+    await expect(live).toHaveText(/^e3, legal move$/);
     await page.keyboard.press('ArrowUp');
-    await expect(live).toHaveText(/^e4$/);
+    await expect(live).toHaveText(/^e4, legal move$/);
     await page.keyboard.press('Enter');
     await expect(live).toHaveText(/e4 played/);
 

@@ -26,10 +26,7 @@ common.backHome,Back to home,ਹੋਮ ਤੇ ਵਾਪਸ,Shared labels used ac
 common.black,Black,ਕਾਲਾ,Shared labels used across screens,11,,machine-assisted
 common.blackLower,black,ਕਾਲਾ,Shared labels used across screens,11,,machine-assisted
 common.cancel,Cancel,ਰੱਦ ਕਰੋ,Shared labels used across screens,12,,machine-assisted
-common.close,Close,ਬੰਦ ਕਰੋ,Shared labels used across screens,11,,machine-assisted
-common.closeDialog,Close dialog,ਡਾਇਲਾਗ ਬੰਦ ਕਰੋ,Shared labels used across screens,20,,machine-assisted
 common.closeSettings,Close settings,ਸੈਟਿੰਗਾਂ ਬੰਦ ਕਰੋ,Shared labels used across screens,23,,machine-assisted
-common.ellipsis,…,…,Shared labels used across screens,6,,machine-assisted
 common.errorBody,"Your saved reviews are still on this device. Try again, or go back to the home page.","ਤੁਹਾਡੀਆਂ ਸੰਭਾਲੀਆਂ ਸਮੀਖਿਆਵਾਂ ਇਸੇ ਡੀਵਾਈਸ ਤੇ ਹਨ। ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ, ਜਾਂ ਹੋਮ ਪੰਨੇ ਤੇ ਵਾਪਸ ਜਾਓ।",Shared labels used across screens,114,,machine-assisted
 common.errorTitle,Something went wrong,ਕੁਝ ਗਲਤ ਹੋ ਗਿਆ,Shared labels used across screens,30,,machine-assisted
 common.notFoundBody,The link may be old or mistyped.,ਹੋ ਸਕਦਾ ਹੈ ਲਿੰਕ ਪੁਰਾਣਾ ਹੋਵੇ ਜਾਂ ਗਲਤ ਲਿਖਿਆ ਗਿਆ ਹੋਵੇ।,Shared labels used across screens,46,,machine-assisted
@@ -93,6 +90,9 @@ engine.noMoves,No moves,ਕੋਈ ਚਾਲ ਨਹੀਂ,"Engine status, eval ba
 engine.playLine,Play line,ਲਾਈਨ ਚੱਲੋ,"Engine status, eval bar/graph, engine lines",16,,machine-assisted
 engine.previewThrough,Preview through {san},{san} ਤੱਕ ਝਲਕ,"Engine status, eval bar/graph, engine lines",32,,machine-assisted
 engine.promoteTo,Promote to {piece},{piece} ਵਿੱਚ ਤਰੱਕੀ ਕਰੋ,"Engine status, eval bar/graph, engine lines",28,,machine-assisted
+engine.squareInCheck,"{label}, in check","{label}, ਸ਼ਹਿ ਵਿੱਚ","Engine status, eval bar/graph, engine lines",27,,machine-assisted
+engine.squareLegalMove,"{label}, legal move","{label}, ਜਾਇਜ਼ ਚਾਲ","Engine status, eval bar/graph, engine lines",29,,machine-assisted
+engine.squareSelected,"{label}, selected","{label}, ਚੁਣਿਆ ਹੋਇਆ","Engine status, eval bar/graph, engine lines",27,,machine-assisted
 engine.squareWithPiece,"{square}, {color} {piece}","{square}, {color} {piece}","Engine status, eval bar/graph, engine lines",37,,machine-assisted
 engine.start,Start,ਸ਼ੁਰੂਆਤ,"Engine status, eval bar/graph, engine lines",11,,machine-assisted
 engine.thinkingDepth,Thinking · depth {depth},ਸੋਚ ਰਿਹਾ ਹੈ · ਡੂੰਘਾਈ {depth},"Engine status, eval bar/graph, engine lines",36,,machine-assisted
@@ -113,11 +113,8 @@ errors.chesscomGamePrivate,That chess.com game is private.,ਉਹ chess.com ਖ�
 errors.chesscomNetwork,Could not reach chess.com. Check your connection.,chess.com ਤੱਕ ਪਹੁੰਚਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ। ਆਪਣਾ ਕਨੈਕਸ਼ਨ ਜਾਂਚੋ।,Error messages,68,,machine-assisted
 errors.chesscomNoMoves,Chess.com returned no moves for that game.,Chess.com ਨੇ ਉਸ ਖੇਡ ਲਈ ਕੋਈ ਚਾਲ ਨਹੀਂ ਭੇਜੀ।,Error messages,59,,machine-assisted
 errors.chesscomRateLimited,Chess.com is rate-limiting. Try again shortly.,Chess.com ਦਰ ਸੀਮਿਤ ਕਰ ਰਿਹਾ ਹੈ। ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।,Error messages,64,,machine-assisted
-errors.chesscomSearchEmpty,"That player has no public archived games in the last 12 months. Check the username, or paste the PGN instead.","ਇਸ ਖਿਡਾਰੀ ਦੀਆਂ ਪਿਛਲੇ 12 ਮਹੀਨਿਆਂ ਵਿੱਚ ਕੋਈ ਜਨਤਕ ਆਰਕਾਈਵ ਖੇਡਾਂ ਨਹੀਂ ਹਨ। ਵਰਤੋਂਕਾਰ ਨਾਂ ਜਾਂਚੋ, ਜਾਂ PGN ਪੇਸਟ ਕਰੋ।",Error messages,,,machine-assisted
-errors.chesscomSearchNotFound,"That game was not found in this player's last 12 monthly archives. It may be older than 12 months or private. Try the other player's username, or paste the PGN instead.","ਇਹ ਖੇਡ ਇਸ ਖਿਡਾਰੀ ਦੇ ਪਿਛਲੇ 12 ਮਾਸਿਕ ਆਰਕਾਈਵਾਂ ਵਿੱਚ ਨਹੀਂ ਮਿਲੀ। ਇਹ 12 ਮਹੀਨਿਆਂ ਤੋਂ ਪੁਰਾਣੀ ਜਾਂ ਨਿੱਜੀ ਹੋ ਸਕਦੀ ਹੈ। ਦੂਜੇ ਖਿਡਾਰੀ ਦਾ ਵਰਤੋਂਕਾਰ ਨਾਂ ਅਜ਼ਮਾਓ, ਜਾਂ PGN ਪੇਸਟ ਕਰੋ।",Error messages,,,machine-assisted
 errors.chesscomUnexpected,Unexpected response from chess.com.,chess.com ਤੋਂ ਅਚਾਨਕ ਜਵਾਬ।,Error messages,50,,machine-assisted
 errors.chesscomUserNotFound,"Chess.com user ""{username}"" not found.","Chess.com ਵਰਤੋਂਕਾਰ ""{username}"" ਨਹੀਂ ਮਿਲਿਆ।",Error messages,54,,machine-assisted
-errors.couldNotLoadPieceArtwork,Could not load piece artwork ({set}/{key}).,ਮੋਹਰਾ ਤਸਵੀਰ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀ ({set}/{key})।,Error messages,60,,machine-assisted
 errors.decodeMoveList,Could not decode chess.com move list,chess.com ਚਾਲ ਸੂਚੀ ਡੀਕੋਡ ਨਹੀਂ ਹੋ ਸਕੀ,Error messages,51,,machine-assisted
 errors.engineFailedToLoad,Engine failed to load,ਇੰਜਣ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕਿਆ,Error messages,32,,machine-assisted
 errors.engineIntegrityFailed,"Engine integrity check failed for {file}: expected SHA-256 {expected}, got {actual}. The download looks corrupted — check your connection and reload the page.","{file} ਲਈ ਇੰਜਣ ਇੰਟੀਗ੍ਰਿਟੀ ਜਾਂਚ ਅਸਫਲ: ਉਮੀਦ SHA-256 {expected}, ਮਿਲਿਆ {actual}। ਡਾਊਨਲੋਡ ਖਰਾਬ ਲੱਗਦਾ ਹੈ — ਆਪਣਾ ਕਨੈਕਸ਼ਨ ਜਾਂਚੋ ਅਤੇ ਪੇਜ ਮੁੜ ਲੋਡ ਕਰੋ।",Error messages,,,machine-assisted
@@ -138,6 +135,9 @@ errors.pgnNoGames,Failed to parse PGN: no games found,PGN ਪਾਰਸ ਅਸਫ
 errors.pgnTruncated,"PGN stopped at ply {ply}: ""{san}"" is not a legal move in that position","PGN ਪਲਾਈ {ply} ਉੱਤੇ ਰੁਕਿਆ: ""{san}"" ਉਸ ਸਥਿਤੀ ਵਿੱਚ ਵੈਧ ਚਾਲ ਨਹੀਂ ਹੈ",Error messages,95,,machine-assisted
 errors.rateLimited,Too many import requests. Try again in a moment.,ਬਹੁਤ ਜ਼ਿਆਦਾ ਆਯਾਤ ਬੇਨਤੀਆਂ। ਥੋੜ੍ਹੀ ਦੇਰ ਵਿੱਚ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।,Error messages,67,,machine-assisted
 errors.responseTooLarge,The game server sent back too much data to import safely.,ਖੇਡ ਸਰਵਰ ਨੇ ਸੁਰੱਖਿਅਤ ਆਯਾਤ ਲਈ ਬਹੁਤ ਜ਼ਿਆਦਾ ਡਾਟਾ ਭੇਜਿਆ।,Error messages,79,,machine-assisted
+errors.reviewNotSaved,This browser could not save this review. It is gone once you leave this page.,ਇਹ ਬ੍ਰਾਊਜ਼ਰ ਇਸ ਸਮੀਖਿਆ ਨੂੰ ਸੰਭਾਲ ਨਹੀਂ ਸਕਿਆ। ਇਸ ਪੰਨੇ ਤੋਂ ਜਾਣ ਤੇ ਇਹ ਨਹੀਂ ਰਹੇਗੀ।,Error messages,105,,machine-assisted
+errors.savedDataUnchanged,The browser could not change the saved data. Try again.,ਬ੍ਰਾਊਜ਼ਰ ਸੰਭਾਲਿਆ ਡੇਟਾ ਬਦਲ ਨਹੀਂ ਸਕਿਆ। ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।,Error messages,76,,machine-assisted
+errors.savedDataUnreadable,Your saved reviews could not be read. They may still be on this device: reload the page to try again.,ਤੁਹਾਡੀਆਂ ਸੰਭਾਲੀਆਂ ਸਮੀਖਿਆਵਾਂ ਪੜ੍ਹੀਆਂ ਨਹੀਂ ਜਾ ਸਕੀਆਂ। ਉਹ ਹਾਲੇ ਵੀ ਇਸ ਡਿਵਾਈਸ ਤੇ ਹੋ ਸਕਦੀਆਂ ਹਨ: ਪੰਨਾ ਮੁੜ ਲੋਡ ਕਰਕੇ ਦੇਖੋ।,Error messages,,,machine-assisted
 errors.unsupportedVariant,This is a {variant} game. Only standard chess can be reviewed.,ਇਹ {variant} ਖੇਡ ਹੈ। ਸਿਰਫ਼ ਆਮ ਸ਼ਤਰੰਜ ਦੀ ਸਮੀਖਿਆ ਹੋ ਸਕਦੀ ਹੈ।,Error messages,85,,machine-assisted
 errors.upstreamTimeout,The game server took too long to respond. Try again shortly.,ਖੇਡ ਸਰਵਰ ਨੇ ਜਵਾਬ ਦੇਣ ਵਿੱਚ ਬਹੁਤ ਦੇਰ ਲਗਾਈ। ਥੋੜ੍ਹੀ ਦੇਰ ਵਿੱਚ ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ।,Error messages,82,,machine-assisted
 feedback.bestLine,Best line: {line}.,ਸਰਵੋਤਮ ਲਾਈਨ: {line}।,Coach feedback sentences,28,,machine-assisted
@@ -146,7 +146,6 @@ feedback.bestWasEval,Best was {best} ({eval}).,ਸਭ ਤੋਂ ਵਧੀਆ ਚ
 feedback.bookKnown,A well-known theoretical move.,ਇੱਕ ਪ੍ਰਸਿੱਧ ਸਿਧਾਂਤਕ ਚਾਲ।,Coach feedback sentences,43,,machine-assisted
 feedback.bookNamed,This is the {name}.,ਇਹ {name} ਹੈ।,Coach feedback sentences,29,,machine-assisted
 feedback.bookNamedEco,This is the {name} ({eco}).,ਇਹ {name} ({eco}) ਹੈ।,Coach feedback sentences,40,,machine-assisted
-feedback.classifiedAs,{san} is classified as {label}.,{san} ਨੂੰ {label} ਵਜੋਂ ਵਰਗੀਕ੍ਰਿਤ ਕੀਤਾ ਗਿਆ ਹੈ।,Coach feedback sentences,45,,machine-assisted
 feedback.engineEval,Engine evaluation: {eval}.,ਇੰਜਣ ਮੁਲਾਂਕਣ: {eval}।,Coach feedback sentences,38,,machine-assisted
 feedback.forcedOnly,It was the only legal move in the position.,ਇਹ ਸਥਿਤੀ ਵਿੱਚ ਇਕਲੌਤੀ ਵੈਧ ਚਾਲ ਸੀ।,Coach feedback sentences,60,,machine-assisted
 feedback.headlineBest,{san} is the best move.,{san} ਸਭ ਤੋਂ ਵਧੀਆ ਚਾਲ ਹੈ।,Coach feedback sentences,34,,machine-assisted
@@ -205,7 +204,6 @@ input.archiveSearchFailed,"Archive search step failed: {message} Next: check you
 input.archiveSearchNotFound,"Archive search finished: this game was not found in the last 12 months of archives for ""{username}"". It may be older than 12 months, private, or played under a different username. Try the other player's username, or paste the PGN instead.","ਆਰਕਾਈਵ ਖੋਜ ਮੁਕੰਮਲ: ""{username}"" ਦੇ ਪਿਛਲੇ 12 ਮਹੀਨਿਆਂ ਦੇ ਆਰਕਾਈਵਾਂ ਵਿੱਚ ਇਹ ਖੇਡ ਨਹੀਂ ਮਿਲੀ। ਇਹ 12 ਮਹੀਨਿਆਂ ਤੋਂ ਪੁਰਾਣੀ, ਨਿੱਜੀ, ਜਾਂ ਕਿਸੇ ਹੋਰ ਵਰਤੋਂਕਾਰ ਨਾਂ ਨਾਲ ਖੇਡੀ ਗਈ ਹੋ ਸਕਦੀ ਹੈ। ਦੂਜੇ ਖਿਡਾਰੀ ਦਾ ਵਰਤੋਂਕਾਰ ਨਾਂ ਅਜ਼ਮਾਓ, ਜਾਂ PGN ਪੇਸਟ ਕਰੋ।",Home page: game input (PGN/FEN/link/image tabs),,,machine-assisted
 input.chesscomFallbackBody,"Open the game on chess.com, choose Share → PGN, copy the PGN text, then paste it in the PGN tab — the review works exactly the same.","chess.com ਤੇ ਖੇਡ ਖੋਲ੍ਹੋ, Share → PGN ਚੁਣੋ, PGN ਟੈਕਸਟ ਕਾਪੀ ਕਰੋ, ਫਿਰ ਇਸਨੂੰ PGN ਟੈਬ ਵਿੱਚ ਪੇਸਟ ਕਰੋ — ਸਮੀਖਿਆ ਬਿਲਕੁਲ ਉਸੇ ਤਰ੍ਹਾਂ ਚੱਲੇਗੀ।",Home page: game input (PGN/FEN/link/image tabs),,,machine-assisted
 input.chesscomFallbackTitle,Chess.com link import is unavailable,Chess.com ਲਿੰਕ ਆਯਾਤ ਉਪਲਬਧ ਨਹੀਂ ਹੈ,Home page: game input (PGN/FEN/link/image tabs),51,,machine-assisted
-input.chesscomImportFailed,Chess.com import failed.,Chess.com ਆਯਾਤ ਅਸਫਲ ਰਿਹਾ।,Home page: game input (PGN/FEN/link/image tabs),36,,machine-assisted
 input.chesscomUsernameBody,"Enter the chess.com username of one of the two players. We'll search that player's public monthly archives — newest first, up to 12 months back — for this game, using only the official chess.com public API.","ਦੋਵਾਂ ਖਿਡਾਰੀਆਂ ਵਿੱਚੋਂ ਕਿਸੇ ਇੱਕ ਦਾ chess.com ਵਰਤੋਂਕਾਰ ਨਾਂ ਦਿਓ। ਅਸੀਂ ਸਿਰਫ਼ ਅਧਿਕਾਰਤ chess.com ਜਨਤਕ API ਦੀ ਵਰਤੋਂ ਕਰਕੇ ਉਸ ਖਿਡਾਰੀ ਦੇ ਜਨਤਕ ਮਾਸਿਕ ਆਰਕਾਈਵਾਂ ਵਿੱਚ — ਸਭ ਤੋਂ ਨਵੇਂ ਤੋਂ ਸ਼ੁਰੂ ਕਰਕੇ, 12 ਮਹੀਨੇ ਪਿੱਛੇ ਤੱਕ — ਇਹ ਖੇਡ ਲੱਭਾਂਗੇ।",Home page: game input (PGN/FEN/link/image tabs),,,machine-assisted
 input.chesscomUsernameLabel,Chess.com username,Chess.com ਵਰਤੋਂਕਾਰ ਨਾਂ,Home page: game input (PGN/FEN/link/image tabs),28,,machine-assisted
 input.chesscomUsernamePlaceholder,e.g. hikaru,ਜਿਵੇਂ hikaru,Home page: game input (PGN/FEN/link/image tabs),19,,machine-assisted
@@ -248,7 +246,6 @@ input.inputMethodLabel,Game input method,ਖੇਡ ਇਨਪੁਟ ਵਿਧੀ,
 input.invalidFen,Invalid FEN,ਅਵੈਧ FEN,Home page: game input (PGN/FEN/link/image tabs),19,,machine-assisted
 input.lichessFallbackBody,"Try again, or open the game on Lichess, copy its PGN from the ""Share & export"" tab under the board, and paste it in the PGN tab.","ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ, ਜਾਂ Lichess ਤੇ ਖੇਡ ਖੋਲ੍ਹੋ, ਬੋਰਡ ਹੇਠਾਂ ""Share & export"" ਟੈਬ ਤੋਂ PGN ਕਾਪੀ ਕਰੋ ਅਤੇ PGN ਟੈਬ ਵਿੱਚ ਪੇਸਟ ਕਰੋ।",Home page: game input (PGN/FEN/link/image tabs),,,machine-assisted
 input.lichessFallbackTitle,Import from Lichess did not work,Lichess ਤੋਂ ਆਯਾਤ ਨਹੀਂ ਹੋ ਸਕਿਆ,Home page: game input (PGN/FEN/link/image tabs),46,,machine-assisted
-input.lichessImportFailed,Lichess import failed.,Lichess ਆਯਾਤ ਅਸਫਲ ਰਿਹਾ।,Home page: game input (PGN/FEN/link/image tabs),33,,machine-assisted
 input.linkHintLong,"Accepted: a chess.com game link (chess.com/game/live/… or /game/daily/…), a Lichess game link (lichess.org/…), or just a Chess.com / Lichess username to browse recent games.","ਸਵੀਕਾਰਿਤ: chess.com ਖੇਡ ਲਿੰਕ (chess.com/game/live/… ਜਾਂ /game/daily/…), Lichess ਖੇਡ ਲਿੰਕ (lichess.org/…), ਜਾਂ ਤਾਜ਼ਾ ਖੇਡਾਂ ਵੇਖਣ ਲਈ ਸਿਰਫ਼ Chess.com / Lichess ਵਰਤੋਂਕਾਰ ਨਾਂ।",Home page: game input (PGN/FEN/link/image tabs),,,machine-assisted
 input.linkHintShort,"Works with chess.com game links (live/daily), chess.com usernames, and Lichess game links.","chess.com ਖੇਡ ਲਿੰਕਾਂ (ਲਾਈਵ/ਰੋਜ਼ਾਨਾ), chess.com ਵਰਤੋਂਕਾਰ ਨਾਵਾਂ ਅਤੇ Lichess ਖੇਡ ਲਿੰਕਾਂ ਨਾਲ ਕੰਮ ਕਰਦਾ ਹੈ।",Home page: game input (PGN/FEN/link/image tabs),121,,machine-assisted
 input.linkLabel,Game link or username,ਖੇਡ ਲਿੰਕ ਜਾਂ ਵਰਤੋਂਕਾਰ ਨਾਂ,Home page: game input (PGN/FEN/link/image tabs),32,,machine-assisted
@@ -300,20 +297,13 @@ input.unrecognizedInput,"Could not recognize that input. Paste a chess.com or Li
 input.uploadPgn,Upload .pgn file,.pgn ਫ਼ਾਈਲ ਅਪਲੋਡ ਕਰੋ,Home page: game input (PGN/FEN/link/image tabs),25,,machine-assisted
 meta.description,"Chess.com-style game review powered by Stockfish running locally in your browser. Accuracy, move classifications, engine lines and opening detection.","Stockfish ਦੁਆਰਾ ਸੰਚਾਲਿਤ chess.com-ਸ਼ੈਲੀ ਦੀ ਖੇਡ ਸਮੀਖਿਆ, ਜੋ ਤੁਹਾਡੇ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਹੀ ਸਥਾਨਕ ਤੌਰ ਤੇ ਚੱਲਦੀ ਹੈ। ਸ਼ੁੱਧਤਾ, ਚਾਲ ਵਰਗੀਕਰਨ, ਇੰਜਣ ਲਾਈਨਾਂ ਅਤੇ ਓਪਨਿੰਗ ਪਛਾਣ।",Browser tab title and search/social description,,,machine-assisted
 meta.title,Chess Review — Stockfish Game Analysis,ਸ਼ਤਰੰਜ ਸਮੀਖਿਆ — Stockfish ਖੇਡ ਵਿਸ਼ਲੇਸ਼ਣ,Browser tab title and search/social description,54,,machine-assisted
-moves.bestWas,Best was {best},ਸਭ ਤੋਂ ਵਧੀਆ ਚਾਲ {best} ਸੀ,"Move list, coach feedback and retry mode",24,,machine-assisted
-moves.coachFeedback,Coach feedback,ਕੋਚ ਪ੍ਰਤੀਕਿਰਿਆ,"Move list, coach feedback and retry mode",23,,machine-assisted
+moves.deleteConfirm,Delete {san} and every move after it in this variation?,{san} ਅਤੇ ਇਸ ਵੇਰੀਏਸ਼ਨ ਵਿੱਚ ਉਸ ਤੋਂ ਬਾਅਦ ਦੀਆਂ ਸਾਰੀਆਂ ਚਾਲਾਂ ਮਿਟਾਓ?,"Move list, coach feedback and retry mode",76,,machine-assisted
 moves.deleteTitle,Delete variation,ਵੇਰੀਏਸ਼ਨ ਮਿਟਾਓ,"Move list, coach feedback and retry mode",25,,machine-assisted
 moves.deleteVariation,Delete variation starting with {san},{san} ਤੋਂ ਸ਼ੁਰੂ ਹੋਣ ਵਾਲਾ ਵੇਰੀਏਸ਼ਨ ਮਿਟਾਓ,"Move list, coach feedback and retry mode",51,,machine-assisted
-moves.moveHeading,Move {move}{sep} {san},ਚਾਲ {move}{sep} {san},"Move list, coach feedback and retry mode",33,,machine-assisted
-moves.moveHeadingClass,Move {move}{sep} {san} · {label},ਚਾਲ {move}{sep} {san} · {label},"Move list, coach feedback and retry mode",46,,machine-assisted
 moves.movesLabel,Moves,ਚਾਲਾਂ,"Move list, coach feedback and retry mode",11,,machine-assisted
-moves.nextCriticalMoment,Next critical moment,ਅਗਲਾ ਮਹੱਤਵਪੂਰਨ ਪਲ,"Move list, coach feedback and retry mode",30,,machine-assisted
 moves.noMovesYet,No moves yet.,ਅਜੇ ਕੋਈ ਚਾਲ ਨਹੀਂ।,"Move list, coach feedback and retry mode",21,,machine-assisted
 moves.promoteTitle,Promote to main line,ਮੁੱਖ ਲਾਈਨ ਵਿੱਚ ਵਧਾਓ,"Move list, coach feedback and retry mode",30,,machine-assisted
 moves.promoteVariation,Promote variation starting with {san},{san} ਤੋਂ ਸ਼ੁਰੂ ਹੋਣ ਵਾਲੇ ਵੇਰੀਏਸ਼ਨ ਨੂੰ ਵਧਾਓ,"Move list, coach feedback and retry mode",53,,machine-assisted
-moves.retry,Retry,ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ,"Move list, coach feedback and retry mode",11,,machine-assisted
-moves.selectMoveFeedback,Select a move to see feedback.,ਪ੍ਰਤੀਕਿਰਿਆ ਵੇਖਣ ਲਈ ਕੋਈ ਚਾਲ ਚੁਣੋ।,"Move list, coach feedback and retry mode",43,,machine-assisted
-moves.showBestMove,Show best move,ਸਭ ਤੋਂ ਵਧੀਆ ਚਾਲ ਦਿਖਾਓ,"Move list, coach feedback and retry mode",23,,machine-assisted
 moves.timeSpent,Time spent: {time},ਲੱਗਾ ਸਮਾਂ: {time},"Move list, coach feedback and retry mode",28,,machine-assisted
 moves.timeTrouble,Time trouble,ਸਮੇਂ ਦਾ ਦਬਾਅ,"Move list, coach feedback and retry mode",20,,machine-assisted
 moves.timeTroubleTitle,Time trouble: under 30 seconds (or 10% of the base time) left,ਸਮੇਂ ਦਾ ਦਬਾਅ: 30 ਸਕਿੰਟ ਤੋਂ ਘੱਟ (ਜਾਂ ਆਧਾਰ ਸਮੇਂ ਦਾ 10%) ਬਚਿਆ ਹੈ,"Move list, coach feedback and retry mode",84,,machine-assisted
@@ -352,7 +342,6 @@ review.analysisStopped,Analysis stopped.,ਵਿਸ਼ਲੇਸ਼ਣ ਰੋਕ �
 review.analyzedAtDepthAvg,Analyzed at depth {depth} (avg),ਡੂੰਘਾਈ {depth} (ਔਸਤ) ’ਤੇ ਵਿਸ਼ਲੇਸ਼ਣ ਕੀਤਾ ਗਿਆ,Review screen header and progress,45,,machine-assisted
 review.analyzingEta,Move {done} of {total} — classifications appear as I go. · ~{eta} left,{total} ਵਿੱਚੋਂ ਚਾਲ {done} — ਵਰਗੀਕਰਨ ਨਾਲੋ-ਨਾਲ ਦਿਖਦੇ ਜਾਣਗੇ। · ~{eta} ਬਾਕੀ,Review screen header and progress,95,,machine-assisted
 review.analyzingGame,Analyzing your game…,ਤੁਹਾਡੀ ਖੇਡ ਦਾ ਵਿਸ਼ਲੇਸ਼ਣ ਹੋ ਰਿਹਾ ਹੈ…,Review screen header and progress,30,,machine-assisted
-review.analyzingMove,Analyzing move {done} / {total},ਚਾਲ {done} / {total} ਦਾ ਵਿਸ਼ਲੇਸ਼ਣ ਹੋ ਰਿਹਾ ਹੈ,Review screen header and progress,45,,machine-assisted
 review.analyzingProgress,Move {done} of {total} — classifications appear as I go.,{total} ਵਿੱਚੋਂ ਚਾਲ {done} — ਵਰਗੀਕਰਨ ਨਾਲੋ-ਨਾਲ ਦਿਖਦੇ ਜਾਣਗੇ।,Review screen header and progress,77,,machine-assisted
 review.annotatedDownloaded,Annotated PGN downloaded,ਟਿੱਪਣੀ ਸਹਿਤ PGN ਡਾਊਨਲੋਡ ਹੋ ਗਿਆ,Review screen header and progress,36,,machine-assisted
 review.backToGame,Back to game,ਖੇਡ ਤੇ ਵਾਪਸ ਜਾਓ,Review screen header and progress,20,,machine-assisted
@@ -370,20 +359,13 @@ review.couldNotStart,Could not start the review,ਸਮੀਖਿਆ ਸ਼ੁਰ�
 review.deeperResult,Deeper analysis (depth {depth}),ਡੂੰਘਾ ਵਿਸ਼ਲੇਸ਼ਣ (ਡੂੰਘਾਈ {depth}),Review screen header and progress,45,,machine-assisted
 review.details,Analysis details,ਵਿਸ਼ਲੇਸ਼ਣ ਦੇ ਵੇਰਵੇ,Review screen header and progress,25,,machine-assisted
 review.downloadPgn,Download PGN,PGN ਡਾਊਨਲੋਡ ਕਰੋ,Review screen header and progress,20,,machine-assisted
-review.engineBadge,{name} · depth {depth} · {mode},{name} · ਡੂੰਘਾਈ {depth} · {mode},Review screen header and progress,45,,machine-assisted
-review.engineBadgeDegraded,Engine: {mode},ਇੰਜਣ: {mode},Review screen header and progress,23,,machine-assisted
 review.engineCacheCleared,Engine cache cleared,ਇੰਜਣ ਕੈਸ਼ ਸਾਫ਼ ਹੋ ਗਿਆ,Review screen header and progress,30,,machine-assisted
-review.engineDegradedTitle,"This browser cannot run the multi-threaded engine (cross-origin isolation unavailable), so analysis uses a single-threaded build.","ਇਹ ਬ੍ਰਾਊਜ਼ਰ ਮਲਟੀ-ਥ੍ਰੈਡ ਇੰਜਣ ਨਹੀਂ ਚਲਾ ਸਕਦਾ (ਕਰਾਸ-ਓਰਿਜਿਨ ਆਈਸੋਲੇਸ਼ਨ ਉਪਲਬਧ ਨਹੀਂ), ਇਸ ਲਈ ਵਿਸ਼ਲੇਸ਼ਣ ਸਿੰਗਲ-ਥ੍ਰੈਡ ਬਿਲਡ ਵਰਤਦਾ ਹੈ।",Review screen header and progress,,,machine-assisted
 review.engineDownloadCancelled,Engine download cancelled.,ਇੰਜਣ ਦਾ ਡਾਊਨਲੋਡ ਰੱਦ ਕੀਤਾ ਗਿਆ।,Review screen header and progress,38,,machine-assisted
 review.engineDownloading,Downloading the chess engine ({size}): {pct}%. It runs on your device and is kept for next time.,ਸ਼ਤਰੰਜ ਇੰਜਣ ਡਾਊਨਲੋਡ ਹੋ ਰਿਹਾ ਹੈ ({size}): {pct}%। ਇਹ ਤੁਹਾਡੇ ਡੀਵਾਈਸ ਉੱਤੇ ਚੱਲਦਾ ਹੈ ਅਤੇ ਅਗਲੀ ਵਾਰ ਲਈ ਸੰਭਾਲਿਆ ਜਾਂਦਾ ਹੈ।,Review screen header and progress,129,,machine-assisted
 review.engineExplanation,Engine explanation,ਇੰਜਣ ਵਿਆਖਿਆ,Review screen header and progress,28,,machine-assisted
 review.engineFailedToLoad,Engine failed to load: {error},ਇੰਜਣ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕਿਆ: {error},Review screen header and progress,43,,machine-assisted
 review.engineFooter,{name}{version} · {build}{file} · {size} WASM · analysis ran locally in your browser,{name}{version} · {build}{file} · {size} WASM · ਵਿਸ਼ਲੇਸ਼ਣ ਤੁਹਾਡੇ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਸਥਾਨਕ ਤੌਰ ਤੇ ਚੱਲਿਆ,Review screen header and progress,114,,machine-assisted
 review.engineFooterNoSize,{name}{version} · {build}{file} · analysis ran locally in your browser,{name}{version} · {build}{file} · ਵਿਸ਼ਲੇਸ਼ਣ ਤੁਹਾਡੇ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਸਥਾਨਕ ਤੌਰ ਤੇ ਚੱਲਿਆ,Review screen header and progress,95,,machine-assisted
-review.engineModeLite,lite single-thread mode,ਲਾਈਟ ਸਿੰਗਲ-ਥ੍ਰੈਡ ਮੋਡ,Review screen header and progress,34,,machine-assisted
-review.engineModeMulti,multi-thread,ਮਲਟੀ-ਥ੍ਰੈਡ,Review screen header and progress,20,,machine-assisted
-review.engineModeSingle,single-thread mode,ਸਿੰਗਲ-ਥ੍ਰੈਡ ਮੋਡ,Review screen header and progress,28,,machine-assisted
-review.engineNameDepth,{name} · depth {depth},{name} · ਡੂੰਘਾਈ {depth},Review screen header and progress,33,,machine-assisted
 review.engineSection,Engine,ਇੰਜਣ,Review screen header and progress,12,,machine-assisted
 review.explain,Explain,ਸਮਝਾਓ,Review screen header and progress,14,,machine-assisted
 review.exploring,You are trying your own moves.,ਤੁਸੀਂ ਆਪਣੀਆਂ ਚਾਲਾਂ ਅਜ਼ਮਾ ਰਹੇ ਹੋ।,Review screen header and progress,43,,machine-assisted
@@ -496,10 +478,10 @@ settings.lightMode,Light mode,ਹਲਕਾ ਮੋਡ,Settings drawer,17,,machine
 settings.linesHelp,How many of the best moves the engine shows. More lines take longer.,ਇੰਜਣ ਸਭ ਤੋਂ ਵਧੀਆ ਚਾਲਾਂ ਵਿੱਚੋਂ ਕਿੰਨੀਆਂ ਦਿਖਾਵੇ। ਵੱਧ ਲਾਈਨਾਂ ਵਿੱਚ ਵੱਧ ਸਮਾਂ ਲੱਗਦਾ ਹੈ।,Settings drawer,93,,machine-assisted
 settings.linesLabel,"Number of engine lines, 1 to 5","ਇੰਜਣ ਲਾਈਨਾਂ ਦੀ ਗਿਣਤੀ, 1 ਤੋਂ 5",Settings drawer,43,,machine-assisted
 settings.linesMultiPv,Lines (MultiPV),ਲਾਈਨਾਂ (MultiPV),Settings drawer,24,,machine-assisted
-settings.machineAssisted,Machine-assisted translation,ਮਸ਼ੀਨ-ਸਹਾਇਤਾ ਪ੍ਰਾਪਤ ਅਨੁਵਾਦ,Settings drawer,41,,machine-assisted
 settings.machineAssistedShort,machine-assisted,ਮਸ਼ੀਨ-ਸਹਾਇਤਾ ਪ੍ਰਾਪਤ,Settings drawer,25,,machine-assisted
 settings.parallelWorkers,Parallel workers,ਸਮਾਂਤਰ ਵਰਕਰ,Settings drawer,25,,machine-assisted
 settings.parallelWorkersHelp,Analyzes several positions at the same time. Uses more memory.,ਇੱਕੋ ਸਮੇਂ ਕਈ ਸਥਿਤੀਆਂ ਦਾ ਵਿਸ਼ਲੇਸ਼ਣ ਕਰਦਾ ਹੈ। ਵੱਧ ਮੈਮੋਰੀ ਲੈਂਦਾ ਹੈ।,Settings drawer,85,,machine-assisted
+settings.persistentRefused,The browser did not allow it. Browsers often allow it for a site that is installed or visited regularly.,ਬ੍ਰਾਊਜ਼ਰ ਨੇ ਇਸਦੀ ਇਜਾਜ਼ਤ ਨਹੀਂ ਦਿੱਤੀ। ਇੰਸਟਾਲ ਕੀਤੀ ਜਾਂ ਵਾਰ-ਵਾਰ ਖੋਲ੍ਹੀ ਜਾਣ ਵਾਲੀ ਸਾਈਟ ਨੂੰ ਬ੍ਰਾਊਜ਼ਰ ਅਕਸਰ ਇਜਾਜ਼ਤ ਦਿੰਦੇ ਹਨ।,Settings drawer,,,machine-assisted
 settings.pieceSet,Piece set,ਮੋਹਰਾ ਸੈੱਟ,Settings drawer,16,,machine-assisted
 settings.pieceSetName,Piece set {name},ਮੋਹਰਾ ਸੈੱਟ {name},Settings drawer,25,,machine-assisted
 settings.sounds,Sounds,ਆਵਾਜ਼ਾਂ,Settings drawer,12,,machine-assisted
@@ -538,7 +520,6 @@ settingsPage.blindfoldMode,Blindfold mode,ਬਲਾਈਂਡਫ਼ੋਲਡ ਮ�
 settingsPage.boardOptions,Board options,ਬੋਰਡ ਵਿਕਲਪ,Section: settingsPage,21,,machine-assisted
 settingsPage.categoryFilterLabel,Filter by category,ਸ਼੍ਰੇਣੀ ਅਨੁਸਾਰ ਫਿਲਟਰ ਕਰੋ,Section: settingsPage,28,,machine-assisted
 settingsPage.createPreset,Create preset,ਪ੍ਰੀਸੈੱਟ ਬਣਾਓ,Section: settingsPage,21,,machine-assisted
-settingsPage.curatedPresets,Curated presets,ਚੁਣੇ ਹੋਏ ਪ੍ਰੀਸੈੱਟ,Section: settingsPage,24,,machine-assisted
 settingsPage.customColorLabel,Color,ਰੰਗ,Section: settingsPage,11,,machine-assisted
 settingsPage.customEditorTitle,Customize,ਅਨੁਕੂਲਿਤ ਕਰੋ,Section: settingsPage,16,,machine-assisted
 settingsPage.deletePreset,Delete,ਮਿਟਾਓ,Section: settingsPage,12,,machine-assisted
@@ -597,7 +578,6 @@ settingsPage.resetHelp,"Language, favorites and your own presets are kept.","ਭ
 settingsPage.resetNotice,Default settings are filled in. Press Save to keep them or Cancel to go back.,"ਡਿਫ਼ੌਲਟ ਸੈਟਿੰਗਾਂ ਭਰ ਦਿੱਤੀਆਂ ਗਈਆਂ ਹਨ। ਰੱਖਣ ਲਈ ਸੰਭਾਲੋ ਦਬਾਓ, ਵਾਪਸ ਜਾਣ ਲਈ ਰੱਦ ਕਰੋ।",Section: settingsPage,105,,machine-assisted
 settingsPage.samplePresets,Sample presets,ਨਮੂਨਾ ਪ੍ਰੀਸੈੱਟ,Section: settingsPage,23,,machine-assisted
 settingsPage.save,Save,ਸੰਭਾਲੋ,Section: settingsPage,10,,machine-assisted
-settingsPage.saveCurrentAsPreset,Save current as preset,ਮੌਜੂਦਾ ਨੂੰ ਪ੍ਰੀਸੈੱਟ ਵਜੋਂ ਸੰਭਾਲੋ,Section: settingsPage,33,,machine-assisted
 settingsPage.saved,Settings saved.,ਸੈਟਿੰਗਾਂ ਸੰਭਾਲੀਆਂ ਗਈਆਂ।,Section: settingsPage,24,,machine-assisted
 settingsPage.scrimLabel,Readability overlay,ਪੜ੍ਹਨਯੋਗਤਾ ਓਵਰਲੇ,Section: settingsPage,29,,machine-assisted
 settingsPage.searchLabel,Search settings,ਸੈਟਿੰਗਾਂ ਖੋਜੋ,Section: settingsPage,24,,machine-assisted
@@ -605,7 +585,8 @@ settingsPage.searchNoResults,No settings match your search.,ਤੁਹਾਡੀ �
 settingsPage.searchPlaceholder,Search settings…,ਸੈਟਿੰਗਾਂ ਖੋਜੋ…,Section: settingsPage,25,,machine-assisted
 settingsPage.searchThemes,Search themes…,ਥੀਮ ਖੋਜੋ…,Section: settingsPage,23,,machine-assisted
 settingsPage.searchThemesLabel,Search themes,ਥੀਮ ਖੋਜੋ,Section: settingsPage,21,,machine-assisted
-settingsPage.selectedBadge,Selected,ਚੁਣਿਆ ਗਿਆ,Section: settingsPage,15,,machine-assisted
+settingsPage.shortcuts,Keyboard shortcuts,ਕੀਬੋਰਡ ਸ਼ਾਰਟਕੱਟ,Section: settingsPage,28,,machine-assisted
+settingsPage.shortcutsHint,"Keys that act anywhere on the review page, such as F, B, Space and the arrow keys. Turn this off if they get in the way of scrolling, voice control or a screen reader.","ਸਮੀਖਿਆ ਪੰਨੇ ਤੇ ਕਿਤੇ ਵੀ ਕੰਮ ਕਰਨ ਵਾਲੀਆਂ ਕੁੰਜੀਆਂ, ਜਿਵੇਂ F, B, Space ਅਤੇ ਤੀਰ ਕੁੰਜੀਆਂ। ਜੇ ਇਹ ਸਕ੍ਰੋਲ ਕਰਨ, ਆਵਾਜ਼ ਨਾਲ ਕੰਟਰੋਲ ਜਾਂ ਸਕ੍ਰੀਨ ਰੀਡਰ ਵਿੱਚ ਰੁਕਾਵਟ ਪਾਉਣ ਤਾਂ ਇਸਨੂੰ ਬੰਦ ਕਰੋ।",Section: settingsPage,,,machine-assisted
 settingsPage.showAll,Show all {count},ਸਾਰੇ {count} ਦਿਖਾਓ,Section: settingsPage,25,,machine-assisted
 settingsPage.showCoordinates,Show board coordinates,ਬੋਰਡ ਨਿਰਦੇਸ਼ਾਂਕ ਦਿਖਾਓ,Section: settingsPage,33,,machine-assisted
 settingsPage.soundTheme,Sound theme,ਆਵਾਜ਼ ਥੀਮ,Section: settingsPage,19,,machine-assisted
@@ -625,13 +606,12 @@ settingsPage.testSound,Test,ਜਾਂਚ,Section: settingsPage,10,,machine-assis
 settingsPage.title,Settings,ਸੈਟਿੰਗਾਂ,Section: settingsPage,15,,machine-assisted
 settingsPage.unsavedChanges,You have unsaved changes.,ਤੁਹਾਡੇ ਕੋਲ ਅਣਸੰਭਾਲੇ ਬਦਲਾਅ ਹਨ।,Section: settingsPage,37,,machine-assisted
 settingsPage.uploadImage,Choose image…,ਤਸਵੀਰ ਚੁਣੋ…,Section: settingsPage,21,,machine-assisted
-summary.accuracyLabel,Accuracy,ਸ਼ੁੱਧਤਾ,"Review summary panel (accuracy, classifications)",15,,machine-assisted
-summary.accuracyPercent,Accuracy {value} percent,ਸ਼ੁੱਧਤਾ {value} ਪ੍ਰਤੀਸ਼ਤ,"Review summary panel (accuracy, classifications)",36,,machine-assisted
-summary.accuracyUnavailable,Accuracy unavailable,ਸ਼ੁੱਧਤਾ ਉਪਲਬਧ ਨਹੀਂ,"Review summary panel (accuracy, classifications)",30,,machine-assisted
 summary.acpl,Avg. centipawn loss,ਔਸਤ ਸੈਂਟੀਪਾਓਨ ਨੁਕਸਾਨ,"Review summary panel (accuracy, classifications)",29,,machine-assisted
 summary.bestStreak,Best-move streak,ਸਰਵੋਤਮ-ਚਾਲ ਲੜੀ,"Review summary panel (accuracy, classifications)",25,,machine-assisted
 summary.biggestSwing,Biggest eval swing,ਸਭ ਤੋਂ ਵੱਡਾ ਮੁਲਾਂਕਣ ਬਦਲਾਅ,"Review summary panel (accuracy, classifications)",28,,machine-assisted
 summary.classificationSummary,Move classification summary,ਚਾਲ ਵਰਗੀਕਰਨ ਸਾਰ,"Review summary panel (accuracy, classifications)",40,,machine-assisted
+summary.clearFilter,Show all moves,ਸਾਰੀਆਂ ਚਾਲਾਂ ਦਿਖਾਓ,"Review summary panel (accuracy, classifications)",23,,machine-assisted
+summary.countsRow,"{label}: {white} {whiteCount}, {black} {blackCount}","{label}: {white} {whiteCount}, {black} {blackCount}","Review summary panel (accuracy, classifications)",71,,machine-assisted
 summary.eplBarJump,Move {move} {san}: expected points lost {epl}. Jump to this move.,ਚਾਲ {move} {san}: ਗੁਆਏ ਉਮੀਦ ਅੰਕ {epl}। ਇਸ ਚਾਲ ਤੇ ਜਾਓ।,"Review summary panel (accuracy, classifications)",89,,machine-assisted
 summary.eplBarLabel,Move {move} {san}: expected points lost {epl},ਚਾਲ {move} {san}: ਗੁਆਏ ਉਮੀਦ ਅੰਕ {epl},"Review summary panel (accuracy, classifications)",63,,machine-assisted
 summary.eplBars,EPL bars,EPL ਪੱਟੀਆਂ,"Review summary panel (accuracy, classifications)",15,,machine-assisted
@@ -640,14 +620,8 @@ summary.eplPerMove,Expected points lost per move,ਪ੍ਰਤੀ ਚਾਲ ਗ�
 summary.filtering,Filtering: {label} — click the row again to clear.,ਫ਼ਿਲਟਰ: {label} — ਸਾਫ਼ ਕਰਨ ਲਈ ਕਤਾਰ ਤੇ ਫਿਰ ਕਲਿੱਕ ਕਰੋ।,"Review summary panel (accuracy, classifications)",69,,machine-assisted
 summary.gameStatistics,Game statistics,ਖੇਡ ਅੰਕੜੇ,"Review summary panel (accuracy, classifications)",24,,machine-assisted
 summary.jumpToSwing,"Jump to {name}'s biggest eval swing: move {move}, {san}","{name} ਦੇ ਸਭ ਤੋਂ ਵੱਡੇ ਮੁਲਾਂਕਣ ਬਦਲਾਅ ਤੇ ਜਾਓ: ਚਾਲ {move}, {san}","Review summary panel (accuracy, classifications)",76,,machine-assisted
-summary.keyMoments,Key moments,ਮਹੱਤਵਪੂਰਨ ਪਲ,"Review summary panel (accuracy, classifications)",19,,machine-assisted
-summary.leftBookAtMove,Left book at move {move},ਚਾਲ {move} ਤੇ ਕਿਤਾਬ ਛੁੱਟੀ,"Review summary panel (accuracy, classifications)",36,,machine-assisted
 summary.moveCountsTable,{white} versus {black} move counts,{white} ਵਿਰੁੱਧ {black} ਚਾਲ ਗਿਣਤੀ,"Review summary panel (accuracy, classifications)",49,,machine-assisted
 summary.nextClassMove,Next {label} move,ਅਗਲੀ {label} ਚਾਲ,"Review summary panel (accuracy, classifications)",27,,machine-assisted
-summary.noCriticalMoments,No critical moments.,ਕੋਈ ਮਹੱਤਵਪੂਰਨ ਪਲ ਨਹੀਂ।,"Review summary panel (accuracy, classifications)",30,,machine-assisted
-summary.notEnoughMoves,Not enough moves,ਕਾਫ਼ੀ ਚਾਲਾਂ ਨਹੀਂ,"Review summary panel (accuracy, classifications)",25,,machine-assisted
-summary.opening,Opening,ਓਪਨਿੰਗ,"Review summary panel (accuracy, classifications)",14,,machine-assisted
-summary.performanceTitle,Rough single-game band from accuracy and average centipawn loss — not a rating.,ਸ਼ੁੱਧਤਾ ਅਤੇ ਔਸਤ ਸੈਂਟੀਪਾਓਨ ਨੁਕਸਾਨ ਤੋਂ ਮੋਟਾ ਇੱਕ-ਖੇਡ ਅਨੁਮਾਨ — ਇਹ ਰੇਟਿੰਗ ਨਹੀਂ ਹੈ।,"Review summary panel (accuracy, classifications)",107,,machine-assisted
 summary.previousClassMove,Previous {label} move,ਪਿਛਲੀ {label} ਚਾਲ,"Review summary panel (accuracy, classifications)",32,,machine-assisted
 summary.statistics,Statistics,ਅੰਕੜੇ,"Review summary panel (accuracy, classifications)",17,,machine-assisted
 summary.timeByPhase,Time by phase,ਪੜਾਅ ਅਨੁਸਾਰ ਸਮਾਂ,"Review summary panel (accuracy, classifications)",21,,machine-assisted
@@ -679,7 +653,6 @@ termination.bannerUnfinished,Game not finished,ਖੇਡ ਖ਼ਤਮ ਨਹੀ�
 termination.chess960Body,"This is a Chess960 (Fischer Random) game. Castling in Chess960 follows different rules, and this app cannot analyze it correctly as standard chess, so the game has not been analyzed rather than risk wrong results.","ਇਹ Chess960 (ਫਿਸ਼ਰ ਰੈਂਡਮ) ਖੇਡ ਹੈ। Chess960 ਵਿੱਚ ਕੈਸਲਿੰਗ ਦੇ ਨਿਯਮ ਵੱਖਰੇ ਹੁੰਦੇ ਹਨ, ਅਤੇ ਇਹ ਐਪ ਇਸਨੂੰ ਮਿਆਰੀ ਸ਼ਤਰੰਜ ਵਜੋਂ ਸਹੀ ਢੰਗ ਨਾਲ ਵਿਸ਼ਲੇਸ਼ਣ ਨਹੀਂ ਕਰ ਸਕਦੀ, ਇਸ ਲਈ ਗਲਤ ਨਤੀਜਿਆਂ ਦੇ ਜੋਖਮ ਦੀ ਬਜਾਏ ਖੇਡ ਦਾ ਵਿਸ਼ਲੇਸ਼ਣ ਨਹੀਂ ਕੀਤਾ ਗਿਆ ਹੈ।",Game-ending banners,,,machine-assisted
 termination.chess960Label,Chess960,Chess960,Game-ending banners,15,,machine-assisted
 termination.chess960Title,Chess960 is not supported yet,Chess960 ਅਜੇ ਸਮਰਥਿਤ ਨਹੀਂ ਹੈ,Game-ending banners,42,,machine-assisted
-termination.finalResult,Final result: {result},ਅੰਤਿਮ ਨਤੀਜਾ: {result},Game-ending banners,33,,machine-assisted
 termination.parseErrorBody.one,"The move ""{san}"" is not legal in that position, so only the first move could be read. You can analyze the valid part of the game.","ਚਾਲ ""{san}"" ਉਸ ਸਥਿਤੀ ਵਿੱਚ ਵੈਧ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ ਸਿਰਫ਼ ਪਹਿਲੀ ਚਾਲ ਹੀ ਪੜ੍ਹੀ ਜਾ ਸਕੀ। ਤੁਸੀਂ ਖੇਡ ਦੇ ਵੈਧ ਹਿੱਸੇ ਦਾ ਵਿਸ਼ਲੇਸ਼ਣ ਕਰ ਸਕਦੇ ਹੋ।","Game-ending banners — plural form ""one""",,,machine-assisted
 termination.parseErrorBody.other,"The move ""{san}"" is not legal in that position, so only the first {count} moves could be read. You can analyze the valid part of the game.","ਚਾਲ ""{san}"" ਉਸ ਸਥਿਤੀ ਵਿੱਚ ਵੈਧ ਨਹੀਂ ਹੈ, ਇਸ ਲਈ ਸਿਰਫ਼ ਪਹਿਲੀਆਂ {count} ਚਾਲਾਂ ਹੀ ਪੜ੍ਹੀਆਂ ਜਾ ਸਕੀਆਂ। ਤੁਸੀਂ ਖੇਡ ਦੇ ਵੈਧ ਹਿੱਸੇ ਦਾ ਵਿਸ਼ਲੇਸ਼ਣ ਕਰ ਸਕਦੇ ਹੋ।","Game-ending banners — plural form ""other""",,,machine-assisted
 termination.parseErrorTitle,This PGN stopped at ply {ply},ਇਹ PGN ਪਲਾਈ {ply} ਉੱਤੇ ਰੁਕ ਗਿਆ,Game-ending banners,42,,machine-assisted

@@ -51,7 +51,7 @@ export default function EngineLines({
 
   return (
     <section className="rounded-base bg-panel p-3" aria-label={t('engine.engineLinesLabel')}>
-      <div className="mb-2 flex items-center gap-2 text-xs text-muted" aria-live="polite">
+      <div className="mb-2 flex items-center gap-2 text-xs text-muted">
         {thinking ? (
           <>
             <span className="relative flex h-2 w-2">

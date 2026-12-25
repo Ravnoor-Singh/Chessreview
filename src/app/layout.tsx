@@ -10,16 +10,26 @@ import LocaleSync from '@/i18n/LocaleSync';
 // Files: official Inter 4.001 via @fontsource-variable/inter (SIL OFL 1.1 —
 // see src/assets/fonts/LICENSE and LICENSES.md).
 const inter = localFont({
-  src: [
-    { path: '../assets/fonts/inter-latin-wght-normal.woff2', weight: '100 900', style: 'normal' },
-    {
-      path: '../assets/fonts/inter-latin-ext-wght-normal.woff2',
-      weight: '100 900',
-      style: 'normal',
-    },
-  ],
+  src: '../assets/fonts/inter-latin-wght-normal.woff2',
+  weight: '100 900',
   display: 'swap',
   variable: '--font-inter',
+});
+// Only loaded for a page that shows one of these letters (a player called Čeček).
+const interExt = localFont({
+  src: '../assets/fonts/inter-latin-ext-wght-normal.woff2',
+  weight: '100 900',
+  display: 'swap',
+  variable: '--font-inter-ext',
+  preload: false,
+  adjustFontFallback: false,
+  declarations: [
+    {
+      prop: 'unicode-range',
+      value:
+        'U+0100-0130, U+0132-0151, U+0154-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF',
+    },
+  ],
 });
 
 export const metadata: Metadata = {
@@ -54,7 +64,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className={inter.variable}>
+      <body className={`${inter.variable} ${interExt.variable}`}>
         {children}
         <PwaManager />
         <BackgroundLayer />

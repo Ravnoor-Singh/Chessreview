@@ -38,6 +38,7 @@ body {
   background: var(--bg-page);
   color: var(--text);
   font-family:
+    var(--font-inter-ext),
     var(--font-inter),
     Inter,
     'Noto Sans Devanagari Variable',

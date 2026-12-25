@@ -220,6 +220,7 @@ export default function PresetsPanel({ draft, patch, hover }: DraftProps): React
                 <Button
                   variant="secondary"
                   size="sm"
+                  aria-label={`${t('settingsPage.renamePreset')}: ${preset.name}`}
                   onClick={() => {
                     setEditingId(preset.id);
                     setEditingName(preset.name);
@@ -230,18 +231,25 @@ export default function PresetsPanel({ draft, patch, hover }: DraftProps): React
                 <Button
                   variant="secondary"
                   size="sm"
+                  aria-label={`${t('settingsPage.duplicatePreset')}: ${preset.name}`}
                   onClick={() =>
                     patch({ userPresets: duplicateUserPreset(draft.userPresets, preset.id) })
                   }
                 >
                   {t('settingsPage.duplicatePreset')}
                 </Button>
-                <Button variant="secondary" size="sm" onClick={() => handleExport(preset)}>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  aria-label={`${t('settingsPage.exportPreset')}: ${preset.name}`}
+                  onClick={() => handleExport(preset)}
+                >
                   {t('settingsPage.exportPreset')}
                 </Button>
                 <Button
                   variant="secondary"
                   size="sm"
+                  aria-label={`${t('settingsPage.deletePreset')}: ${preset.name}`}
                   onClick={() =>
                     patch({ userPresets: removeUserPreset(draft.userPresets, preset.id) })
                   }

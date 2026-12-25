@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useAnalysisStore } from '@/store/analysisStore';
 import { useGameStore } from '@/store/gameStore';
+import { ANALYSIS_VERSION } from '@/lib/constants';
 import { buildReview } from './fixture';
 import type { GameReview } from '@/lib/types';
 
@@ -175,7 +176,18 @@ describe('review page engine loading', () => {
   it('switching to a saved review ends a running analysis', async () => {
     open({ pgn: '1. e4 e5 *' });
     await waitFor(() => expect(useGameStore.getState().analyzing).toBe(true));
-    h.review = buildReview(['e4', 'e5']);
+    const saved = buildReview(['e4', 'e5']);
+    h.review = {
+      ...saved,
+      pgn: useGameStore.getState().parsed!.pgn,
+      engine: {
+        ...saved.engine,
+        multiPv: 5,
+        depth: 22,
+        profile: 'balanced',
+        version: ANALYSIS_VERSION,
+      },
+    };
     fireEvent.click(screen.getByRole('button', { name: 'Cancel analysis' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Try again' }));
     useGameStore.getState().setAnalyzing(true); // still running when the saved one opens

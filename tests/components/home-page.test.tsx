@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import HomePage from '@/app/page';
 import { getReview, listReviews, saveReview, deleteReview } from '@/engine/cache';
 import { SAMPLE_PGN } from '@/lib/sampleGame';
@@ -41,6 +41,36 @@ describe('recent reviews', () => {
     expect(await screen.findByRole('button', { name: /^Anna vs Ben/ })).toBeInTheDocument();
     expect(await getReview(review.id)).toEqual(review);
     expect(screen.queryByText(/^Deleted/)).toBeNull();
+  });
+});
+
+describe('when the browser storage fails', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('keeps the offer to undo until the review is really back', async () => {
+    const review = buildReview(['e4']);
+    await saveReview(review);
+    render(<HomePage />);
+    fireEvent.click(await screen.findByRole('button', { name: /^Delete review/ }));
+    const undo = await screen.findByRole('button', { name: 'Undo' });
+    const put = vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError');
+    });
+    fireEvent.click(undo);
+    expect(await screen.findByText(/could not change the saved data/)).toBeInTheDocument();
+    put.mockRestore();
+    fireEvent.click(button('Undo'));
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull());
+    expect(await getReview(review.id)).toEqual(review);
+  });
+
+  it('does not say that there are no reviews when they cannot be read', async () => {
+    vi.spyOn(IDBObjectStore.prototype, 'getAll').mockImplementation(() => {
+      throw new Error('damaged');
+    });
+    render(<HomePage />);
+    expect(await screen.findByText(/could not be read/)).toBeInTheDocument();
+    expect(screen.queryByText(/^No reviews yet/)).toBeNull();
   });
 });
 

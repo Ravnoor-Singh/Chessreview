@@ -48,7 +48,6 @@ function renderDrawer(engineBuild: 'auto' | 'multi' | 'single' | 'lite' = 'auto'
       onClose={() => undefined}
       settings={{ ...DEFAULT_SETTINGS, engineBuild }}
       onChange={() => undefined}
-      onClearCache={() => undefined}
     />,
   );
 }

@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { CoordinatesMode, SettingsState } from '@/components/ui/SettingsDrawer';
+import { CLASSIFICATION_PROFILES, type ClassificationProfileName } from '@/lib/constants';
 import { normalizePieceSet } from '@/lib/pieces';
 import { detectBrowserLocale, isLocale } from '@/i18n';
 import { isBoardId } from '@/themes/boards';
@@ -33,6 +34,7 @@ export const DEFAULT_SETTINGS: SettingsState = {
   soundThemeId: 'standard',
   animationStyleId: 'slide',
   highlightStyle: 'solid',
+  shortcuts: true,
   moveHintStyle: 'dots',
   favorites: [],
   userPresets: [],
@@ -54,6 +56,14 @@ export const SETTINGS_SCHEMA_VERSION = 2;
 
 /** Cap on stored user presets so a runaway import loop cannot bloat storage. */
 const MAX_USER_PRESETS = 100;
+
+const CHOICES = {
+  theme: ['dark', 'light'],
+  coordinates: ['inside', 'outside', 'off'],
+  depth: ['quick', 'standard', 'deep'],
+  engineBuild: ['auto', 'multi', 'single', 'lite'],
+  classification: Object.keys(CLASSIFICATION_PROFILES) as ClassificationProfileName[],
+} satisfies { [K in keyof SettingsState]?: SettingsState[K][] };
 
 type PersistedSettings = Partial<SettingsState> & {
   /** Pre-Prompt-7 boolean coordinates flag, migrated to `coordinates`. */
@@ -82,6 +92,13 @@ export function migrateSettings(persisted: PersistedSettings | undefined): Setti
     merged.coordinates = raw.showCoordinates ? 'inside' : 'off';
   }
   delete (merged as PersistedSettings).showCoordinates;
+  for (const key of Object.keys(DEFAULT_SETTINGS) as (keyof SettingsState)[]) {
+    const known: unknown[] | undefined = CHOICES[key as keyof typeof CHOICES];
+    const usable = known
+      ? known.includes(merged[key])
+      : typeof merged[key] === typeof DEFAULT_SETTINGS[key];
+    if (!usable) Object.assign(merged, { [key]: DEFAULT_SETTINGS[key] });
+  }
   // Locale (Prompt 10): a valid stored locale wins; an unknown value
   // falls back to English; with NO persisted blob at all (first run) the
   // browser language is mapped (hi*/pa*/es* -> that locale, else en).

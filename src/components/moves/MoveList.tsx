@@ -4,7 +4,7 @@ import { useMessages } from '@/i18n/useMessages';
 import { reasonText } from '@/i18n/helpers';
 
 import { memo, useEffect, useRef, useState, type RefObject } from 'react';
-import { formatEval } from '@/lib/format';
+import { formatEval, moveNumberOf } from '@/lib/format';
 import { formatSpentTime, isTimeTrouble } from '@/lib/clocks';
 import type { MoveClass, PlyAnalysis } from '@/lib/types';
 import { ClassBadge } from '@/components/board/SquareBadge';
@@ -61,9 +61,8 @@ const MoveCell = memo(function MoveCell({
       aria-setsize={total}
       aria-posinset={ply.ply}
       className={`flex w-full items-center gap-1 rounded px-2 py-1.5 text-left text-sm transition-opacity ${
-        active ? 'bg-hover font-bold text-ink' : 'text-ink hover:bg-hover/60'
-      }`}
-      style={{ opacity: dimmed ? 0.3 : 1 }}
+        active ? 'bg-hover font-bold' : 'hover:bg-hover/60'
+      } ${dimmed ? 'text-muted' : 'text-ink'}`}
     >
       <span className="min-w-0 flex-1 truncate">{ply.san}</span>
       {ply.timeSpentMs !== undefined && (
@@ -91,7 +90,7 @@ const MoveCell = memo(function MoveCell({
       )}
       {ply.classification && (
         <span
-          className="shrink-0"
+          className={`shrink-0 ${dimmed ? 'opacity-30' : ''}`}
           title={
             ply.reason
               ? t('moves.whyLabel', { text: reasonText(locale, ply.reason) ?? ply.reason })
@@ -131,8 +130,10 @@ export default function MoveList({
       : MOVE_ROW_HEIGHT,
   );
 
-  // plies[0] is the start position; move i (1-based): white = plies[2i-1], black = plies[2i].
-  const moveCount = Math.ceil(Math.max(0, plies.length - 1) / 2);
+  // plies[0] is the start position. When Black moves first, the first row has no white move.
+  const skip = plies[1]?.color === 'b' ? 1 : 0;
+  const firstNo = plies[1] ? moveNumberOf(plies[1]) : 1;
+  const moveCount = plies.length > 1 ? Math.ceil((plies.length - 1 + skip) / 2) : 0;
   const virtualized = moveCount > VIRTUALIZE_AFTER_ROWS;
 
   // Keep the active move visible by scrolling ONLY this list's own container.
@@ -144,7 +145,7 @@ export default function MoveList({
     if (virtualized) {
       // The active row may not be mounted: scroll by row arithmetic.
       if (currentPly < 1) return;
-      const rowIdx = Math.floor((currentPly - 1) / 2);
+      const rowIdx = Math.floor((currentPly - 1 + skip) / 2);
       const rowTop = rowIdx * rowHeight;
       const viewTop = box.scrollTop;
       const viewBottom = viewTop + box.clientHeight;
@@ -163,7 +164,7 @@ export default function MoveList({
     const target = elTop - box.clientHeight / 2 + el.clientHeight / 2;
     if (typeof box.scrollTo === 'function') box.scrollTo({ top: Math.max(0, target) });
     else box.scrollTop = Math.max(0, target);
-  }, [currentPly, virtualized, rowHeight]);
+  }, [currentPly, virtualized, rowHeight, skip]);
 
   useEffect(() => {
     const box = containerRef.current;
@@ -173,11 +174,11 @@ export default function MoveList({
   }, [virtualized, plies.length]);
 
   const allRows = Array.from({ length: moveCount }, (_, idx) => {
-    const moveNo = idx + 1;
+    const white = 2 * idx + 1 - skip;
     return {
-      moveNo,
-      white: plies[2 * moveNo - 1] as PlyAnalysis | undefined,
-      black: plies[2 * moveNo] as PlyAnalysis | undefined,
+      moveNo: firstNo + idx,
+      white: (white > 0 ? plies[white] : undefined) as PlyAnalysis | undefined,
+      black: plies[white + 1] as PlyAnalysis | undefined,
     };
   });
 

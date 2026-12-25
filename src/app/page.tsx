@@ -33,7 +33,6 @@ import type { ImportedGameSummary } from '@/lib/types';
 import { DEPTH_PRESETS, MAX_PGN_MB } from '@/lib/constants';
 import { SAMPLE_PGN } from '@/lib/sampleGame';
 import { setPendingReview } from '@/lib/startReview';
-import { clearPositionCache } from '@/engine/cache';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import type { AnalysisDepth } from '@/lib/types';
@@ -561,9 +560,6 @@ export default function HomePage() {
           onClose={() => setSettingsOpen(false)}
           settings={settings}
           onChange={updateSettings}
-          onClearCache={() => {
-            void clearPositionCache();
-          }}
         />
       )}
     </div>

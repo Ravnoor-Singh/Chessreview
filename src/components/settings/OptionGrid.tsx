@@ -125,7 +125,7 @@ export function OptionCard({
       <button
         type="button"
         aria-pressed={favorite === true}
-        aria-label={favoriteLabel ?? label}
+        aria-label={favoriteLabel ? `${label}: ${favoriteLabel}` : label}
         title={favoriteLabel ?? label}
         onClick={onToggleFavorite}
         className="group/star absolute left-0 top-0 grid h-9 w-9 place-items-center"

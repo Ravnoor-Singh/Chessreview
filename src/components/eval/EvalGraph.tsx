@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CLASS_STYLE } from '@/lib/constants';
 import type { MoveClass, PlyAnalysis } from '@/lib/types';
-import { formatEval } from '@/lib/format';
+import { formatEval, moveNumberOf } from '@/lib/format';
 import { useMessages } from '@/i18n/useMessages';
 import { classificationLabel } from '@/i18n/helpers';
 import { t as translate, type Locale } from '@/i18n';
@@ -62,7 +62,7 @@ function clampPct(v: number): number {
 
 function moveLabel(ply: PlyAnalysis, index: number, locale: Locale): string {
   if (index === 0 || ply.ply === 0) return translate(locale, 'engine.start');
-  const moveNo = Math.ceil(ply.ply / 2);
+  const moveNo = moveNumberOf(ply);
   const mover: 'w' | 'b' = ply.color ?? (ply.ply % 2 === 1 ? 'w' : 'b');
   const san = ply.san ?? '';
   return mover === 'w' ? `${moveNo}. ${san}` : `${moveNo}… ${san}`;
@@ -311,15 +311,13 @@ export function EvalGraph({
           {'  '}
           <span>{formatEval(hoverPly.evalWhiteCp, hoverPly.mate)}</span>
           {hoverClassLabel && (
-            <span
-              className="ml-1.5 rounded-sm px-1 py-px text-xs font-semibold"
-              style={{
-                backgroundColor:
-                  hoverPly.classification !== undefined
-                    ? (CLASS_STYLE[hoverPly.classification]?.color ?? '#666')
-                    : '#666',
-              }}
-            >
+            <span className="ml-1.5 font-semibold">
+              {hoverPly.classification && (
+                <span
+                  className="mr-1 inline-block h-2 w-2 rounded-full"
+                  style={{ backgroundColor: CLASS_STYLE[hoverPly.classification]?.color }}
+                />
+              )}
               {hoverClassLabel}
             </span>
           )}

@@ -3,7 +3,7 @@
 // estimate, persistent-storage requests, and clearing the downloaded
 // engine files. The collecting logic takes injectable dependencies so it
 // is unit-testable without a real Cache Storage / IndexedDB.
-import { engineSwCacheName, isEngineCacheName, ENGINE_VERSION } from './swCore.mjs';
+import { isEngineCacheName } from './swCore.mjs';
 import { clearPositionCache, clearReviews, getCacheStats, getReviewStats } from '@/engine/cache';
 import { clearCustomBackgroundImage } from '@/themes/customBackground';
 
@@ -163,11 +163,6 @@ export async function deleteEverything(): Promise<void> {
     clearCustomBackgroundImage(),
     ...names.map((name) => caches.delete(name)),
   ]);
-}
-
-/** The cache the SW would use for the current engine version (for tests/UI copy). */
-export function currentEngineSwCacheName(): string {
-  return engineSwCacheName(ENGINE_VERSION);
 }
 
 /**

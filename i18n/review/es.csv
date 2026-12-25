@@ -26,10 +26,7 @@ common.backHome,Back to home,Volver al inicio,Shared labels used across screens,
 common.black,Black,Negras,Shared labels used across screens,11,,machine-assisted
 common.blackLower,black,negras,Shared labels used across screens,11,,machine-assisted
 common.cancel,Cancel,Cancelar,Shared labels used across screens,12,,machine-assisted
-common.close,Close,Cerrar,Shared labels used across screens,11,,machine-assisted
-common.closeDialog,Close dialog,Cerrar diálogo,Shared labels used across screens,20,,machine-assisted
 common.closeSettings,Close settings,Cerrar ajustes,Shared labels used across screens,23,,machine-assisted
-common.ellipsis,…,…,Shared labels used across screens,6,,machine-assisted
 common.errorBody,"Your saved reviews are still on this device. Try again, or go back to the home page.",Tus revisiones guardadas siguen en este dispositivo. Inténtalo de nuevo o vuelve al inicio.,Shared labels used across screens,114,,machine-assisted
 common.errorTitle,Something went wrong,Algo salió mal,Shared labels used across screens,30,,machine-assisted
 common.notFoundBody,The link may be old or mistyped.,Puede que el enlace sea antiguo o esté mal escrito.,Shared labels used across screens,46,,machine-assisted
@@ -93,6 +90,9 @@ engine.noMoves,No moves,Sin jugadas,"Engine status, eval bar/graph, engine lines
 engine.playLine,Play line,Jugar línea,"Engine status, eval bar/graph, engine lines",16,,machine-assisted
 engine.previewThrough,Preview through {san},Vista previa hasta {san},"Engine status, eval bar/graph, engine lines",32,,machine-assisted
 engine.promoteTo,Promote to {piece},Promocionar a {piece},"Engine status, eval bar/graph, engine lines",28,,machine-assisted
+engine.squareInCheck,"{label}, in check","{label}, en jaque","Engine status, eval bar/graph, engine lines",27,,machine-assisted
+engine.squareLegalMove,"{label}, legal move","{label}, jugada legal","Engine status, eval bar/graph, engine lines",29,,machine-assisted
+engine.squareSelected,"{label}, selected","{label}, seleccionada","Engine status, eval bar/graph, engine lines",27,,machine-assisted
 engine.squareWithPiece,"{square}, {color} {piece}","{square}, {piece} de {color}","Engine status, eval bar/graph, engine lines",37,,machine-assisted
 engine.start,Start,Inicio,"Engine status, eval bar/graph, engine lines",11,,machine-assisted
 engine.thinkingDepth,Thinking · depth {depth},Pensando · profundidad {depth},"Engine status, eval bar/graph, engine lines",36,,machine-assisted
@@ -113,11 +113,8 @@ errors.chesscomGamePrivate,That chess.com game is private.,Esa partida de chess.
 errors.chesscomNetwork,Could not reach chess.com. Check your connection.,No se pudo contactar con chess.com. Comprueba tu conexión.,Error messages,68,,machine-assisted
 errors.chesscomNoMoves,Chess.com returned no moves for that game.,Chess.com no devolvió jugadas para esa partida.,Error messages,59,,machine-assisted
 errors.chesscomRateLimited,Chess.com is rate-limiting. Try again shortly.,Chess.com está limitando las solicitudes. Inténtalo de nuevo en breve.,Error messages,64,,machine-assisted
-errors.chesscomSearchEmpty,"That player has no public archived games in the last 12 months. Check the username, or paste the PGN instead.",Este jugador no tiene partidas públicas archivadas en los últimos 12 meses. Comprueba el usuario o pega el PGN.,Error messages,,,machine-assisted
-errors.chesscomSearchNotFound,"That game was not found in this player's last 12 monthly archives. It may be older than 12 months or private. Try the other player's username, or paste the PGN instead.",Esa partida no se encontró en los últimos 12 archivos mensuales de este jugador. Puede ser más antigua de 12 meses o privada. Prueba con el usuario del otro jugador o pega el PGN.,Error messages,,,machine-assisted
 errors.chesscomUnexpected,Unexpected response from chess.com.,Respuesta inesperada de chess.com.,Error messages,50,,machine-assisted
 errors.chesscomUserNotFound,"Chess.com user ""{username}"" not found.","Usuario de Chess.com ""{username}"" no encontrado.",Error messages,54,,machine-assisted
-errors.couldNotLoadPieceArtwork,Could not load piece artwork ({set}/{key}).,No se pudo cargar el gráfico de la pieza ({set}/{key}).,Error messages,60,,machine-assisted
 errors.decodeMoveList,Could not decode chess.com move list,No se pudo decodificar la lista de jugadas de chess.com,Error messages,51,,machine-assisted
 errors.engineFailedToLoad,Engine failed to load,El motor no se pudo cargar,Error messages,32,,machine-assisted
 errors.engineIntegrityFailed,"Engine integrity check failed for {file}: expected SHA-256 {expected}, got {actual}. The download looks corrupted — check your connection and reload the page.","La comprobación de integridad del motor falló para {file}: SHA-256 esperado {expected}, obtenido {actual}. La descarga parece dañada: comprueba tu conexión y recarga la página.",Error messages,,,machine-assisted
@@ -138,6 +135,9 @@ errors.pgnNoGames,Failed to parse PGN: no games found,No se pudo analizar el PGN
 errors.pgnTruncated,"PGN stopped at ply {ply}: ""{san}"" is not a legal move in that position","El PGN se detuvo en la media jugada {ply}: ""{san}"" no es una jugada legal en esa posición",Error messages,95,,machine-assisted
 errors.rateLimited,Too many import requests. Try again in a moment.,Demasiadas solicitudes de importación. Inténtalo de nuevo en un momento.,Error messages,67,,machine-assisted
 errors.responseTooLarge,The game server sent back too much data to import safely.,El servidor de partidas devolvió demasiados datos para importar de forma segura.,Error messages,79,,machine-assisted
+errors.reviewNotSaved,This browser could not save this review. It is gone once you leave this page.,Este navegador no pudo guardar esta revisión. Se perderá al salir de esta página.,Error messages,105,,machine-assisted
+errors.savedDataUnchanged,The browser could not change the saved data. Try again.,El navegador no pudo cambiar los datos guardados. Inténtalo de nuevo.,Error messages,76,,machine-assisted
+errors.savedDataUnreadable,Your saved reviews could not be read. They may still be on this device: reload the page to try again.,No se pudieron leer tus revisiones guardadas. Puede que sigan en este dispositivo: recarga la página para intentarlo de nuevo.,Error messages,,,machine-assisted
 errors.unsupportedVariant,This is a {variant} game. Only standard chess can be reviewed.,Esta es una partida de {variant}. Solo se puede revisar el ajedrez estándar.,Error messages,85,,machine-assisted
 errors.upstreamTimeout,The game server took too long to respond. Try again shortly.,El servidor de partidas tardó demasiado en responder. Inténtalo de nuevo en breve.,Error messages,82,,machine-assisted
 feedback.bestLine,Best line: {line}.,Mejor línea: {line}.,Coach feedback sentences,28,,machine-assisted
@@ -146,7 +146,6 @@ feedback.bestWasEval,Best was {best} ({eval}).,La mejor era {best} ({eval}).,Coa
 feedback.bookKnown,A well-known theoretical move.,Una jugada teórica muy conocida.,Coach feedback sentences,43,,machine-assisted
 feedback.bookNamed,This is the {name}.,Apertura: {name}.,Coach feedback sentences,29,,machine-assisted
 feedback.bookNamedEco,This is the {name} ({eco}).,Apertura: {name} ({eco}).,Coach feedback sentences,40,,machine-assisted
-feedback.classifiedAs,{san} is classified as {label}.,{san} se clasifica como {label}.,Coach feedback sentences,45,,machine-assisted
 feedback.engineEval,Engine evaluation: {eval}.,Evaluación del motor: {eval}.,Coach feedback sentences,38,,machine-assisted
 feedback.forcedOnly,It was the only legal move in the position.,Era la única jugada legal en la posición.,Coach feedback sentences,60,,machine-assisted
 feedback.headlineBest,{san} is the best move.,{san} es la mejor jugada.,Coach feedback sentences,34,,machine-assisted
@@ -205,7 +204,6 @@ input.archiveSearchFailed,"Archive search step failed: {message} Next: check you
 input.archiveSearchNotFound,"Archive search finished: this game was not found in the last 12 months of archives for ""{username}"". It may be older than 12 months, private, or played under a different username. Try the other player's username, or paste the PGN instead.","Búsqueda en archivos terminada: esta partida no se encontró en los últimos 12 meses de archivos de ""{username}"". Puede ser más antigua de 12 meses, privada o jugada con otro usuario. Prueba con el usuario del otro jugador o pega el PGN.",Home page: game input (PGN/FEN/link/image tabs),,,machine-assisted
 input.chesscomFallbackBody,"Open the game on chess.com, choose Share → PGN, copy the PGN text, then paste it in the PGN tab — the review works exactly the same.","Abre la partida en chess.com, elige Compartir → PGN, copia el texto PGN y pégalo en la pestaña PGN: la revisión funciona exactamente igual.",Home page: game input (PGN/FEN/link/image tabs),,,machine-assisted
 input.chesscomFallbackTitle,Chess.com link import is unavailable,La importación por enlace de Chess.com no está disponible,Home page: game input (PGN/FEN/link/image tabs),51,,machine-assisted
-input.chesscomImportFailed,Chess.com import failed.,La importación de Chess.com falló.,Home page: game input (PGN/FEN/link/image tabs),36,,machine-assisted
 input.chesscomUsernameBody,"Enter the chess.com username of one of the two players. We'll search that player's public monthly archives — newest first, up to 12 months back — for this game, using only the official chess.com public API.","Introduce el nombre de usuario de chess.com de uno de los dos jugadores. Buscaremos esta partida en los archivos mensuales públicos de ese jugador — del más reciente hacia atrás, hasta 12 meses — usando solo la API pública oficial de chess.com.",Home page: game input (PGN/FEN/link/image tabs),,,machine-assisted
 input.chesscomUsernameLabel,Chess.com username,Usuario de Chess.com,Home page: game input (PGN/FEN/link/image tabs),28,,machine-assisted
 input.chesscomUsernamePlaceholder,e.g. hikaru,"p. ej., hikaru",Home page: game input (PGN/FEN/link/image tabs),19,,machine-assisted
@@ -248,7 +246,6 @@ input.inputMethodLabel,Game input method,Método de entrada de partida,Home page
 input.invalidFen,Invalid FEN,FEN no válido,Home page: game input (PGN/FEN/link/image tabs),19,,machine-assisted
 input.lichessFallbackBody,"Try again, or open the game on Lichess, copy its PGN from the ""Share & export"" tab under the board, and paste it in the PGN tab.","Inténtalo de nuevo, o abre la partida en Lichess, copia su PGN desde la pestaña ""Share & export"" bajo el tablero y pégalo en la pestaña PGN.",Home page: game input (PGN/FEN/link/image tabs),,,machine-assisted
 input.lichessFallbackTitle,Import from Lichess did not work,La importación de Lichess no funcionó,Home page: game input (PGN/FEN/link/image tabs),46,,machine-assisted
-input.lichessImportFailed,Lichess import failed.,La importación de Lichess falló.,Home page: game input (PGN/FEN/link/image tabs),33,,machine-assisted
 input.linkHintLong,"Accepted: a chess.com game link (chess.com/game/live/… or /game/daily/…), a Lichess game link (lichess.org/…), or just a Chess.com / Lichess username to browse recent games.","Aceptado: un enlace de partida de chess.com (chess.com/game/live/… o /game/daily/…), un enlace de partida de Lichess (lichess.org/…) o solo un nombre de usuario de Chess.com / Lichess para explorar partidas recientes.",Home page: game input (PGN/FEN/link/image tabs),,,machine-assisted
 input.linkHintShort,"Works with chess.com game links (live/daily), chess.com usernames, and Lichess game links.","Funciona con enlaces de partida de chess.com (en vivo/diarias), nombres de usuario de chess.com y enlaces de partida de Lichess.",Home page: game input (PGN/FEN/link/image tabs),121,,machine-assisted
 input.linkLabel,Game link or username,Enlace de partida o usuario,Home page: game input (PGN/FEN/link/image tabs),32,,machine-assisted
@@ -300,20 +297,13 @@ input.unrecognizedInput,"Could not recognize that input. Paste a chess.com or Li
 input.uploadPgn,Upload .pgn file,Subir archivo .pgn,Home page: game input (PGN/FEN/link/image tabs),25,,machine-assisted
 meta.description,"Chess.com-style game review powered by Stockfish running locally in your browser. Accuracy, move classifications, engine lines and opening detection.","Revisión de partidas al estilo de chess.com con Stockfish ejecutándose localmente en tu navegador. Precisión, clasificación de jugadas, líneas del motor y detección de aperturas.",Browser tab title and search/social description,,,machine-assisted
 meta.title,Chess Review — Stockfish Game Analysis,Revisión de Partidas — Análisis con Stockfish,Browser tab title and search/social description,54,,machine-assisted
-moves.bestWas,Best was {best},La mejor era {best},"Move list, coach feedback and retry mode",24,,machine-assisted
-moves.coachFeedback,Coach feedback,Comentarios del entrenador,"Move list, coach feedback and retry mode",23,,machine-assisted
+moves.deleteConfirm,Delete {san} and every move after it in this variation?,¿Eliminar {san} y todas las jugadas posteriores de esta variante?,"Move list, coach feedback and retry mode",76,,machine-assisted
 moves.deleteTitle,Delete variation,Eliminar variante,"Move list, coach feedback and retry mode",25,,machine-assisted
 moves.deleteVariation,Delete variation starting with {san},Eliminar la variante que empieza con {san},"Move list, coach feedback and retry mode",51,,machine-assisted
-moves.moveHeading,Move {move}{sep} {san},Jugada {move}{sep} {san},"Move list, coach feedback and retry mode",33,,machine-assisted
-moves.moveHeadingClass,Move {move}{sep} {san} · {label},Jugada {move}{sep} {san} · {label},"Move list, coach feedback and retry mode",46,,machine-assisted
 moves.movesLabel,Moves,Jugadas,"Move list, coach feedback and retry mode",11,,machine-assisted
-moves.nextCriticalMoment,Next critical moment,Siguiente momento crítico,"Move list, coach feedback and retry mode",30,,machine-assisted
 moves.noMovesYet,No moves yet.,Aún no hay jugadas.,"Move list, coach feedback and retry mode",21,,machine-assisted
 moves.promoteTitle,Promote to main line,Promover a línea principal,"Move list, coach feedback and retry mode",30,,machine-assisted
 moves.promoteVariation,Promote variation starting with {san},Promover la variante que empieza con {san},"Move list, coach feedback and retry mode",53,,machine-assisted
-moves.retry,Retry,Reintentar,"Move list, coach feedback and retry mode",11,,machine-assisted
-moves.selectMoveFeedback,Select a move to see feedback.,Selecciona una jugada para ver comentarios.,"Move list, coach feedback and retry mode",43,,machine-assisted
-moves.showBestMove,Show best move,Mostrar mejor jugada,"Move list, coach feedback and retry mode",23,,machine-assisted
 moves.timeSpent,Time spent: {time},Tiempo empleado: {time},"Move list, coach feedback and retry mode",28,,machine-assisted
 moves.timeTrouble,Time trouble,Apuro de tiempo,"Move list, coach feedback and retry mode",20,,machine-assisted
 moves.timeTroubleTitle,Time trouble: under 30 seconds (or 10% of the base time) left,Apuro de tiempo: quedan menos de 30 segundos (o el 10 % del tiempo base),"Move list, coach feedback and retry mode",84,,machine-assisted
@@ -352,7 +342,6 @@ review.analysisStopped,Analysis stopped.,Análisis detenido.,Review screen heade
 review.analyzedAtDepthAvg,Analyzed at depth {depth} (avg),Analizado a profundidad {depth} (media),Review screen header and progress,45,,machine-assisted
 review.analyzingEta,Move {done} of {total} — classifications appear as I go. · ~{eta} left,Jugada {done} de {total}: las clasificaciones aparecen sobre la marcha. · quedan ~{eta},Review screen header and progress,95,,machine-assisted
 review.analyzingGame,Analyzing your game…,Analizando tu partida…,Review screen header and progress,30,,machine-assisted
-review.analyzingMove,Analyzing move {done} / {total},Analizando jugada {done} / {total},Review screen header and progress,45,,machine-assisted
 review.analyzingProgress,Move {done} of {total} — classifications appear as I go.,Jugada {done} de {total}: las clasificaciones aparecen sobre la marcha.,Review screen header and progress,77,,machine-assisted
 review.annotatedDownloaded,Annotated PGN downloaded,PGN anotado descargado,Review screen header and progress,36,,machine-assisted
 review.backToGame,Back to game,Volver a la partida,Review screen header and progress,20,,machine-assisted
@@ -370,20 +359,13 @@ review.couldNotStart,Could not start the review,No se pudo iniciar la revisión,
 review.deeperResult,Deeper analysis (depth {depth}),Análisis más profundo (profundidad {depth}),Review screen header and progress,45,,machine-assisted
 review.details,Analysis details,Detalles del análisis,Review screen header and progress,25,,machine-assisted
 review.downloadPgn,Download PGN,Descargar PGN,Review screen header and progress,20,,machine-assisted
-review.engineBadge,{name} · depth {depth} · {mode},{name} · profundidad {depth} · {mode},Review screen header and progress,45,,machine-assisted
-review.engineBadgeDegraded,Engine: {mode},Motor: {mode},Review screen header and progress,23,,machine-assisted
 review.engineCacheCleared,Engine cache cleared,Caché del motor borrada,Review screen header and progress,30,,machine-assisted
-review.engineDegradedTitle,"This browser cannot run the multi-threaded engine (cross-origin isolation unavailable), so analysis uses a single-threaded build.","Este navegador no puede ejecutar el motor multihilo (aislamiento de origen cruzado no disponible), así que el análisis usa una versión de un solo hilo.",Review screen header and progress,,,machine-assisted
 review.engineDownloadCancelled,Engine download cancelled.,Descarga del motor cancelada.,Review screen header and progress,38,,machine-assisted
 review.engineDownloading,Downloading the chess engine ({size}): {pct}%. It runs on your device and is kept for next time.,Descargando el motor de ajedrez ({size}): {pct}%. Funciona en tu dispositivo y se guarda para la próxima vez.,Review screen header and progress,129,,machine-assisted
 review.engineExplanation,Engine explanation,Explicación del motor,Review screen header and progress,28,,machine-assisted
 review.engineFailedToLoad,Engine failed to load: {error},El motor no se pudo cargar: {error},Review screen header and progress,43,,machine-assisted
 review.engineFooter,{name}{version} · {build}{file} · {size} WASM · analysis ran locally in your browser,{name}{version} · {build}{file} · {size} WASM · el análisis se ejecutó localmente en tu navegador,Review screen header and progress,114,,machine-assisted
 review.engineFooterNoSize,{name}{version} · {build}{file} · analysis ran locally in your browser,{name}{version} · {build}{file} · el análisis se ejecutó localmente en tu navegador,Review screen header and progress,95,,machine-assisted
-review.engineModeLite,lite single-thread mode,modo lite de un solo hilo,Review screen header and progress,34,,machine-assisted
-review.engineModeMulti,multi-thread,multihilo,Review screen header and progress,20,,machine-assisted
-review.engineModeSingle,single-thread mode,modo de un solo hilo,Review screen header and progress,28,,machine-assisted
-review.engineNameDepth,{name} · depth {depth},{name} · profundidad {depth},Review screen header and progress,33,,machine-assisted
 review.engineSection,Engine,Motor,Review screen header and progress,12,,machine-assisted
 review.explain,Explain,Explicar,Review screen header and progress,14,,machine-assisted
 review.exploring,You are trying your own moves.,Estás probando tus propias jugadas.,Review screen header and progress,43,,machine-assisted
@@ -496,10 +478,10 @@ settings.lightMode,Light mode,Modo claro,Settings drawer,17,,machine-assisted
 settings.linesHelp,How many of the best moves the engine shows. More lines take longer.,Cuántas de las mejores jugadas muestra el motor. Más líneas tardan más.,Settings drawer,93,,machine-assisted
 settings.linesLabel,"Number of engine lines, 1 to 5","Número de líneas del motor, de 1 a 5",Settings drawer,43,,machine-assisted
 settings.linesMultiPv,Lines (MultiPV),Líneas (MultiPV),Settings drawer,24,,machine-assisted
-settings.machineAssisted,Machine-assisted translation,Traducción automática asistida,Settings drawer,41,,machine-assisted
 settings.machineAssistedShort,machine-assisted,traducción automática,Settings drawer,25,,machine-assisted
 settings.parallelWorkers,Parallel workers,Procesos en paralelo,Settings drawer,25,,machine-assisted
 settings.parallelWorkersHelp,Analyzes several positions at the same time. Uses more memory.,Analiza varias posiciones a la vez. Usa más memoria.,Settings drawer,85,,machine-assisted
+settings.persistentRefused,The browser did not allow it. Browsers often allow it for a site that is installed or visited regularly.,El navegador no lo permitió. Suele permitirlo para un sitio instalado o visitado con frecuencia.,Settings drawer,,,machine-assisted
 settings.pieceSet,Piece set,Juego de piezas,Settings drawer,16,,machine-assisted
 settings.pieceSetName,Piece set {name},Juego de piezas {name},Settings drawer,25,,machine-assisted
 settings.sounds,Sounds,Sonidos,Settings drawer,12,,machine-assisted
@@ -538,7 +520,6 @@ settingsPage.blindfoldMode,Blindfold mode,Modo a ciegas,Section: settingsPage,23
 settingsPage.boardOptions,Board options,Opciones del tablero,Section: settingsPage,21,,machine-assisted
 settingsPage.categoryFilterLabel,Filter by category,Filtrar por categoría,Section: settingsPage,28,,machine-assisted
 settingsPage.createPreset,Create preset,Crear preajuste,Section: settingsPage,21,,machine-assisted
-settingsPage.curatedPresets,Curated presets,Preajustes seleccionados,Section: settingsPage,24,,machine-assisted
 settingsPage.customColorLabel,Color,Color,Section: settingsPage,11,,machine-assisted
 settingsPage.customEditorTitle,Customize,Personalizar,Section: settingsPage,16,,machine-assisted
 settingsPage.deletePreset,Delete,Eliminar,Section: settingsPage,12,,machine-assisted
@@ -597,7 +578,6 @@ settingsPage.resetHelp,"Language, favorites and your own presets are kept.","Se 
 settingsPage.resetNotice,Default settings are filled in. Press Save to keep them or Cancel to go back.,Se han puesto los valores predeterminados. Pulsa Guardar para conservarlos o Cancelar para volver atrás.,Section: settingsPage,105,,machine-assisted
 settingsPage.samplePresets,Sample presets,Preajustes de ejemplo,Section: settingsPage,23,,machine-assisted
 settingsPage.save,Save,Guardar,Section: settingsPage,10,,machine-assisted
-settingsPage.saveCurrentAsPreset,Save current as preset,Guardar actual como preajuste,Section: settingsPage,33,,machine-assisted
 settingsPage.saved,Settings saved.,Ajustes guardados.,Section: settingsPage,24,,machine-assisted
 settingsPage.scrimLabel,Readability overlay,Capa de legibilidad,Section: settingsPage,29,,machine-assisted
 settingsPage.searchLabel,Search settings,Buscar ajustes,Section: settingsPage,24,,machine-assisted
@@ -605,7 +585,8 @@ settingsPage.searchNoResults,No settings match your search.,Ningún ajuste coinc
 settingsPage.searchPlaceholder,Search settings…,Buscar ajustes…,Section: settingsPage,25,,machine-assisted
 settingsPage.searchThemes,Search themes…,Buscar temas…,Section: settingsPage,23,,machine-assisted
 settingsPage.searchThemesLabel,Search themes,Buscar temas,Section: settingsPage,21,,machine-assisted
-settingsPage.selectedBadge,Selected,Seleccionado,Section: settingsPage,15,,machine-assisted
+settingsPage.shortcuts,Keyboard shortcuts,Atajos de teclado,Section: settingsPage,28,,machine-assisted
+settingsPage.shortcutsHint,"Keys that act anywhere on the review page, such as F, B, Space and the arrow keys. Turn this off if they get in the way of scrolling, voice control or a screen reader.","Teclas que actúan en toda la página de revisión, como F, B, Espacio y las flechas. Desactívalas si estorban al desplazarte, al control por voz o al lector de pantalla.",Section: settingsPage,,,machine-assisted
 settingsPage.showAll,Show all {count},Mostrar los {count},Section: settingsPage,25,,machine-assisted
 settingsPage.showCoordinates,Show board coordinates,Mostrar coordenadas del tablero,Section: settingsPage,33,,machine-assisted
 settingsPage.soundTheme,Sound theme,Tema de sonido,Section: settingsPage,19,,machine-assisted
@@ -625,13 +606,12 @@ settingsPage.testSound,Test,Probar,Section: settingsPage,10,,machine-assisted
 settingsPage.title,Settings,Ajustes,Section: settingsPage,15,,machine-assisted
 settingsPage.unsavedChanges,You have unsaved changes.,Tienes cambios sin guardar.,Section: settingsPage,37,,machine-assisted
 settingsPage.uploadImage,Choose image…,Elegir imagen…,Section: settingsPage,21,,machine-assisted
-summary.accuracyLabel,Accuracy,Precisión,"Review summary panel (accuracy, classifications)",15,,machine-assisted
-summary.accuracyPercent,Accuracy {value} percent,Precisión del {value} por ciento,"Review summary panel (accuracy, classifications)",36,,machine-assisted
-summary.accuracyUnavailable,Accuracy unavailable,Precisión no disponible,"Review summary panel (accuracy, classifications)",30,,machine-assisted
 summary.acpl,Avg. centipawn loss,Pérdida media en centipeones,"Review summary panel (accuracy, classifications)",29,,machine-assisted
 summary.bestStreak,Best-move streak,Racha de mejores jugadas,"Review summary panel (accuracy, classifications)",25,,machine-assisted
 summary.biggestSwing,Biggest eval swing,Mayor cambio de evaluación,"Review summary panel (accuracy, classifications)",28,,machine-assisted
 summary.classificationSummary,Move classification summary,Resumen de clasificación de jugadas,"Review summary panel (accuracy, classifications)",40,,machine-assisted
+summary.clearFilter,Show all moves,Mostrar todas las jugadas,"Review summary panel (accuracy, classifications)",23,,machine-assisted
+summary.countsRow,"{label}: {white} {whiteCount}, {black} {blackCount}","{label}: {white} {whiteCount}, {black} {blackCount}","Review summary panel (accuracy, classifications)",71,,machine-assisted
 summary.eplBarJump,Move {move} {san}: expected points lost {epl}. Jump to this move.,Jugada {move} {san}: puntos esperados perdidos {epl}. Ir a esta jugada.,"Review summary panel (accuracy, classifications)",89,,machine-assisted
 summary.eplBarLabel,Move {move} {san}: expected points lost {epl},Jugada {move} {san}: puntos esperados perdidos {epl},"Review summary panel (accuracy, classifications)",63,,machine-assisted
 summary.eplBars,EPL bars,Barras de PPE,"Review summary panel (accuracy, classifications)",15,,machine-assisted
@@ -640,14 +620,8 @@ summary.eplPerMove,Expected points lost per move,Puntos esperados perdidos por j
 summary.filtering,Filtering: {label} — click the row again to clear.,Filtro: {label}. Haz clic de nuevo en la fila para quitarlo.,"Review summary panel (accuracy, classifications)",69,,machine-assisted
 summary.gameStatistics,Game statistics,Estadísticas de la partida,"Review summary panel (accuracy, classifications)",24,,machine-assisted
 summary.jumpToSwing,"Jump to {name}'s biggest eval swing: move {move}, {san}","Ir al mayor cambio de evaluación de {name}: jugada {move}, {san}","Review summary panel (accuracy, classifications)",76,,machine-assisted
-summary.keyMoments,Key moments,Momentos clave,"Review summary panel (accuracy, classifications)",19,,machine-assisted
-summary.leftBookAtMove,Left book at move {move},Salió del libro en la jugada {move},"Review summary panel (accuracy, classifications)",36,,machine-assisted
 summary.moveCountsTable,{white} versus {black} move counts,Recuento de jugadas de {white} contra {black},"Review summary panel (accuracy, classifications)",49,,machine-assisted
 summary.nextClassMove,Next {label} move,Jugada {label} siguiente,"Review summary panel (accuracy, classifications)",27,,machine-assisted
-summary.noCriticalMoments,No critical moments.,Sin momentos críticos.,"Review summary panel (accuracy, classifications)",30,,machine-assisted
-summary.notEnoughMoves,Not enough moves,Jugadas insuficientes,"Review summary panel (accuracy, classifications)",25,,machine-assisted
-summary.opening,Opening,Apertura,"Review summary panel (accuracy, classifications)",14,,machine-assisted
-summary.performanceTitle,Rough single-game band from accuracy and average centipawn loss — not a rating.,Banda aproximada de una sola partida a partir de la precisión y la pérdida media en centipeones: no es una puntuación Elo.,"Review summary panel (accuracy, classifications)",107,,machine-assisted
 summary.previousClassMove,Previous {label} move,Jugada {label} anterior,"Review summary panel (accuracy, classifications)",32,,machine-assisted
 summary.statistics,Statistics,Estadísticas,"Review summary panel (accuracy, classifications)",17,,machine-assisted
 summary.timeByPhase,Time by phase,Tiempo por fase,"Review summary panel (accuracy, classifications)",21,,machine-assisted
@@ -679,7 +653,6 @@ termination.bannerUnfinished,Game not finished,Partida no terminada,Game-ending 
 termination.chess960Body,"This is a Chess960 (Fischer Random) game. Castling in Chess960 follows different rules, and this app cannot analyze it correctly as standard chess, so the game has not been analyzed rather than risk wrong results.","Esta es una partida de Chess960 (Fischer Random). El enroque en Chess960 sigue reglas diferentes y esta aplicación no puede analizarla correctamente como ajedrez estándar, por lo que la partida no se ha analizado para no arriesgar resultados incorrectos.",Game-ending banners,,,machine-assisted
 termination.chess960Label,Chess960,Chess960,Game-ending banners,15,,machine-assisted
 termination.chess960Title,Chess960 is not supported yet,Chess960 aún no es compatible,Game-ending banners,42,,machine-assisted
-termination.finalResult,Final result: {result},Resultado final: {result},Game-ending banners,33,,machine-assisted
 termination.parseErrorBody.one,"The move ""{san}"" is not legal in that position, so only the first move could be read. You can analyze the valid part of the game.","La jugada ""{san}"" no es legal en esa posición, por lo que solo se pudo leer la primera jugada. Puedes analizar la parte válida de la partida.","Game-ending banners — plural form ""one""",,,machine-assisted
 termination.parseErrorBody.other,"The move ""{san}"" is not legal in that position, so only the first {count} moves could be read. You can analyze the valid part of the game.","La jugada ""{san}"" no es legal en esa posición, por lo que solo se pudieron leer las primeras {count} jugadas. Puedes analizar la parte válida de la partida.","Game-ending banners — plural form ""other""",,,machine-assisted
 termination.parseErrorTitle,This PGN stopped at ply {ply},Este PGN se detuvo en la media jugada {ply},Game-ending banners,42,,machine-assisted

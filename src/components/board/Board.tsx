@@ -544,12 +544,19 @@ export function Board({
   /** Accessible name of a square, identical to its gridcell label. */
   const squareLabel = (square: string): string => {
     const piece = pieceBySquare.get(square);
-    if (!piece) return square;
-    return t('engine.squareWithPiece', {
-      square,
-      color: t(piece.color === 'w' ? 'common.whiteLower' : 'common.blackLower'),
-      piece: PIECE_NAME_KEY[piece.type] ? t(PIECE_NAME_KEY[piece.type]) : piece.type,
-    });
+    let label = square;
+    if (piece) {
+      label = t('engine.squareWithPiece', {
+        square,
+        color: t(piece.color === 'w' ? 'common.whiteLower' : 'common.blackLower'),
+        piece: PIECE_NAME_KEY[piece.type] ? t(PIECE_NAME_KEY[piece.type]) : piece.type,
+      });
+    }
+    // What the colours, the ring and the dots show.
+    if (checkSquare === square) label = t('engine.squareInCheck', { label });
+    if (selected === square) label = t('engine.squareSelected', { label });
+    if (legalTargets.some((m) => m.to === square)) label = t('engine.squareLegalMove', { label });
+    return label;
   };
 
   const handleKeyDown = (e: React.KeyboardEvent): void => {
@@ -589,7 +596,10 @@ export function Board({
         if (candidate) {
           attemptMove(selected, current);
           setKbSquare(current);
-          setKbAnnouncement(t('engine.kbMovePlayed', { san: candidate.san }));
+          // A promotion is not played yet: its dialog speaks for itself.
+          setKbAnnouncement(
+            candidate.promotion ? '' : t('engine.kbMovePlayed', { san: candidate.san }),
+          );
           return;
         }
       }
@@ -623,6 +633,8 @@ export function Board({
 
   /* ---------------- pointer handling ---------------- */
 
+  const touchedPiece = useRef(false);
+
   const pointFromEvent = (e: React.PointerEvent): { x: number; y: number } | null => {
     const el = boardRef.current;
     if (!el) return null;
@@ -645,6 +657,7 @@ export function Board({
   };
 
   const handlePointerDown = (e: React.PointerEvent): void => {
+    touchedPiece.current = false;
     if (pendingPromotion) return;
     if (e.button === 2) {
       e.preventDefault();
@@ -680,6 +693,7 @@ export function Board({
 
     const piece = pieceBySquare.get(square);
     if (piece && piece.color === chess.turn()) {
+      touchedPiece.current = true;
       selectSquare(square);
       const point = pointFromEvent(e);
       const instance = instances.find((inst) => inst.square === square);
@@ -797,14 +811,6 @@ export function Board({
       const rank = orientation === 'w' ? 7 - row : row;
       const square = toSquare(file, rank);
       const isLight = (file + rank) % 2 === 1;
-      const piece = pieceBySquare.get(square);
-      const ariaLabel = piece
-        ? t('engine.squareWithPiece', {
-            square,
-            color: t(piece.color === 'w' ? 'common.whiteLower' : 'common.blackLower'),
-            piece: PIECE_NAME_KEY[piece.type] ? t(PIECE_NAME_KEY[piece.type]) : piece.type,
-          })
-        : square;
       rowCells.push(
         <SquareCell
           key={square}
@@ -824,7 +830,7 @@ export function Board({
           isTarget={targetSquares.has(square)}
           isCaptureTarget={targetSquares.get(square) === true}
           kbFocused={kbActive && kbSquare === square}
-          ariaLabel={ariaLabel}
+          ariaLabel={squareLabel(square)}
           highlightStyle={highlightStyle}
           moveHintStyle={moveHintStyle}
           filterId={theme.filterId}
@@ -857,17 +863,10 @@ export function Board({
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerCancel}
       onContextMenu={(e) => e.preventDefault()}
-      // Keyboard model (Prompt 6): the board is one tab stop when
-      // interactive; arrow keys move the focus square (see
-      // handleKeyDown). The grid semantics live on the squares wrapper.
-      tabIndex={isInteractive ? 0 : undefined}
-      onKeyDown={handleKeyDown}
-      onFocus={() => {
-        setKbActive(true);
-        setKbSquare((prev) => prev ?? selected ?? (orientation === 'w' ? 'e2' : 'e7'));
+      // The review page steps through the game on a swipe; dragging a piece is none.
+      onTouchEnd={(e) => {
+        if (touchedPiece.current) e.stopPropagation();
       }}
-      onBlur={() => setKbActive(false)}
-      aria-describedby={isInteractive ? kbHintId : undefined}
     >
       <style>{BADGE_STYLE}</style>
       <ThemeFilterDefs />
@@ -888,12 +887,22 @@ export function Board({
         aria-label={t('engine.chessBoard')}
         aria-rowcount={8}
         aria-colcount={8}
+        // Keyboard model (Prompt 6): the board is one tab stop when
+        // interactive; arrow keys move the focus square (see handleKeyDown).
+        tabIndex={isInteractive ? 0 : undefined}
+        onKeyDown={handleKeyDown}
+        onFocus={() => {
+          setKbActive(true);
+          setKbSquare((prev) => prev ?? selected ?? (orientation === 'w' ? 'e2' : 'e7'));
+        }}
+        onBlur={() => setKbActive(false)}
+        aria-describedby={isInteractive ? kbHintId : undefined}
       >
         {cells}
       </div>
 
       {/* arrows + user circles (below pieces, above squares) */}
-      <div className="absolute inset-0" style={{ zIndex: 15 }}>
+      <div className="pointer-events-none absolute inset-0" style={{ zIndex: 15 }}>
         <Arrows arrows={allArrows} orientation={orientation} circles={userCircles} />
       </div>
 

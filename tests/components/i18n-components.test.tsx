@@ -46,7 +46,6 @@ describe('i18n component rendering (Prompt 10)', () => {
         onClose={() => undefined}
         settings={{ ...DEFAULT_SETTINGS, locale: 'hi' }}
         onChange={() => undefined}
-        onClearCache={() => undefined}
       />,
     );
     expect(screen.getByRole('dialog', { name: 'सेटिंग्स' })).toBeInTheDocument();
@@ -76,7 +75,6 @@ describe('i18n component rendering (Prompt 10)', () => {
         onClose={() => undefined}
         settings={{ ...DEFAULT_SETTINGS, locale: 'es' }}
         onChange={() => undefined}
-        onClearCache={() => undefined}
       />,
     );
     expect(screen.getByRole('dialog', { name: 'Ajustes' })).toBeInTheDocument();

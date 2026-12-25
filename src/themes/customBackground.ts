@@ -143,13 +143,14 @@ function idbRequest<T>(run: (store: IDBObjectStore) => IDBRequest<T>): Promise<T
       new Promise<T>((resolve, reject) => {
         const tx = db.transaction(IDB_STORE, 'readwrite');
         const req = run(tx.objectStore(IDB_STORE));
-        req.onsuccess = () => {
+        // A request can succeed and its transaction still fail, for example when the disk is full.
+        tx.oncomplete = () => {
           db.close();
           resolve(req.result);
         };
-        req.onerror = () => {
+        tx.onabort = () => {
           db.close();
-          reject(req.error ?? new Error('IndexedDB request failed'));
+          reject(tx.error ?? new Error('IndexedDB request failed'));
         };
       }),
   );

@@ -22,6 +22,8 @@ export default function StorageSection() {
   const [confirmingClear, setConfirmingClear] = useState(false);
   const [persisted, setPersisted] = useState<boolean | null>(null);
 
+  const [refused, setRefused] = useState(false);
+
   const refresh = useCallback(() => {
     void getStorageReport().then((r) => {
       setReport(r);
@@ -48,6 +50,7 @@ export default function StorageSection() {
   const handlePersist = () => {
     void requestPersistentStorage().then((ok) => {
       setPersisted(ok);
+      setRefused(!ok);
       refresh();
     });
   };
@@ -114,6 +117,9 @@ export default function StorageSection() {
           {confirmingClear ? t('settings.confirmClear') : t('settings.clearEngineFiles')}
         </Button>
       </div>
+      <p role="status" className="mt-1.5 text-xs leading-relaxed empty:sr-only">
+        {refused && t('settings.persistentRefused')}
+      </p>
       <p className="mt-1.5 text-xs leading-relaxed text-muted">{t('settings.storageClearHelp')}</p>
     </div>
   );

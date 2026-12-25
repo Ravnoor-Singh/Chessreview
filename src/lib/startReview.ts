@@ -15,12 +15,14 @@ export function setPendingReview(p: PendingReview): void {
   }
 }
 
-export function takePendingReview(): PendingReview | null {
+/** Stays until the next game replaces it, so a reload or a return finds the game again. */
+export function openPendingReview(): (PendingReview & { reopened: boolean }) | null {
   try {
     const raw = sessionStorage.getItem(KEY);
     if (!raw) return null;
-    sessionStorage.removeItem(KEY);
-    return JSON.parse(raw) as PendingReview;
+    const { opened, ...pending } = JSON.parse(raw) as PendingReview & { opened?: true };
+    if (!opened) sessionStorage.setItem(KEY, JSON.stringify({ ...pending, opened: true }));
+    return { ...pending, reopened: !!opened };
   } catch {
     return null;
   }

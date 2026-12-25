@@ -20,19 +20,6 @@ function getAudio(name: SoundName, volume: number): HTMLAudioElement {
   return a;
 }
 
-/** Preload all sounds (call once on first user gesture). */
-export function preloadSounds(): void {
-  (
-    ['move', 'capture', 'check', 'castle', 'promote', 'end', 'illegal', 'start'] as SoundName[]
-  ).forEach((n) => {
-    try {
-      getAudio(n, 0.5).load();
-    } catch {
-      // audio unsupported
-    }
-  });
-}
-
 function playWithTheme(name: SoundName, themeId: string, volume: number): void {
   const def = getSoundThemeDef(themeId);
   if (!def || def.engine === 'none' || volume <= 0) return;

@@ -137,7 +137,8 @@ export default function SettingsPage(): React.JSX.Element {
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') {
-        cancel();
+        if (query) setQuery('');
+        else cancel();
       } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
         save();
@@ -146,7 +147,7 @@ export default function SettingsPage(): React.JSX.Element {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dirty, draft, settings]);
+  }, [dirty, draft, settings, query]);
 
   const searchEntries = useMemo<SearchEntry[]>(() => {
     const entries: SearchEntry[] = [];

@@ -89,6 +89,13 @@ export default function SummaryTable({
               key={cls}
               type="button"
               aria-pressed={active}
+              aria-label={t('summary.countsRow', {
+                label: classificationLabel(locale, cls),
+                white: whiteName,
+                whiteCount: formatNumber(w),
+                black: blackName,
+                blackCount: formatNumber(b),
+              })}
               onClick={() => onSelectClass(active ? null : cls)}
               className={`grid w-full grid-cols-[1fr_3rem_2rem_3rem] items-center border-b border-line/50 px-1 py-[7px] text-left transition-colors last:border-b-0 ${
                 active ? 'bg-hover' : 'hover:bg-hover/50'

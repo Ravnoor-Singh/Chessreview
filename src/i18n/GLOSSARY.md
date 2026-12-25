@@ -33,29 +33,29 @@ through `i18n/review/<locale>.csv` is the expected source of changes).
 
 ## Canonical terms
 
-| Key                          | en           | hi             | es                     | pa              |
-| ---------------------------- | ------------ | -------------- | ---------------------- | --------------- |
-| `classifications.brilliant`  | Brilliant    | शानदार         | Brillante              | ਸ਼ਾਨਦਾਰ         |
-| `classifications.great`      | Great        | बहुत बढ़िया    | Gran jugada            | ਬਹੁਤ ਵਧੀਆ       |
-| `classifications.best`       | Best         | सर्वश्रेष्ठ    | La mejor               | ਸਰਵੋਤਮ          |
-| `classifications.excellent`  | Excellent    | उत्कृष्ट       | Excelente              | ਉੱਤਮ            |
-| `classifications.good`       | Good         | अच्छी          | Buena                  | ਚੰਗੀ            |
-| `classifications.book`       | Book         | किताबी         | De libro               | ਕਿਤਾਬੀ          |
-| `classifications.inaccuracy` | Inaccuracy   | अशुद्धि        | Imprecisión            | ਅਸ਼ੁੱਧੀ         |
-| `classifications.mistake`    | Mistake      | गलती           | Error                  | ਗਲਤੀ            |
-| `classifications.blunder`    | Blunder      | भारी गलती      | Error grave            | ਵੱਡੀ ਗਲਤੀ       |
-| `classifications.miss`       | Miss         | चूक            | Oportunidad perdida    | ਚੂਕ             |
-| `classifications.forced`     | Forced       | मजबूरी         | Forzada                | ਮਜਬੂਰੀ          |
-| `pieces.pawn`                | pawn         | प्यादा         | peón                   | ਪਿਆਦਾ           |
-| `pieces.knight`              | knight       | घोड़ा          | caballo                | ਘੋੜਾ            |
-| `pieces.bishop`              | bishop       | ऊंट            | alfil                  | ਊਠ              |
-| `pieces.rook`                | rook         | हाथी           | torre                  | ਹਾਥੀ            |
-| `pieces.queen`               | queen        | वज़ीर          | dama                   | ਵਜ਼ੀਰ           |
-| `pieces.king`                | king         | राजा           | rey                    | ਰਾਜਾ            |
-| `review.title`               | Game Review  | गेम समीक्षा    | Revisión de la partida | ਖੇਡ ਸਮੀਖਿਆ      |
-| `summary.accuracyLabel`      | Accuracy     | सटीकता         | Precisión              | ਸ਼ੁੱਧਤਾ         |
-| `engine.engineLinesLabel`    | Engine lines | इंजन लाइनें    | Líneas del motor       | ਇੰਜਣ ਲਾਈਨਾਂ     |
-| `moves.retry`                | Retry        | फिर से आज़माएँ | Reintentar             | ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ |
+| Key                          | en              | hi                       | es                     | pa                    |
+| ---------------------------- | --------------- | ------------------------ | ---------------------- | --------------------- |
+| `classifications.brilliant`  | Brilliant       | शानदार                   | Brillante              | ਸ਼ਾਨਦਾਰ               |
+| `classifications.great`      | Great           | बहुत बढ़िया              | Gran jugada            | ਬਹੁਤ ਵਧੀਆ             |
+| `classifications.best`       | Best            | सर्वश्रेष्ठ              | La mejor               | ਸਰਵੋਤਮ                |
+| `classifications.excellent`  | Excellent       | उत्कृष्ट                 | Excelente              | ਉੱਤਮ                  |
+| `classifications.good`       | Good            | अच्छी                    | Buena                  | ਚੰਗੀ                  |
+| `classifications.book`       | Book            | किताबी                   | De libro               | ਕਿਤਾਬੀ                |
+| `classifications.inaccuracy` | Inaccuracy      | अशुद्धि                  | Imprecisión            | ਅਸ਼ੁੱਧੀ               |
+| `classifications.mistake`    | Mistake         | गलती                     | Error                  | ਗਲਤੀ                  |
+| `classifications.blunder`    | Blunder         | भारी गलती                | Error grave            | ਵੱਡੀ ਗਲਤੀ             |
+| `classifications.miss`       | Miss            | चूक                      | Oportunidad perdida    | ਚੂਕ                   |
+| `classifications.forced`     | Forced          | मजबूरी                   | Forzada                | ਮਜਬੂਰੀ                |
+| `pieces.pawn`                | pawn            | प्यादा                   | peón                   | ਪਿਆਦਾ                 |
+| `pieces.knight`              | knight          | घोड़ा                    | caballo                | ਘੋੜਾ                  |
+| `pieces.bishop`              | bishop          | ऊंट                      | alfil                  | ਊਠ                    |
+| `pieces.rook`                | rook            | हाथी                     | torre                  | ਹਾਥੀ                  |
+| `pieces.queen`               | queen           | वज़ीर                    | dama                   | ਵਜ਼ੀਰ                 |
+| `pieces.king`                | king            | राजा                     | rey                    | ਰਾਜਾ                  |
+| `review.title`               | Game Review     | गेम समीक्षा              | Revisión de la partida | ਖੇਡ ਸਮੀਖਿਆ            |
+| `review.accuracy`            | Accuracy        | सटीकता                   | Precisión              | ਸ਼ੁੱਧਤਾ               |
+| `engine.engineLinesLabel`    | Engine lines    | इंजन लाइनें              | Líneas del motor       | ਇੰਜਣ ਲਾਈਨਾਂ           |
+| `review.retryThisMove`       | Retry this move | इस चाल को फिर से आज़माएँ | Reintentar esta jugada | ਇਸ ਚਾਲ ਨੂੰ ਫਿਰ ਅਜ਼ਮਾਓ |
 
 ## Plural audit (Round 2, Prompt 10)
 

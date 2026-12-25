@@ -62,6 +62,19 @@ describe('settings page — Board & Pieces', () => {
     expectChecked('Green', true);
   });
 
+  it('Esc in the search box only clears the search', () => {
+    const { container } = render(<SettingsPage />);
+    const first = container.querySelector('[role="radio"][aria-checked="false"]') as HTMLElement;
+    fireEvent.click(first);
+    const search = screen.getByLabelText('Search settings');
+    fireEvent.change(search, { target: { value: 'wood' } });
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    fireEvent.keyDown(search, { key: 'Escape' });
+    expect(confirm).not.toHaveBeenCalled();
+    expect(search).toHaveValue('');
+    confirm.mockRestore();
+  });
+
   it('Ctrl+S saves the draft', () => {
     render(<SettingsPage />);
     fireEvent.click(radio('Blue'));
@@ -119,7 +132,7 @@ describe('settings page — Board & Pieces', () => {
   it('search finds a theme and applies it to the draft', () => {
     render(<SettingsPage />);
     fireEvent.change(screen.getByLabelText('Search settings'), { target: { value: 'Purple' } });
-    fireEvent.click(screen.getByRole('button', { name: /Purple/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Purple ?Boards/ }));
     expectChecked('Purple', true);
     expect(screen.getByText('You have unsaved changes.')).toBeInTheDocument();
   });
@@ -148,11 +161,10 @@ describe('settings page — presets', () => {
     expect(useSettingsStore.getState().settings.userPresets).toHaveLength(1);
     expect(useSettingsStore.getState().settings.userPresets[0].name).toBe('My Look');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Duplicate' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Duplicate: My Look' }));
     expect(screen.getByRole('button', { name: 'Apply preset My Look (2)' })).toBeInTheDocument();
-    const deleteButtons = screen.getAllByRole('button', { name: 'Delete' });
-    fireEvent.click(deleteButtons[0]);
-    fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete: My Look' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete: My Look (2)' }));
     expect(screen.queryByRole('button', { name: /Apply preset My Look/ })).not.toBeInTheDocument();
   });
 });

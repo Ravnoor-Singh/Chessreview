@@ -171,6 +171,13 @@ export function AccessibilitySection({ draft, patch }: DraftProps): React.JSX.El
           onChange={(v) => patch({ moveHintStyle: v })}
         />
       </Row>
+      <Row label={t('settingsPage.shortcuts')} hint={t('settingsPage.shortcutsHint')}>
+        <Toggle
+          checked={draft.shortcuts}
+          label={t('settingsPage.shortcuts')}
+          onChange={(on) => patch({ shortcuts: on })}
+        />
+      </Row>
       <Row label={t('settingsPage.lowPowerBackgrounds')}>
         <Toggle
           checked={draft.lowPowerBackgrounds}

@@ -545,7 +545,12 @@ function CustomBackgroundEditor({
   };
 
   const removeImage = async (): Promise<void> => {
-    await clearCustomBackgroundImage().catch(() => undefined);
+    try {
+      await clearCustomBackgroundImage();
+    } catch {
+      setImageStatus('failed');
+      return;
+    }
     setThumbUrl((prev) => {
       if (prev) URL.revokeObjectURL(prev);
       return null;

@@ -40,7 +40,6 @@ interface GameStore {
   exitExplore: () => void;
   selectVariationNode: (id: string) => void;
   deleteVariation: (id: string) => void;
-  promoteVariation: (id: string) => void;
   setRetry: (r: RetryState | null) => void;
   setPreviewUci: (uci: string[] | null) => void;
   reset: () => void;
@@ -118,6 +117,27 @@ export function currentFen(s: {
   return fen;
 }
 
+const KEPT_TAGS = ['Event', 'Site', 'Date', 'White', 'Black', 'WhiteElo', 'BlackElo'];
+
+/** The game up to a variation, followed by that variation, as a game of its own. */
+export function variationPgn(
+  s: { parsed: ParsedGameWithPgn | null; variations: VariationNode[] },
+  id: string,
+): string | null {
+  const path = findNode(s.variations, id)?.path;
+  if (!s.parsed || !path) return null;
+  const chess = new Chess(s.parsed.startFen);
+  for (const tag of KEPT_TAGS) {
+    // chess.js writes a quote as it is, which ends the tag too early.
+    const value = s.parsed.headers[tag]?.replaceAll('"', "'");
+    if (value) chess.setHeader(tag, value);
+  }
+  const basePly = s.variations.find((v) => v.id === path[0])!.parentPly;
+  for (const san of s.parsed.moves.slice(0, basePly)) chess.move(san);
+  for (const step of path) chess.move(findNode(s.variations, step)!.node.san);
+  return chess.pgn();
+}
+
 export const useGameStore = create<GameStore>()((set, get) => ({
   parsed: null,
   review: null,
@@ -152,7 +172,10 @@ export const useGameStore = create<GameStore>()((set, get) => ({
 
   goToPly: (ply) => {
     const max = (get().review?.plies.length ?? get().parsed?.fens.length ?? 1) - 1;
-    set({ currentPly: Math.max(0, Math.min(ply, max)), explore: null, previewUci: null });
+    const currentPly = Math.max(0, Math.min(ply, max));
+    // Leaving the position of a retry ends it.
+    const retry = get().retry?.basePly === currentPly ? get().retry : null;
+    set({ currentPly, explore: null, previewUci: null, retry });
   },
   step: (dir) => get().goToPly(get().currentPly + dir),
   flip: () => set((s) => ({ orientation: s.orientation === 'w' ? 'b' : 'w' })),
@@ -223,17 +246,8 @@ export const useGameStore = create<GameStore>()((set, get) => ({
     const s = get();
     const found = findNode(s.variations, id);
     if (!found) return;
-    // Root's parentPly is the base; reconstruct base from root node.
-    let root: VariationNode | undefined;
-    let cur: VariationNode[] = s.variations;
-    for (const pid of found.path) {
-      root = cur.find((n) => n.id === pid);
-      if (!root) break;
-      cur = root.children;
-    }
     const basePly = s.variations.find((v) => v.id === found.path[0])?.parentPly ?? s.currentPly;
-    void root;
-    set({ explore: { basePly, chain: found.path }, previewUci: null });
+    set({ explore: { basePly, chain: found.path }, previewUci: null, retry: null });
   },
 
   deleteVariation: (id) => {
@@ -243,33 +257,6 @@ export const useGameStore = create<GameStore>()((set, get) => ({
       explore: s.explore?.chain.includes(id)
         ? { basePly: s.explore.basePly, chain: [] }
         : s.explore,
-    });
-  },
-
-  promoteVariation: (id) => {
-    const s = get();
-    if (!s.parsed) return;
-    const found = findNode(s.variations, id);
-    if (!found) return;
-    const basePly = s.variations.find((v) => v.id === found.path[0])?.parentPly ?? 0;
-    const chainNodes: VariationNode[] = [];
-    let level = s.variations;
-    for (const pid of found.path) {
-      const n = level.find((x) => x.id === pid);
-      if (!n) return;
-      chainNodes.push(n);
-      level = n.children;
-    }
-    const moves = [...s.parsed.moves.slice(0, basePly), ...chainNodes.map((n) => n.san)];
-    const fens = [...s.parsed.fens.slice(0, basePly + 1), ...chainNodes.map((n) => n.fen)];
-    const clocksMs = [...s.parsed.clocksMs.slice(0, basePly), ...chainNodes.map(() => null)];
-    set({
-      parsed: { ...s.parsed, moves, fens, clocksMs },
-      review: null,
-      partialPlies: [],
-      variations: [],
-      explore: null,
-      currentPly: basePly + chainNodes.length,
     });
   },
 

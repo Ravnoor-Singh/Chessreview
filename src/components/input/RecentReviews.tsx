@@ -10,6 +10,7 @@ import {
   saveReview,
   type ReviewSummary,
 } from '@/engine/cache';
+import type { MessageKey } from '@/i18n';
 import { useMessages } from '@/i18n/useMessages';
 import type { GameReview } from '@/lib/types';
 
@@ -19,25 +20,37 @@ export default function RecentReviews({ onOpen }: { onOpen: (id: string) => void
   const [reviews, setReviews] = useState<ReviewSummary[] | null>(null);
   const [deleted, setDeleted] = useState<GameReview | null>(null);
 
-  const refresh = useCallback(async () => setReviews(await listReviews()), []);
+  const [failed, setFailed] = useState<MessageKey | null>(null);
+
+  const refresh = useCallback(
+    () =>
+      listReviews().then(setReviews, () => {
+        setReviews([]);
+        setFailed('errors.savedDataUnreadable');
+      }),
+    [],
+  );
   useEffect(() => {
     void refresh();
   }, [refresh]);
 
-  const remove = async (id: string) => {
-    // Without a copy there is nothing to undo with, so keep the entry.
-    const copy = await getReview(id);
-    if (!copy) return;
-    await deleteReview(id);
-    setDeleted(copy);
-    await refresh();
+  const change = (work: () => Promise<void>) => {
+    setFailed(null);
+    work().then(refresh, () => setFailed('errors.savedDataUnchanged'));
   };
-  const undo = async () => {
-    if (!deleted) return;
-    await saveReview(deleted);
-    setDeleted(null);
-    await refresh();
-  };
+  const remove = (id: string) =>
+    change(async () => {
+      // Without a copy there is nothing to undo with, so keep the entry.
+      const copy = await getReview(id);
+      if (!copy) return;
+      await deleteReview(id);
+      setDeleted(copy);
+    });
+  const undo = (review: GameReview) =>
+    change(async () => {
+      await saveReview(review);
+      setDeleted(null);
+    });
 
   if (!reviews) return null;
   return (
@@ -64,14 +77,19 @@ export default function RecentReviews({ onOpen }: { onOpen: (id: string) => void
             variant="secondary"
             size="sm"
             autoFocus
-            onClick={() => void undo()}
+            onClick={() => undo(deleted)}
           >
             {t('common.undo')}
           </Button>
         </div>
       )}
+      {failed && (
+        <p role="status" className="mt-2 text-sm font-semibold text-danger">
+          {t(failed)}
+        </p>
+      )}
       {reviews.length === 0 ? (
-        <p className="mt-2 text-sm text-muted">{t('input.noRecentReviews')}</p>
+        !failed && <p className="mt-2 text-sm text-muted">{t('input.noRecentReviews')}</p>
       ) : (
         <ul className="mt-1 divide-y divide-line">
           {reviews.map((r) => (
@@ -93,7 +111,7 @@ export default function RecentReviews({ onOpen }: { onOpen: (id: string) => void
                 variant="ghost"
                 size="sm"
                 aria-label={t('input.deleteReview', { white: r.white, black: r.black })}
-                onClick={() => void remove(r.id)}
+                onClick={() => remove(r.id)}
               >
                 <Icon name="delete" className="h-5 w-5 text-muted" />
               </Button>

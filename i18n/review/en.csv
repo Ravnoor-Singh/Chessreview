@@ -26,10 +26,7 @@ common.backHome,Back to home,Back to home,Shared labels used across screens,20,,
 common.black,Black,Black,Shared labels used across screens,11,,source
 common.blackLower,black,black,Shared labels used across screens,11,,source
 common.cancel,Cancel,Cancel,Shared labels used across screens,12,,source
-common.close,Close,Close,Shared labels used across screens,11,,source
-common.closeDialog,Close dialog,Close dialog,Shared labels used across screens,20,,source
 common.closeSettings,Close settings,Close settings,Shared labels used across screens,23,,source
-common.ellipsis,…,…,Shared labels used across screens,6,,source
 common.errorBody,"Your saved reviews are still on this device. Try again, or go back to the home page.","Your saved reviews are still on this device. Try again, or go back to the home page.",Shared labels used across screens,114,,source
 common.errorTitle,Something went wrong,Something went wrong,Shared labels used across screens,30,,source
 common.notFoundBody,The link may be old or mistyped.,The link may be old or mistyped.,Shared labels used across screens,46,,source
@@ -93,6 +90,9 @@ engine.noMoves,No moves,No moves,"Engine status, eval bar/graph, engine lines",1
 engine.playLine,Play line,Play line,"Engine status, eval bar/graph, engine lines",16,,source
 engine.previewThrough,Preview through {san},Preview through {san},"Engine status, eval bar/graph, engine lines",32,,source
 engine.promoteTo,Promote to {piece},Promote to {piece},"Engine status, eval bar/graph, engine lines",28,,source
+engine.squareInCheck,"{label}, in check","{label}, in check","Engine status, eval bar/graph, engine lines",27,,source
+engine.squareLegalMove,"{label}, legal move","{label}, legal move","Engine status, eval bar/graph, engine lines",29,,source
+engine.squareSelected,"{label}, selected","{label}, selected","Engine status, eval bar/graph, engine lines",27,,source
 engine.squareWithPiece,"{square}, {color} {piece}","{square}, {color} {piece}","Engine status, eval bar/graph, engine lines",37,,source
 engine.start,Start,Start,"Engine status, eval bar/graph, engine lines",11,,source
 engine.thinkingDepth,Thinking · depth {depth},Thinking · depth {depth},"Engine status, eval bar/graph, engine lines",36,,source
@@ -113,11 +113,8 @@ errors.chesscomGamePrivate,That chess.com game is private.,That chess.com game i
 errors.chesscomNetwork,Could not reach chess.com. Check your connection.,Could not reach chess.com. Check your connection.,Error messages,68,,source
 errors.chesscomNoMoves,Chess.com returned no moves for that game.,Chess.com returned no moves for that game.,Error messages,59,,source
 errors.chesscomRateLimited,Chess.com is rate-limiting. Try again shortly.,Chess.com is rate-limiting. Try again shortly.,Error messages,64,,source
-errors.chesscomSearchEmpty,"That player has no public archived games in the last 12 months. Check the username, or paste the PGN instead.","That player has no public archived games in the last 12 months. Check the username, or paste the PGN instead.",Error messages,,,source
-errors.chesscomSearchNotFound,"That game was not found in this player's last 12 monthly archives. It may be older than 12 months or private. Try the other player's username, or paste the PGN instead.","That game was not found in this player's last 12 monthly archives. It may be older than 12 months or private. Try the other player's username, or paste the PGN instead.",Error messages,,,source
 errors.chesscomUnexpected,Unexpected response from chess.com.,Unexpected response from chess.com.,Error messages,50,,source
 errors.chesscomUserNotFound,"Chess.com user ""{username}"" not found.","Chess.com user ""{username}"" not found.",Error messages,54,,source
-errors.couldNotLoadPieceArtwork,Could not load piece artwork ({set}/{key}).,Could not load piece artwork ({set}/{key}).,Error messages,60,,source
 errors.decodeMoveList,Could not decode chess.com move list,Could not decode chess.com move list,Error messages,51,,source
 errors.engineFailedToLoad,Engine failed to load,Engine failed to load,Error messages,32,,source
 errors.engineIntegrityFailed,"Engine integrity check failed for {file}: expected SHA-256 {expected}, got {actual}. The download looks corrupted — check your connection and reload the page.","Engine integrity check failed for {file}: expected SHA-256 {expected}, got {actual}. The download looks corrupted — check your connection and reload the page.",Error messages,,,source
@@ -138,6 +135,9 @@ errors.pgnNoGames,Failed to parse PGN: no games found,Failed to parse PGN: no ga
 errors.pgnTruncated,"PGN stopped at ply {ply}: ""{san}"" is not a legal move in that position","PGN stopped at ply {ply}: ""{san}"" is not a legal move in that position",Error messages,95,,source
 errors.rateLimited,Too many import requests. Try again in a moment.,Too many import requests. Try again in a moment.,Error messages,67,,source
 errors.responseTooLarge,The game server sent back too much data to import safely.,The game server sent back too much data to import safely.,Error messages,79,,source
+errors.reviewNotSaved,This browser could not save this review. It is gone once you leave this page.,This browser could not save this review. It is gone once you leave this page.,Error messages,105,,source
+errors.savedDataUnchanged,The browser could not change the saved data. Try again.,The browser could not change the saved data. Try again.,Error messages,76,,source
+errors.savedDataUnreadable,Your saved reviews could not be read. They may still be on this device: reload the page to try again.,Your saved reviews could not be read. They may still be on this device: reload the page to try again.,Error messages,,,source
 errors.unsupportedVariant,This is a {variant} game. Only standard chess can be reviewed.,This is a {variant} game. Only standard chess can be reviewed.,Error messages,85,,source
 errors.upstreamTimeout,The game server took too long to respond. Try again shortly.,The game server took too long to respond. Try again shortly.,Error messages,82,,source
 feedback.bestLine,Best line: {line}.,Best line: {line}.,Coach feedback sentences,28,,source
@@ -146,7 +146,6 @@ feedback.bestWasEval,Best was {best} ({eval}).,Best was {best} ({eval}).,Coach f
 feedback.bookKnown,A well-known theoretical move.,A well-known theoretical move.,Coach feedback sentences,43,,source
 feedback.bookNamed,This is the {name}.,This is the {name}.,Coach feedback sentences,29,,source
 feedback.bookNamedEco,This is the {name} ({eco}).,This is the {name} ({eco}).,Coach feedback sentences,40,,source
-feedback.classifiedAs,{san} is classified as {label}.,{san} is classified as {label}.,Coach feedback sentences,45,,source
 feedback.engineEval,Engine evaluation: {eval}.,Engine evaluation: {eval}.,Coach feedback sentences,38,,source
 feedback.forcedOnly,It was the only legal move in the position.,It was the only legal move in the position.,Coach feedback sentences,60,,source
 feedback.headlineBest,{san} is the best move.,{san} is the best move.,Coach feedback sentences,34,,source
@@ -205,7 +204,6 @@ input.archiveSearchFailed,"Archive search step failed: {message} Next: check you
 input.archiveSearchNotFound,"Archive search finished: this game was not found in the last 12 months of archives for ""{username}"". It may be older than 12 months, private, or played under a different username. Try the other player's username, or paste the PGN instead.","Archive search finished: this game was not found in the last 12 months of archives for ""{username}"". It may be older than 12 months, private, or played under a different username. Try the other player's username, or paste the PGN instead.",Home page: game input (PGN/FEN/link/image tabs),,,source
 input.chesscomFallbackBody,"Open the game on chess.com, choose Share → PGN, copy the PGN text, then paste it in the PGN tab — the review works exactly the same.","Open the game on chess.com, choose Share → PGN, copy the PGN text, then paste it in the PGN tab — the review works exactly the same.",Home page: game input (PGN/FEN/link/image tabs),,,source
 input.chesscomFallbackTitle,Chess.com link import is unavailable,Chess.com link import is unavailable,Home page: game input (PGN/FEN/link/image tabs),51,,source
-input.chesscomImportFailed,Chess.com import failed.,Chess.com import failed.,Home page: game input (PGN/FEN/link/image tabs),36,,source
 input.chesscomUsernameBody,"Enter the chess.com username of one of the two players. We'll search that player's public monthly archives — newest first, up to 12 months back — for this game, using only the official chess.com public API.","Enter the chess.com username of one of the two players. We'll search that player's public monthly archives — newest first, up to 12 months back — for this game, using only the official chess.com public API.",Home page: game input (PGN/FEN/link/image tabs),,,source
 input.chesscomUsernameLabel,Chess.com username,Chess.com username,Home page: game input (PGN/FEN/link/image tabs),28,,source
 input.chesscomUsernamePlaceholder,e.g. hikaru,e.g. hikaru,Home page: game input (PGN/FEN/link/image tabs),19,,source
@@ -248,7 +246,6 @@ input.inputMethodLabel,Game input method,Game input method,Home page: game input
 input.invalidFen,Invalid FEN,Invalid FEN,Home page: game input (PGN/FEN/link/image tabs),19,,source
 input.lichessFallbackBody,"Try again, or open the game on Lichess, copy its PGN from the ""Share & export"" tab under the board, and paste it in the PGN tab.","Try again, or open the game on Lichess, copy its PGN from the ""Share & export"" tab under the board, and paste it in the PGN tab.",Home page: game input (PGN/FEN/link/image tabs),,,source
 input.lichessFallbackTitle,Import from Lichess did not work,Import from Lichess did not work,Home page: game input (PGN/FEN/link/image tabs),46,,source
-input.lichessImportFailed,Lichess import failed.,Lichess import failed.,Home page: game input (PGN/FEN/link/image tabs),33,,source
 input.linkHintLong,"Accepted: a chess.com game link (chess.com/game/live/… or /game/daily/…), a Lichess game link (lichess.org/…), or just a Chess.com / Lichess username to browse recent games.","Accepted: a chess.com game link (chess.com/game/live/… or /game/daily/…), a Lichess game link (lichess.org/…), or just a Chess.com / Lichess username to browse recent games.",Home page: game input (PGN/FEN/link/image tabs),,,source
 input.linkHintShort,"Works with chess.com game links (live/daily), chess.com usernames, and Lichess game links.","Works with chess.com game links (live/daily), chess.com usernames, and Lichess game links.",Home page: game input (PGN/FEN/link/image tabs),121,,source
 input.linkLabel,Game link or username,Game link or username,Home page: game input (PGN/FEN/link/image tabs),32,,source
@@ -300,20 +297,13 @@ input.unrecognizedInput,"Could not recognize that input. Paste a chess.com or Li
 input.uploadPgn,Upload .pgn file,Upload .pgn file,Home page: game input (PGN/FEN/link/image tabs),25,,source
 meta.description,"Chess.com-style game review powered by Stockfish running locally in your browser. Accuracy, move classifications, engine lines and opening detection.","Chess.com-style game review powered by Stockfish running locally in your browser. Accuracy, move classifications, engine lines and opening detection.",Browser tab title and search/social description,,,source
 meta.title,Chess Review — Stockfish Game Analysis,Chess Review — Stockfish Game Analysis,Browser tab title and search/social description,54,,source
-moves.bestWas,Best was {best},Best was {best},"Move list, coach feedback and retry mode",24,,source
-moves.coachFeedback,Coach feedback,Coach feedback,"Move list, coach feedback and retry mode",23,,source
+moves.deleteConfirm,Delete {san} and every move after it in this variation?,Delete {san} and every move after it in this variation?,"Move list, coach feedback and retry mode",76,,source
 moves.deleteTitle,Delete variation,Delete variation,"Move list, coach feedback and retry mode",25,,source
 moves.deleteVariation,Delete variation starting with {san},Delete variation starting with {san},"Move list, coach feedback and retry mode",51,,source
-moves.moveHeading,Move {move}{sep} {san},Move {move}{sep} {san},"Move list, coach feedback and retry mode",33,,source
-moves.moveHeadingClass,Move {move}{sep} {san} · {label},Move {move}{sep} {san} · {label},"Move list, coach feedback and retry mode",46,,source
 moves.movesLabel,Moves,Moves,"Move list, coach feedback and retry mode",11,,source
-moves.nextCriticalMoment,Next critical moment,Next critical moment,"Move list, coach feedback and retry mode",30,,source
 moves.noMovesYet,No moves yet.,No moves yet.,"Move list, coach feedback and retry mode",21,,source
 moves.promoteTitle,Promote to main line,Promote to main line,"Move list, coach feedback and retry mode",30,,source
 moves.promoteVariation,Promote variation starting with {san},Promote variation starting with {san},"Move list, coach feedback and retry mode",53,,source
-moves.retry,Retry,Retry,"Move list, coach feedback and retry mode",11,,source
-moves.selectMoveFeedback,Select a move to see feedback.,Select a move to see feedback.,"Move list, coach feedback and retry mode",43,,source
-moves.showBestMove,Show best move,Show best move,"Move list, coach feedback and retry mode",23,,source
 moves.timeSpent,Time spent: {time},Time spent: {time},"Move list, coach feedback and retry mode",28,,source
 moves.timeTrouble,Time trouble,Time trouble,"Move list, coach feedback and retry mode",20,,source
 moves.timeTroubleTitle,Time trouble: under 30 seconds (or 10% of the base time) left,Time trouble: under 30 seconds (or 10% of the base time) left,"Move list, coach feedback and retry mode",84,,source
@@ -352,7 +342,6 @@ review.analysisStopped,Analysis stopped.,Analysis stopped.,Review screen header 
 review.analyzedAtDepthAvg,Analyzed at depth {depth} (avg),Analyzed at depth {depth} (avg),Review screen header and progress,45,,source
 review.analyzingEta,Move {done} of {total} — classifications appear as I go. · ~{eta} left,Move {done} of {total} — classifications appear as I go. · ~{eta} left,Review screen header and progress,95,,source
 review.analyzingGame,Analyzing your game…,Analyzing your game…,Review screen header and progress,30,,source
-review.analyzingMove,Analyzing move {done} / {total},Analyzing move {done} / {total},Review screen header and progress,45,,source
 review.analyzingProgress,Move {done} of {total} — classifications appear as I go.,Move {done} of {total} — classifications appear as I go.,Review screen header and progress,77,,source
 review.annotatedDownloaded,Annotated PGN downloaded,Annotated PGN downloaded,Review screen header and progress,36,,source
 review.backToGame,Back to game,Back to game,Review screen header and progress,20,,source
@@ -370,20 +359,13 @@ review.couldNotStart,Could not start the review,Could not start the review,Revie
 review.deeperResult,Deeper analysis (depth {depth}),Deeper analysis (depth {depth}),Review screen header and progress,45,,source
 review.details,Analysis details,Analysis details,Review screen header and progress,25,,source
 review.downloadPgn,Download PGN,Download PGN,Review screen header and progress,20,,source
-review.engineBadge,{name} · depth {depth} · {mode},{name} · depth {depth} · {mode},Review screen header and progress,45,,source
-review.engineBadgeDegraded,Engine: {mode},Engine: {mode},Review screen header and progress,23,,source
 review.engineCacheCleared,Engine cache cleared,Engine cache cleared,Review screen header and progress,30,,source
-review.engineDegradedTitle,"This browser cannot run the multi-threaded engine (cross-origin isolation unavailable), so analysis uses a single-threaded build.","This browser cannot run the multi-threaded engine (cross-origin isolation unavailable), so analysis uses a single-threaded build.",Review screen header and progress,,,source
 review.engineDownloadCancelled,Engine download cancelled.,Engine download cancelled.,Review screen header and progress,38,,source
 review.engineDownloading,Downloading the chess engine ({size}): {pct}%. It runs on your device and is kept for next time.,Downloading the chess engine ({size}): {pct}%. It runs on your device and is kept for next time.,Review screen header and progress,129,,source
 review.engineExplanation,Engine explanation,Engine explanation,Review screen header and progress,28,,source
 review.engineFailedToLoad,Engine failed to load: {error},Engine failed to load: {error},Review screen header and progress,43,,source
 review.engineFooter,{name}{version} · {build}{file} · {size} WASM · analysis ran locally in your browser,{name}{version} · {build}{file} · {size} WASM · analysis ran locally in your browser,Review screen header and progress,114,,source
 review.engineFooterNoSize,{name}{version} · {build}{file} · analysis ran locally in your browser,{name}{version} · {build}{file} · analysis ran locally in your browser,Review screen header and progress,95,,source
-review.engineModeLite,lite single-thread mode,lite single-thread mode,Review screen header and progress,34,,source
-review.engineModeMulti,multi-thread,multi-thread,Review screen header and progress,20,,source
-review.engineModeSingle,single-thread mode,single-thread mode,Review screen header and progress,28,,source
-review.engineNameDepth,{name} · depth {depth},{name} · depth {depth},Review screen header and progress,33,,source
 review.engineSection,Engine,Engine,Review screen header and progress,12,,source
 review.explain,Explain,Explain,Review screen header and progress,14,,source
 review.exploring,You are trying your own moves.,You are trying your own moves.,Review screen header and progress,43,,source
@@ -496,10 +478,10 @@ settings.lightMode,Light mode,Light mode,Settings drawer,17,,source
 settings.linesHelp,How many of the best moves the engine shows. More lines take longer.,How many of the best moves the engine shows. More lines take longer.,Settings drawer,93,,source
 settings.linesLabel,"Number of engine lines, 1 to 5","Number of engine lines, 1 to 5",Settings drawer,43,,source
 settings.linesMultiPv,Lines (MultiPV),Lines (MultiPV),Settings drawer,24,,source
-settings.machineAssisted,Machine-assisted translation,Machine-assisted translation,Settings drawer,41,,source
 settings.machineAssistedShort,machine-assisted,machine-assisted,Settings drawer,25,,source
 settings.parallelWorkers,Parallel workers,Parallel workers,Settings drawer,25,,source
 settings.parallelWorkersHelp,Analyzes several positions at the same time. Uses more memory.,Analyzes several positions at the same time. Uses more memory.,Settings drawer,85,,source
+settings.persistentRefused,The browser did not allow it. Browsers often allow it for a site that is installed or visited regularly.,The browser did not allow it. Browsers often allow it for a site that is installed or visited regularly.,Settings drawer,,,source
 settings.pieceSet,Piece set,Piece set,Settings drawer,16,,source
 settings.pieceSetName,Piece set {name},Piece set {name},Settings drawer,25,,source
 settings.sounds,Sounds,Sounds,Settings drawer,12,,source
@@ -538,7 +520,6 @@ settingsPage.blindfoldMode,Blindfold mode,Blindfold mode,Section: settingsPage,2
 settingsPage.boardOptions,Board options,Board options,Section: settingsPage,21,,source
 settingsPage.categoryFilterLabel,Filter by category,Filter by category,Section: settingsPage,28,,source
 settingsPage.createPreset,Create preset,Create preset,Section: settingsPage,21,,source
-settingsPage.curatedPresets,Curated presets,Curated presets,Section: settingsPage,24,,source
 settingsPage.customColorLabel,Color,Color,Section: settingsPage,11,,source
 settingsPage.customEditorTitle,Customize,Customize,Section: settingsPage,16,,source
 settingsPage.deletePreset,Delete,Delete,Section: settingsPage,12,,source
@@ -597,7 +578,6 @@ settingsPage.resetHelp,"Language, favorites and your own presets are kept.","Lan
 settingsPage.resetNotice,Default settings are filled in. Press Save to keep them or Cancel to go back.,Default settings are filled in. Press Save to keep them or Cancel to go back.,Section: settingsPage,105,,source
 settingsPage.samplePresets,Sample presets,Sample presets,Section: settingsPage,23,,source
 settingsPage.save,Save,Save,Section: settingsPage,10,,source
-settingsPage.saveCurrentAsPreset,Save current as preset,Save current as preset,Section: settingsPage,33,,source
 settingsPage.saved,Settings saved.,Settings saved.,Section: settingsPage,24,,source
 settingsPage.scrimLabel,Readability overlay,Readability overlay,Section: settingsPage,29,,source
 settingsPage.searchLabel,Search settings,Search settings,Section: settingsPage,24,,source
@@ -605,7 +585,8 @@ settingsPage.searchNoResults,No settings match your search.,No settings match yo
 settingsPage.searchPlaceholder,Search settings…,Search settings…,Section: settingsPage,25,,source
 settingsPage.searchThemes,Search themes…,Search themes…,Section: settingsPage,23,,source
 settingsPage.searchThemesLabel,Search themes,Search themes,Section: settingsPage,21,,source
-settingsPage.selectedBadge,Selected,Selected,Section: settingsPage,15,,source
+settingsPage.shortcuts,Keyboard shortcuts,Keyboard shortcuts,Section: settingsPage,28,,source
+settingsPage.shortcutsHint,"Keys that act anywhere on the review page, such as F, B, Space and the arrow keys. Turn this off if they get in the way of scrolling, voice control or a screen reader.","Keys that act anywhere on the review page, such as F, B, Space and the arrow keys. Turn this off if they get in the way of scrolling, voice control or a screen reader.",Section: settingsPage,,,source
 settingsPage.showAll,Show all {count},Show all {count},Section: settingsPage,25,,source
 settingsPage.showCoordinates,Show board coordinates,Show board coordinates,Section: settingsPage,33,,source
 settingsPage.soundTheme,Sound theme,Sound theme,Section: settingsPage,19,,source
@@ -625,13 +606,12 @@ settingsPage.testSound,Test,Test,Section: settingsPage,10,,source
 settingsPage.title,Settings,Settings,Section: settingsPage,15,,source
 settingsPage.unsavedChanges,You have unsaved changes.,You have unsaved changes.,Section: settingsPage,37,,source
 settingsPage.uploadImage,Choose image…,Choose image…,Section: settingsPage,21,,source
-summary.accuracyLabel,Accuracy,Accuracy,"Review summary panel (accuracy, classifications)",15,,source
-summary.accuracyPercent,Accuracy {value} percent,Accuracy {value} percent,"Review summary panel (accuracy, classifications)",36,,source
-summary.accuracyUnavailable,Accuracy unavailable,Accuracy unavailable,"Review summary panel (accuracy, classifications)",30,,source
 summary.acpl,Avg. centipawn loss,Avg. centipawn loss,"Review summary panel (accuracy, classifications)",29,,source
 summary.bestStreak,Best-move streak,Best-move streak,"Review summary panel (accuracy, classifications)",25,,source
 summary.biggestSwing,Biggest eval swing,Biggest eval swing,"Review summary panel (accuracy, classifications)",28,,source
 summary.classificationSummary,Move classification summary,Move classification summary,"Review summary panel (accuracy, classifications)",40,,source
+summary.clearFilter,Show all moves,Show all moves,"Review summary panel (accuracy, classifications)",23,,source
+summary.countsRow,"{label}: {white} {whiteCount}, {black} {blackCount}","{label}: {white} {whiteCount}, {black} {blackCount}","Review summary panel (accuracy, classifications)",71,,source
 summary.eplBarJump,Move {move} {san}: expected points lost {epl}. Jump to this move.,Move {move} {san}: expected points lost {epl}. Jump to this move.,"Review summary panel (accuracy, classifications)",89,,source
 summary.eplBarLabel,Move {move} {san}: expected points lost {epl},Move {move} {san}: expected points lost {epl},"Review summary panel (accuracy, classifications)",63,,source
 summary.eplBars,EPL bars,EPL bars,"Review summary panel (accuracy, classifications)",15,,source
@@ -640,14 +620,8 @@ summary.eplPerMove,Expected points lost per move,Expected points lost per move,"
 summary.filtering,Filtering: {label} — click the row again to clear.,Filtering: {label} — click the row again to clear.,"Review summary panel (accuracy, classifications)",69,,source
 summary.gameStatistics,Game statistics,Game statistics,"Review summary panel (accuracy, classifications)",24,,source
 summary.jumpToSwing,"Jump to {name}'s biggest eval swing: move {move}, {san}","Jump to {name}'s biggest eval swing: move {move}, {san}","Review summary panel (accuracy, classifications)",76,,source
-summary.keyMoments,Key moments,Key moments,"Review summary panel (accuracy, classifications)",19,,source
-summary.leftBookAtMove,Left book at move {move},Left book at move {move},"Review summary panel (accuracy, classifications)",36,,source
 summary.moveCountsTable,{white} versus {black} move counts,{white} versus {black} move counts,"Review summary panel (accuracy, classifications)",49,,source
 summary.nextClassMove,Next {label} move,Next {label} move,"Review summary panel (accuracy, classifications)",27,,source
-summary.noCriticalMoments,No critical moments.,No critical moments.,"Review summary panel (accuracy, classifications)",30,,source
-summary.notEnoughMoves,Not enough moves,Not enough moves,"Review summary panel (accuracy, classifications)",25,,source
-summary.opening,Opening,Opening,"Review summary panel (accuracy, classifications)",14,,source
-summary.performanceTitle,Rough single-game band from accuracy and average centipawn loss — not a rating.,Rough single-game band from accuracy and average centipawn loss — not a rating.,"Review summary panel (accuracy, classifications)",107,,source
 summary.previousClassMove,Previous {label} move,Previous {label} move,"Review summary panel (accuracy, classifications)",32,,source
 summary.statistics,Statistics,Statistics,"Review summary panel (accuracy, classifications)",17,,source
 summary.timeByPhase,Time by phase,Time by phase,"Review summary panel (accuracy, classifications)",21,,source
@@ -679,7 +653,6 @@ termination.bannerUnfinished,Game not finished,Game not finished,Game-ending ban
 termination.chess960Body,"This is a Chess960 (Fischer Random) game. Castling in Chess960 follows different rules, and this app cannot analyze it correctly as standard chess, so the game has not been analyzed rather than risk wrong results.","This is a Chess960 (Fischer Random) game. Castling in Chess960 follows different rules, and this app cannot analyze it correctly as standard chess, so the game has not been analyzed rather than risk wrong results.",Game-ending banners,,,source
 termination.chess960Label,Chess960,Chess960,Game-ending banners,15,,source
 termination.chess960Title,Chess960 is not supported yet,Chess960 is not supported yet,Game-ending banners,42,,source
-termination.finalResult,Final result: {result},Final result: {result},Game-ending banners,33,,source
 termination.parseErrorBody.one,"The move ""{san}"" is not legal in that position, so only the first move could be read. You can analyze the valid part of the game.","The move ""{san}"" is not legal in that position, so only the first move could be read. You can analyze the valid part of the game.","Game-ending banners — plural form ""one""",,,source
 termination.parseErrorBody.other,"The move ""{san}"" is not legal in that position, so only the first {count} moves could be read. You can analyze the valid part of the game.","The move ""{san}"" is not legal in that position, so only the first {count} moves could be read. You can analyze the valid part of the game.","Game-ending banners — plural form ""other""",,,source
 termination.parseErrorTitle,This PGN stopped at ply {ply},This PGN stopped at ply {ply},Game-ending banners,42,,source

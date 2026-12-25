@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import HomePage from '@/app/page';
-import { takePendingReview } from '@/lib/startReview';
+import { openPendingReview } from '@/lib/startReview';
 
 // The real home page: each input tab, its one primary action, and imports
 // that can be cancelled or fail.
@@ -77,7 +77,7 @@ describe('PGN', () => {
     expect(screen.getByRole('alert')).toHaveTextContent(/Failed to parse PGN/);
     expect(push).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: /Cara vs Z/ }));
-    expect(takePendingReview()?.pgn).toContain('1. d4');
+    expect(openPendingReview()?.pgn).toContain('1. d4');
   });
 
   it('the list of games goes away when the text or the tab changes', () => {

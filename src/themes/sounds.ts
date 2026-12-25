@@ -116,10 +116,6 @@ export const SOUND_THEME_DEFS: readonly SoundThemeDef[] = [
 
 const BY_ID = new Map(SOUND_THEME_DEFS.map((d) => [d.id, d]));
 
-export function isSoundThemeId(value: unknown): value is string {
-  return typeof value === 'string' && BY_ID.has(value);
-}
-
 export function normalizeSoundThemeId(value: unknown): string {
   return typeof value === 'string' && BY_ID.has(value) ? value : 'standard';
 }

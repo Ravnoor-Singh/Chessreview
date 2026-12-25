@@ -30,20 +30,6 @@ export const BOARD_THEMES: Record<CanonicalBoardId, BoardThemeTokens> = Object.f
   BOARD_THEME_DEFS.map((def) => [def.id, def.tokens]),
 ) as Record<CanonicalBoardId, BoardThemeTokens>;
 
-const NAME_EXCEPTIONS: Record<string, string> = { contrast: 'High Contrast' };
-
-/** English display names derived from the ids (title-cased, with exceptions). */
-export const BOARD_THEME_NAMES: Record<CanonicalBoardId, string> = Object.fromEntries(
-  BOARD_THEME_DEFS.map((def) => [
-    def.id,
-    NAME_EXCEPTIONS[def.id] ??
-      def.id
-        .split('-')
-        .map((w) => (w ? w.charAt(0).toUpperCase() + w.slice(1) : w))
-        .join(' '),
-  ]),
-) as Record<CanonicalBoardId, string>;
-
 /** Resolve any accepted spelling to its tokens; unknown ids fall back to green. */
 export function boardThemeTokens(id: BoardThemeId | string | undefined): BoardThemeTokens {
   return getBoardThemeDef(id)?.tokens ?? BOARD_THEMES.green;

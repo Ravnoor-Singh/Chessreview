@@ -2,6 +2,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+import { useKeyboard } from '@/hooks/useKeyboard';
 import Board from '@/components/board/Board';
 import { ClassBadge } from '@/components/board/SquareBadge';
 import EvalGraph from '@/components/eval/EvalGraph';
@@ -10,6 +11,7 @@ import MoveList from '@/components/moves/MoveList';
 import EplChart from '@/components/review/EplChart';
 import { Row, Segmented, Toggle } from '@/components/settings/controls';
 import { CLASS_STYLE } from '@/lib/constants';
+import { buildPlies } from './fixture';
 import type { MoveClass, PlyAnalysis } from '@/lib/types';
 
 vi.stubGlobal(
@@ -25,7 +27,7 @@ const PLIES = SANS.map((san, ply) => ({
   ply,
   san: san || undefined,
   color: ply === 0 ? undefined : ply % 2 ? 'w' : 'b',
-  fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+  fen: buildPlies(SANS.slice(1))[ply].fen,
   evalWhiteCp: 30,
   winProbWhite: 52,
   epl: ply === 4 ? 1.5 : 0,
@@ -174,13 +176,14 @@ it('choosing a promotion piece works from the keyboard and gives the focus back'
       animationMs={0}
     />,
   );
-  const board = screen.getByRole('grid').parentElement!;
+  const board = screen.getByRole('grid');
   board.focus();
   for (let i = 0; i < 4; i++) press('ArrowLeft');
   for (let i = 0; i < 5; i++) press('ArrowUp');
   press('Enter');
   press('ArrowUp');
   press('Enter');
+  expect(screen.queryByText(/played$/)).toBeNull(); // nothing is chosen yet
   expect(screen.getByRole('dialog')).toHaveFocus();
   press('Escape');
   expect(screen.queryByRole('dialog')).toBeNull();
@@ -232,4 +235,75 @@ it('says once, not twice, that something happened', async () => {
   expect(container.querySelectorAll('[aria-live], [role="status"], [role="alert"]')).toHaveLength(
     1,
   );
+});
+
+it('the squares say what the colours show: check, the chosen piece and its moves', () => {
+  render(
+    <Board
+      fen="4k3/8/8/8/8/8/4r3/4K2R w - - 0 1"
+      orientation="w"
+      interactive
+      onUserMove={() => true}
+      animationMs={0}
+    />,
+  );
+  expect(screen.getByRole('gridcell', { name: 'e1, white king, in check' })).toBeTruthy();
+  const board = screen.getByRole('grid', { name: /chess board/i });
+  expect(board).toHaveAttribute('tabindex', '0');
+  board.focus();
+  press('ArrowDown');
+  press('Enter');
+  expect(screen.getByRole('gridcell', { name: /^e1, .*selected/ })).toBeTruthy();
+  expect(screen.getByRole('gridcell', { name: 'f1, legal move' })).toBeTruthy();
+  expect(screen.getByRole('gridcell', { name: 'e2, black rook, legal move' })).toBeTruthy();
+});
+
+it('a finger that starts on a piece moves the piece, not the game', () => {
+  const swipe = vi.fn();
+  render(
+    <div onTouchEnd={swipe}>
+      <Board
+        fen="4k3/8/8/8/8/8/8/4K2R w - - 0 1"
+        orientation="w"
+        interactive
+        onUserMove={() => true}
+        animationMs={0}
+      />
+    </div>,
+  );
+  const grid = screen.getByRole('grid');
+  grid.parentElement!.getBoundingClientRect = () => new DOMRect(0, 0, 800, 800);
+  const touch = (clientX: number, clientY: number) => {
+    fireEvent(grid, new MouseEvent('pointerdown', { bubbles: true, button: 0, clientX, clientY }));
+    fireEvent.touchEnd(grid, { changedTouches: [{ clientX: clientX - 200, clientY }] });
+  };
+  touch(750, 750); // the rook
+  expect(swipe).not.toHaveBeenCalled();
+  touch(350, 350); // an empty square
+  expect(swipe).toHaveBeenCalledTimes(1);
+});
+
+describe('page shortcuts', () => {
+  const Page = ({ f, on }: { f: () => void; on?: boolean }) => {
+    useKeyboard({ f, Escape: f }, on);
+    return null;
+  };
+
+  it.each(['ctrlKey', 'metaKey', 'altKey'])('leave %s combinations to the browser', (modifier) => {
+    const f = vi.fn();
+    render(<Page f={f} />);
+    expect(fireEvent.keyDown(document.body, { key: 'f', [modifier]: true })).toBe(true);
+    expect(f).not.toHaveBeenCalled();
+    fireEvent.keyDown(document.body, { key: 'f' });
+    expect(f).toHaveBeenCalledTimes(1);
+  });
+
+  it('can be turned off, except Escape', () => {
+    const f = vi.fn();
+    render(<Page f={f} on={false} />);
+    fireEvent.keyDown(document.body, { key: 'f' });
+    expect(f).not.toHaveBeenCalled();
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(f).toHaveBeenCalledTimes(1);
+  });
 });

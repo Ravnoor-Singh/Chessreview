@@ -76,8 +76,3 @@ export function shouldRegisterServiceWorker(nodeEnv: string | undefined): boolea
 export function swRegistrationOptions(): { updateViaCache: 'none' } {
   return { updateViaCache: 'none' };
 }
-
-/** True once per waiting worker: the page should offer the update reload. */
-export function registrationHasWaitingUpdate(reg: { waiting: ServiceWorker | null }): boolean {
-  return reg.waiting != null;
-}

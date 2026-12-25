@@ -30,7 +30,7 @@ import { Disclosure, SELECT_CLASS, tabClass } from '@/components/settings/contro
 // static import below.
 const SettingsDrawer = dynamic(() => import('@/components/ui/SettingsDrawer'), { ssr: false });
 import { ToastViewport, type ToastItem } from '@/components/ui/Toast';
-import { currentFen, findNode, useGameStore } from '@/store/gameStore';
+import { currentFen, findNode, useGameStore, variationPgn } from '@/store/gameStore';
 import { useAnalysisStore } from '@/store/analysisStore';
 import { useSettingsStore } from '@/store/settingsStore';
 import {
@@ -44,14 +44,14 @@ import { estimateRemainingMs, formatEta } from '@/engine/progress';
 import { formatFileSize } from '@/engine/engineManifest';
 import { useKeyboard } from '@/hooks/useKeyboard';
 import { useSound, soundForMove } from '@/hooks/useSound';
-import { analyzeGame, LiveSession } from '@/engine/analyzer';
-import { getReview, saveReview, clearPositionCache } from '@/engine/cache';
+import { analyzeGame, LiveSession, terminalEval } from '@/engine/analyzer';
+import { canReuseReview, getReview, saveReview } from '@/engine/cache';
 import { requestPersistentStorage } from '@/lib/storage';
 import { bookContinuations, loadOpeningIndex, type BookContinuation } from '@/analysis/openings';
 import { formatPlayerClock, parseTimeControl } from '@/lib/clocks';
 import { formatWdl, wdlToWhitePercentages } from '@/lib/wdl';
 import { parsePgn } from '@/parsers/pgn';
-import { takePendingReview } from '@/lib/startReview';
+import { openPendingReview, setPendingReview } from '@/lib/startReview';
 import {
   pgnFromShareHash,
   buildAnnotatedPgn,
@@ -62,13 +62,14 @@ import {
 import type { EnginePool } from '@/engine/pool';
 import { DEPTH_PRESETS } from '@/lib/constants';
 import type { AnalysisDepth, EngineLine, MoveClass, PlyAnalysis } from '@/lib/types';
+import { retryVerdict } from '@/analysis/retry';
 import { scoreToWhiteCp, winProb } from '@/analysis/winProbability';
 import { averageAchievedDepth } from '@/analysis/depthStats';
 import { performanceEstimateNote } from '@/analysis/rating';
 import { plyFeedback } from '@/analysis/feedback';
 import { reportProblem } from '@/lib/problems';
 import { EngineIntegrityError, EngineLoadError, formatEngineError } from '@/engine/engineErrors';
-import { formatEval } from '@/lib/format';
+import { formatEval, moveNumberOf } from '@/lib/format';
 import { capturedPieces } from '@/lib/material';
 import { pieceSrc } from '@/lib/pieces';
 import { hashString } from '@/lib/format';
@@ -81,6 +82,13 @@ const BUILD_MESSAGE_KEY: Record<'multi' | 'single' | 'lite', MessageKey> = {
   single: 'pwa.buildSingle',
   lite: 'pwa.buildLite',
 };
+
+const RETRY_TEXT = {
+  waiting: ['review.retryWeak', 'text-muted'],
+  best: ['review.retryBest', 'font-semibold text-accent'],
+  better: ['review.retryBetter', 'font-semibold text-accent'],
+  again: ['review.retryAgain', 'font-semibold text-warn'],
+} as const;
 
 const CRITICAL: ReadonlySet<MoveClass> = new Set([
   'brilliant',
@@ -153,12 +161,18 @@ function CoachBubble({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** The number of the last readable move, for example 12 after 12. Nf3 and after 12... Nf6. */
+function lastMoveNumber(game: ParsedGameWithPgn): number {
+  const [, turn, , , , next] = game.fens[game.fens.length - 1].split(' ');
+  return Number(next) - (turn === 'w' ? 1 : 0);
+}
+
 function evalOfLines(
   fen: string,
   lines: EngineLine[],
-): { wp: number; text: string; mate?: number } {
+): { wp: number; text: string; mate: number | undefined } {
   const top = lines[0];
-  if (!top) return { wp: 50, text: '0.0' };
+  if (!top) return { wp: 50, text: '0.0', mate: undefined };
   const turn = fen.split(' ')[1] === 'b' ? 'b' : 'w';
   const w = scoreToWhiteCp(top.scoreCp, top.scoreMate, turn);
   return {
@@ -264,6 +278,8 @@ function ReviewInner() {
   const liveThinking = useAnalysisStore((s) => s.liveThinking);
   const liveFen = useAnalysisStore((s) => s.liveFen);
   const showBestArrow = useAnalysisStore((s) => s.showBestArrow);
+  // Arrows can also be off as a setting.
+  const bestArrowShown = settings.showArrows && showBestArrow;
   const engineEnabled = useAnalysisStore((s) => s.engineEnabled);
 
   const [deepResult, setDeepResult] = useState<{
@@ -299,6 +315,7 @@ function ReviewInner() {
   const analyzeParsedRef = useRef<
     ((game: ParsedGameWithPgn, limit?: number) => Promise<void>) | null
   >(null);
+  const runAnalysisRef = useRef<((pgn: string) => Promise<void>) | null>(null);
   const tokenRef = useRef({ cancelled: false });
   const analysisStartRef = useRef<number>(0);
   const liveRef = useRef<LiveSession | null>(null);
@@ -325,6 +342,9 @@ function ReviewInner() {
   const plies: PlyAnalysis[] = review?.plies ?? partialPlies;
   const goToPly = useGameStore((s) => s.goToPly);
   const displayFen = useGameStore((s) => currentFen(s));
+  // The position under review. A previewed line only changes the board: the
+  // engine panel it was clicked in stays as it is.
+  const baseFen = useGameStore((s) => currentFen({ ...s, previewUci: null }));
   const exploring = !!explore;
   const currentPlyData: PlyAnalysis | null =
     !exploring && plies[currentPly] ? plies[currentPly] : null;
@@ -358,18 +378,25 @@ function ReviewInner() {
     const store = useGameStore.getState();
 
     const analyzeParsed = async (game: ParsedGameWithPgn, limit?: number) => {
+      const { depth: presetName, multiPv, classification } = useSettingsStore.getState().settings;
+      const preset = DEPTH_PRESETS[presetName];
+      const profile = classification ?? 'balanced';
       // Instant reopen from a saved review (full-game runs only).
-      const saved = limit === undefined ? await getReview(hashString(game.pgn)) : undefined;
+      const saved =
+        limit === undefined
+          ? await getReview(hashString(game.pgn)).catch(() => undefined)
+          : undefined;
       if (!mountedRef.current) return;
       // One run at a time: this one replaces any other.
       tokenRef.current.cancelled = true;
       poolRef.current?.terminate();
-      if (saved) {
+      if (saved && canReuseReview(saved, game, { depth: preset.depth, multiPv, profile })) {
         store.setReview(saved);
         store.setAnalyzing(false);
         return;
       }
       setAnalysisStopped(false);
+      store.setReview(null);
       store.setAnalyzing(true);
       // This run's own token: tokenRef moves on when another run starts.
       const token = { cancelled: false };
@@ -384,8 +411,6 @@ function ReviewInner() {
         } catch {
           openingIndex = null;
         }
-        const presetName = useSettingsStore.getState().settings.depth;
-        const preset = DEPTH_PRESETS[presetName];
         const engineModeNow = useAnalysisStore.getState().engineMode;
         // Single/lite mode analyzes through a parallel pool; multi-thread
         // mode uses exactly one client (null pool).
@@ -398,28 +423,33 @@ function ReviewInner() {
           {
             depth: preset.depth,
             movetimeMs: preset.movetimeMs,
-            multiPv: useSettingsStore.getState().settings.multiPv,
+            multiPv,
             openingIndex,
             token,
             presetName,
-            classificationProfile:
-              useSettingsStore.getState().settings.classification ?? 'balanced',
+            classificationProfile: profile,
             locale: useSettingsStore.getState().settings.locale ?? 'en',
             engineVersion: useAnalysisStore.getState().engineVersion,
             pool,
             maxPlies: limit,
             onProgress: (p, done, total) => {
-              useGameStore.getState().setPartialPlies(p, done, total);
+              if (!token.cancelled) useGameStore.getState().setPartialPlies(p, done, total);
             },
           },
         );
         if (result && !token.cancelled) {
           store.setReview(result);
-          void saveReview(result);
-          // First saved review asks the browser to keep storage persistent
-          // (Prompt 9) so saved reviews aren't evicted under storage pressure.
-          void requestPersistentStorage();
+          // A review of the first moves only must not replace the whole game's.
+          if (result.plies.length === game.fens.length) {
+            saveReview(result).then(
+              // Asks the browser not to evict saved reviews under storage pressure.
+              () => requestPersistentStorage(),
+              () => toast(t('errors.reviewNotSaved'), 'error'),
+            );
+          }
           play('end');
+          // It crashed, but the rest of the pool finished the game: the panel needs a new one.
+          if (useAnalysisStore.getState().engineError) getEngineClient().catch(() => {});
         }
       } catch (e) {
         if (!token.cancelled) {
@@ -467,14 +497,16 @@ function ReviewInner() {
       }
       await analyzeParsed(game);
     };
+    runAnalysisRef.current = runAnalysis;
 
     const start = () => {
-      const pending = takePendingReview();
-      const hashPgn = typeof window !== 'undefined' ? pgnFromShareHash(window.location.hash) : null;
+      // A shared link wins over the game this tab showed before.
+      const hashPgn = pgnFromShareHash(window.location.hash);
+      const pending = hashPgn ? null : openPendingReview();
       // Randomize after every game (Themes & Presets): a freshly submitted
       // game (PGN/FEN/share link — not a saved review being reopened) gets
       // a random theme combination when the user opted in.
-      if (pending?.pgn || pending?.fen || (!pending && hashPgn)) {
+      if (hashPgn || (!pending?.reopened && (pending?.pgn || pending?.fen))) {
         const current = useSettingsStore.getState().settings;
         if (current.randomizeThemesAfterGame) {
           // Lazy chunk: the preset registry stays out of First Load JS.
@@ -484,19 +516,22 @@ function ReviewInner() {
         }
       }
       if (pending?.reviewId) {
-        void getReview(pending.reviewId).then(async (r) => {
-          if (!r) {
-            setLoadError(t('review.savedReviewNotFound'));
-            return;
-          }
-          try {
-            const games = parsePgn(r.pgn, locale);
-            if (games.length > 0) store.loadParsed(games[0]);
-          } catch {
-            // review still displays without parsed data
-          }
-          store.setReview(r);
-        });
+        getReview(pending.reviewId).then(
+          (r) => {
+            if (!r) {
+              setLoadError(t('review.savedReviewNotFound'));
+              return;
+            }
+            try {
+              const games = parsePgn(r.pgn, locale);
+              if (games.length > 0) store.loadParsed(games[0]);
+            } catch {
+              // review still displays without parsed data
+            }
+            store.setReview(r);
+          },
+          () => setLoadError(t('errors.savedDataUnreadable')),
+        );
       } else if (pending?.pgn) {
         void runAnalysis(pending.pgn);
       } else if (pending?.fen) {
@@ -533,6 +568,8 @@ function ReviewInner() {
     return () => {
       mountedRef.current = false;
       tokenRef.current.cancelled = true;
+      stopEngine();
+      poolRef.current?.terminate();
       liveRef.current?.stop();
       useGameStore.getState().setAnalyzing(false);
     };
@@ -550,7 +587,7 @@ function ReviewInner() {
       store.setLiveThinking(false);
       return;
     }
-    if (mainLineFen && displayFen === mainLineFen) {
+    if (mainLineFen && baseFen === mainLineFen) {
       store.clearLive();
       return;
     }
@@ -562,13 +599,17 @@ function ReviewInner() {
         if (cancelled) return;
         const session = new LiveSession(client);
         liveRef.current = session;
-        const lines = await session.start(displayFen, settings.multiPv, (l, d, nps) => {
-          if (!cancelled) useAnalysisStore.getState().setLive(displayFen, l, d, nps);
+        let drawnAt = -Infinity;
+        const lines = await session.start(baseFen, settings.multiPv, (l, d, nps) => {
+          // The engine reports far more often than anybody can read.
+          if (cancelled || performance.now() - drawnAt < 150) return;
+          drawnAt = performance.now();
+          useAnalysisStore.getState().setLive(baseFen, l, d, nps);
         });
         if (!cancelled) {
           useAnalysisStore
             .getState()
-            .setLive(displayFen, lines, lines[0]?.depth ?? 0, lines[0]?.nps ?? 0);
+            .setLive(baseFen, lines, lines[0]?.depth ?? 0, lines[0]?.nps ?? 0);
           useAnalysisStore.getState().setLiveThinking(false);
         }
         // A crash is already in the store (engineError) and shown from there.
@@ -580,26 +621,25 @@ function ReviewInner() {
       liveRef.current?.stop();
       useAnalysisStore.getState().setLiveThinking(false);
     };
-  }, [displayFen, mainLineFen, engineEnabled, analyzing, engineReady, settings.multiPv]);
+  }, [baseFen, mainLineFen, engineEnabled, analyzing, engineReady, settings.multiPv]);
 
   // ----- Derived display data ------------------------------------------------
   const isLivePosition =
-    exploring ||
-    positionMode ||
-    (mainLineFen !== null && displayFen !== mainLineFen) ||
-    (!!liveFen && liveFen === displayFen && liveLines.length > 0);
+    exploring || positionMode || (!!liveFen && liveFen === baseFen && liveLines.length > 0);
   // A per-move deeper re-analysis (fixed depth 24) of the current
   // main-line position, when present, replaces the review's own lines.
   const deepForCurrent =
-    deepResult && deepResult.fen === displayFen && !exploring && !positionMode ? deepResult : null;
+    deepResult && deepResult.fen === baseFen && !exploring && !positionMode ? deepResult : null;
   const shownLines: EngineLine[] = useMemo(
     () =>
       deepForCurrent
         ? deepForCurrent.lines
         : isLivePosition
-          ? liveLines
+          ? liveFen === baseFen // else they belong to the position before
+            ? liveLines
+            : []
           : (currentPlyData?.lines ?? []),
-    [deepForCurrent, isLivePosition, liveLines, currentPlyData],
+    [deepForCurrent, isLivePosition, liveFen, baseFen, liveLines, currentPlyData],
   );
   const shownDepth = deepForCurrent
     ? deepForCurrent.depth
@@ -612,10 +652,9 @@ function ReviewInner() {
   const wdlText = useMemo(() => {
     const top = shownLines[0];
     if (!top?.wdl) return undefined;
-    const fen = isLivePosition ? displayFen : (currentPlyData?.fen ?? displayFen);
-    const pct = wdlToWhitePercentages(top.wdl, sideToMove(fen));
+    const pct = wdlToWhitePercentages(top.wdl, sideToMove(baseFen));
     return pct ? formatWdl(pct, locale) : undefined;
-  }, [shownLines, isLivePosition, displayFen, currentPlyData, locale]);
+  }, [shownLines, baseFen, locale]);
 
   // Book continuations at the position where the game left the book.
   const [continuations, setContinuations] = useState<BookContinuation[] | null>(null);
@@ -629,17 +668,29 @@ function ReviewInner() {
       return;
     }
     let cancelled = false;
-    void loadOpeningIndex().then((index) => {
-      if (!cancelled)
-        setContinuations(bookContinuations(openingForContinuations.sequenceSan, index));
-    });
+    loadOpeningIndex().then(
+      (index) => {
+        if (!cancelled)
+          setContinuations(bookContinuations(openingForContinuations.sequenceSan, index));
+      },
+      () => undefined, // the rest of the summary does not need them
+    );
     return () => {
       cancelled = true;
     };
   }, [openingForContinuations]);
 
   const evalDisplay = useMemo(() => {
-    if (isLivePosition) return evalOfLines(displayFen, liveLines);
+    if (isLivePosition) {
+      const over = terminalEval(baseFen);
+      if (over) {
+        const wp = winProb(over.evalWhiteCp);
+        const text = over.mate === undefined ? '0.0' : wp > 50 ? '1-0' : '0-1';
+        return { wp, text, mate: over.mate };
+      }
+      // Until the first line arrives, the evaluation of the position before stays.
+      return evalOfLines(liveFen ?? baseFen, liveLines);
+    }
     if (currentPlyData) {
       return {
         wp: currentPlyData.winProbWhite,
@@ -652,14 +703,15 @@ function ReviewInner() {
         mate: currentPlyData.mate,
       };
     }
-    return { wp: 50, text: '0.0', mate: undefined as number | undefined };
-  }, [isLivePosition, displayFen, liveLines, currentPlyData, plies.length, parsed?.result]);
+    return { wp: 50, text: '0.0', mate: undefined };
+  }, [isLivePosition, baseFen, liveFen, liveLines, currentPlyData, plies.length, parsed?.result]);
 
   const arrows: ArrowDef[] = useMemo(() => {
-    if (!settings.showArrows || !showBestArrow) return [];
+    if (retry && !previewUci) return [];
+    if (!bestArrowShown) return [];
     const out: ArrowDef[] = [];
-    if (!exploring && !positionMode && currentPly >= 1) {
-      const prev = plies[currentPly - 1];
+    if (!exploring && !positionMode && (retry || currentPly >= 1)) {
+      const prev = plies[retry ? retry.basePly : currentPly - 1];
       const best = prev?.lines[0]?.pv[0];
       if (best)
         out.push({ from: best.slice(0, 2), to: best.slice(2, 4), color: '#81b64c', width: 0.32 });
@@ -678,7 +730,7 @@ function ReviewInner() {
         });
     }
     return out;
-  }, [settings.showArrows, showBestArrow, exploring, positionMode, currentPly, plies, shownLines]);
+  }, [bestArrowShown, retry, previewUci, exploring, positionMode, currentPly, plies, shownLines]);
 
   const badge = useMemo(() => {
     if (exploring || !currentPlyData?.classification || !currentPlyData.uci) return null;
@@ -734,25 +786,7 @@ function ReviewInner() {
     (uci: string): boolean => {
       const s = store.getState();
       if (s.retry) {
-        const target = s.review?.plies[s.currentPly + 1];
-        const base = s.review?.plies[s.currentPly];
-        let verdict: 'best' | 'better' | 'again' = 'again';
-        if (target && base) {
-          if (target.bestMoveUci === uci) verdict = 'best';
-          else {
-            const line = base.lines.find((l) => l.pv[0] === uci);
-            if (line && base.lines[0]) {
-              const bestWp = winProb(base.lines[0].scoreCp ?? 0);
-              const playedWp =
-                line.scoreMate !== undefined
-                  ? line.scoreMate > 0
-                    ? 100
-                    : 0
-                  : winProb(line.scoreCp ?? 0);
-              if ((bestWp - playedWp) / 100 <= 0.05) verdict = 'better';
-            }
-          }
-        }
+        const verdict = retryVerdict(s.review?.plies[s.currentPly]?.lines ?? [], uci);
         s.setRetry({ ...s.retry, verdict });
         play(verdict === 'again' ? 'illegal' : 'move');
         return true;
@@ -806,6 +840,14 @@ function ReviewInner() {
     s.goToPly(currentPly - 1);
   }, [currentPly, store]);
 
+  const setBestArrow = useCallback(
+    (on: boolean) => {
+      useAnalysisStore.getState().setShowBestArrow(on);
+      if (on) updateSettings({ showArrows: true });
+    },
+    [updateSettings],
+  );
+
   const keyboardMap = useMemo(
     () => ({
       ArrowLeft: () => store.getState().step(-1),
@@ -829,8 +871,7 @@ function ReviewInner() {
       f: () => store.getState().flip(),
       ' ': () =>
         useAnalysisStore.getState().setEngineEnabled(!useAnalysisStore.getState().engineEnabled),
-      b: () =>
-        useAnalysisStore.getState().setShowBestArrow(!useAnalysisStore.getState().showBestArrow),
+      b: () => setBestArrow(!bestArrowShown),
       j: () => nextCritical(1),
       k: () => nextCritical(-1),
       r: () => startRetry(),
@@ -843,9 +884,17 @@ function ReviewInner() {
         setSettingsOpen(false);
       },
     }),
-    [nextCritical, startRetry, settings.sounds, store, updateSettings],
+    [
+      nextCritical,
+      startRetry,
+      settings.sounds,
+      store,
+      updateSettings,
+      setBestArrow,
+      bestArrowShown,
+    ],
   );
-  useKeyboard(keyboardMap);
+  useKeyboard(keyboardMap, settings.shortcuts);
 
   useEffect(() => {
     document.documentElement.dataset.theme = settings.theme;
@@ -866,6 +915,19 @@ function ReviewInner() {
     if (parsed) void analyzeParsedRef.current?.(parsed, analyzeLimit);
   };
 
+  /** The line becomes a game of its own; the review it came from stays saved. */
+  const promoteVariation = (id: string) => {
+    const pgn = variationPgn(store.getState(), id);
+    if (!pgn) return;
+    setPositionMode(false);
+    setAnalyzeLimit(undefined);
+    setPendingReview({ pgn });
+    openPendingReview(); // it is open already: a reload is not a new game
+    if (window.location.hash) window.history.replaceState(null, '', window.location.pathname);
+    void runAnalysisRef.current?.(pgn);
+    store.getState().goToPly(Infinity);
+  };
+
   const retryAvailable =
     !!currentPlyData?.classification &&
     (CRITICAL.has(currentPlyData.classification) || currentPlyData.classification === 'inaccuracy');
@@ -875,7 +937,7 @@ function ReviewInner() {
   // the engine-lines panel. The stored review is not rewritten.
   const reanalyzeDeeper = useCallback(async () => {
     if (deepBusy) return;
-    const fen = displayFen;
+    const fen = baseFen;
     setDeepBusy(true);
     try {
       const client = await getEngineClient();
@@ -885,18 +947,17 @@ function ReviewInner() {
         movetimeMs: 15000,
         multiPv: settings.multiPv,
       });
-      setDeepResult({
-        fen,
-        lines: res.lines,
-        depth: res.lines.reduce((m, l) => Math.max(m, l.depth), 0),
-      });
+      const depth = res.lines.reduce((m, l) => Math.max(m, l.depth), 0);
+      // Cut short, by another move for example, it can know less than the review.
+      if (res.stopped || depth <= shownDepth) return;
+      setDeepResult({ fen, lines: res.lines, depth });
       setExplainOpen(true);
     } catch {
       toast(t('review.analysisFailed'), 'error');
     } finally {
       setDeepBusy(false);
     }
-  }, [deepBusy, displayFen, settings.multiPv, t, toast]);
+  }, [deepBusy, baseFen, shownDepth, settings.multiPv, t, toast]);
 
   const avgDepth = review ? averageAchievedDepth(review.plies) : null;
 
@@ -949,7 +1010,7 @@ function ReviewInner() {
         body={loadError}
         homeLabel={t('review.backToInput')}
       >
-        {parsed && <Button onClick={restartAnalysis}>{t('common.tryAgain')}</Button>}
+        {parsed?.pgn && <Button onClick={restartAnalysis}>{t('common.tryAgain')}</Button>}
       </MessagePage>
     );
   }
@@ -984,14 +1045,37 @@ function ReviewInner() {
   );
 
   const moveList = (
-    <MoveList
-      plies={plies}
-      currentPly={currentPly}
-      onSelect={goToPly}
-      filterClass={filterClass}
-      showEval
-      baseTimeMs={baseTimeMs}
-    />
+    <div data-move-list className="flex h-full flex-col">
+      {filterClass && (
+        <div className="flex items-center justify-between gap-2 px-2 pt-2 text-xs text-muted">
+          <span>{classificationLabel(locale, filterClass)}</span>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={(e) => {
+              // This button disappears; the focus goes to the list.
+              e.currentTarget
+                .closest('[data-move-list]')
+                ?.querySelector<HTMLElement>('[role="listbox"]')
+                ?.focus();
+              store.getState().setFilterClass(null);
+            }}
+          >
+            {t('summary.clearFilter')}
+          </Button>
+        </div>
+      )}
+      <div className="min-h-0 flex-1">
+        <MoveList
+          plies={plies}
+          currentPly={currentPly}
+          onSelect={goToPly}
+          filterClass={filterClass}
+          showEval
+          baseTimeMs={baseTimeMs}
+        />
+      </div>
+    </div>
   );
 
   const engineView = (
@@ -1011,7 +1095,7 @@ function ReviewInner() {
         </p>
       )}
       <EngineLines
-        fen={displayFen}
+        fen={baseFen}
         lines={engineEnabled ? shownLines : []}
         thinking={liveThinking}
         depth={shownDepth}
@@ -1031,8 +1115,12 @@ function ReviewInner() {
         nodes={variations}
         activeId={explore?.chain[explore.chain.length - 1] ?? null}
         onSelect={(node) => store.getState().selectVariationNode(node.id)}
-        onDelete={(id) => store.getState().deleteVariation(id)}
-        onPromote={(id) => store.getState().promoteVariation(id)}
+        onDelete={(id) => {
+          const san = findNode(variations, id)?.node.san ?? '';
+          if (window.confirm(t('moves.deleteConfirm', { san })))
+            store.getState().deleteVariation(id);
+        }}
+        onPromote={promoteVariation}
       />
     </section>
   );
@@ -1299,7 +1387,7 @@ function ReviewInner() {
           )}
           {!engineReady && (analyzing || engineNeeded) && (
             <div className="flex flex-wrap items-center justify-center gap-2 border-b px-4 py-1.5 text-center text-xs text-muted">
-              <p role="status">
+              <p>
                 {engineError
                   ? t('review.engineFailedToLoad', { error: engineError })
                   : engineLoadCancelled
@@ -1371,7 +1459,7 @@ function ReviewInner() {
                     }}
                   >
                     {t('termination.analyzeUpTo', {
-                      move: Math.max(1, Math.ceil(recoveryGame.parseError.validMoves / 2)),
+                      move: lastMoveNumber(recoveryGame),
                     })}
                   </Button>
                 </CoachBubble>
@@ -1563,7 +1651,7 @@ function ReviewInner() {
                       {plies[review.opening.leftBookAtPly]?.san
                         ? (() => {
                             const parts = t('review.leftBookPlayed', {
-                              move: Math.ceil(review.opening.leftBookAtPly / 2),
+                              move: moveNumberOf(plies[review.opening.leftBookAtPly]),
                               san: '\u0001',
                             }).split('\u0001');
                             return (
@@ -1608,26 +1696,12 @@ function ReviewInner() {
                     <p className="text-[15px] font-bold leading-snug">
                       {t('review.findBetterMove')}
                     </p>
-                    {retry.verdict === 'waiting' && (
-                      <p className="mt-0.5 text-[13px] leading-snug text-muted">
-                        {t('review.retryWeak')}
-                      </p>
-                    )}
-                    {retry.verdict === 'best' && (
-                      <p className="mt-0.5 text-[13px] font-semibold leading-snug text-accent">
-                        {t('review.retryBest')}
-                      </p>
-                    )}
-                    {retry.verdict === 'better' && (
-                      <p className="mt-0.5 text-[13px] font-semibold leading-snug text-accent">
-                        {t('review.retryBetter')}
-                      </p>
-                    )}
-                    {retry.verdict === 'again' && (
-                      <p className="mt-0.5 text-[13px] font-semibold leading-snug text-warn">
-                        {t('review.retryAgain')}
-                      </p>
-                    )}
+                    <p
+                      role="status"
+                      className={`mt-0.5 text-[13px] leading-snug ${RETRY_TEXT[retry.verdict][1]}`}
+                    >
+                      {t(RETRY_TEXT[retry.verdict][0])}
+                    </p>
                     <span className="mt-2 flex gap-2">
                       <Button
                         size="sm"
@@ -1636,7 +1710,7 @@ function ReviewInner() {
                           const target = review?.plies[retry.basePly + 1];
                           if (target?.bestMoveUci) {
                             store.getState().setPreviewUci([target.bestMoveUci]);
-                            useAnalysisStore.getState().setShowBestArrow(true);
+                            setBestArrow(true);
                           }
                         }}
                       >
@@ -1751,9 +1825,9 @@ function ReviewInner() {
                       variant="secondary"
                       size="sm"
                       className="max-sm:flex-auto max-sm:px-2"
-                      onClick={() => useAnalysisStore.getState().setShowBestArrow(!showBestArrow)}
+                      onClick={() => setBestArrow(!bestArrowShown)}
                     >
-                      {t(showBestArrow ? 'review.hideBestMove' : 'review.showBestMove')}
+                      {t(bestArrowShown ? 'review.hideBestMove' : 'review.showBestMove')}
                     </Button>
                   )}
                   {retryAvailable && (
@@ -1791,6 +1865,7 @@ function ReviewInner() {
                       className="mt-1 w-full"
                       onClick={() => void reanalyzeDeeper()}
                       loading={deepBusy}
+                      disabled={analyzing} // it would cut the analysis short
                     >
                       {deepBusy
                         ? t('review.reanalyzingDeeper', { depth: 24 })
@@ -1839,15 +1914,25 @@ function ReviewInner() {
         {currentPlyData?.san
           ? currentPlyData.classification
             ? t('review.liveMoveClassified', {
-                move: Math.ceil(currentPlyData.ply / 2),
+                move: moveNumberOf(currentPlyData),
                 san: currentPlyData.san,
                 classification: classificationLabel(locale, currentPlyData.classification),
               })
             : t('review.liveMove', {
-                move: Math.ceil(currentPlyData.ply / 2),
+                move: moveNumberOf(currentPlyData),
                 san: currentPlyData.san,
               })
           : ''}
+      </div>
+
+      <div role="status" className="sr-only">
+        {!engineReady && engineError
+          ? t('review.engineFailedToLoad', { error: engineError })
+          : !engineReady && engineLoadCancelled
+            ? t('review.engineDownloadCancelled')
+            : review && !analyzing
+              ? t('review.analysisComplete')
+              : ''}
       </div>
 
       {drawerMounted && (
@@ -1856,10 +1941,6 @@ function ReviewInner() {
           onClose={() => setSettingsOpen(false)}
           settings={settings}
           onChange={updateSettings}
-          onClearCache={() => {
-            void clearPositionCache();
-            toast(t('review.engineCacheCleared'));
-          }}
         />
       )}
       <ToastViewport toasts={toasts} />

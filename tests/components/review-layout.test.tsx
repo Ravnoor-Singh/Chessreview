@@ -18,6 +18,7 @@ vi.mock('@/hooks/useEngine', () => ({
     throw new Error('engine not available in component test');
   }),
   createEnginePool: () => null,
+  stopEngine: vi.fn(),
 }));
 vi.mock('@/engine/cache', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/engine/cache')>()),

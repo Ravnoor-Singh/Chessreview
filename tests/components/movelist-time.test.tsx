@@ -1,3 +1,4 @@
+import { Chess } from 'chess.js';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import MoveList from '@/components/moves/MoveList';
@@ -56,4 +57,28 @@ describe('MoveList time labels', () => {
     );
     expect(screen.getAllByLabelText('Time trouble')).toHaveLength(1);
   });
+});
+
+it('a game that Black starts keeps its move numbers and columns', () => {
+  const chess = new Chess('4k3/8/8/8/8/8/4P3/4K3 b - - 0 7');
+  const start = { ply: 0, fen: chess.fen(), evalWhiteCp: 0, lines: [], depth: 0, winProbWhite: 50 };
+  const plies = [
+    start,
+    ...['Kd7', 'e4', 'Kd6'].map((san, i) => {
+      const { color } = chess.move(san);
+      return { ...start, ply: i + 1, fen: chess.fen(), san, color };
+    }),
+  ];
+  const { container } = render(
+    <MoveList
+      plies={plies}
+      currentPly={1}
+      onSelect={() => {}}
+      filterClass={null}
+      showEval={false}
+    />,
+  );
+  const rows = [...container.querySelectorAll('li')].map((row) => row.textContent);
+  expect(rows).toEqual(['7.Kd7', '8.e4Kd6']);
+  expect(container.querySelector('li')!.children[1]).toHaveTextContent('');
 });

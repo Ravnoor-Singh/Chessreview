@@ -63,6 +63,38 @@ export default function StatisticsPanel({ review, onJump }: StatisticsPanelProps
     { name: review.headers.Black ?? t('common.black'), s: stats.black },
   ];
 
+  const rows: [string, (p: (typeof players)[number]) => React.ReactNode][] = [
+    [t('summary.acpl'), ({ s }) => s.acpl],
+    [t('summary.bestStreak'), ({ s }) => s.longestBestStreak],
+    [
+      t('summary.biggestSwing'),
+      ({ name, s: { biggestSwing: swing, color } }) =>
+        swing ? (
+          <button
+            type="button"
+            onClick={() => onJump(swing.ply)}
+            className="rounded px-1 font-semibold text-accent hover:underline"
+            title={t('summary.jumpToSwing', { name, move: swing.moveNumber, san: swing.san })}
+          >
+            {swing.moveNumber}
+            {color === 'b' ? '…' : '.'} {swing.san} (−
+            {formatNumber(swing.epl, { minimumFractionDigits: 2, maximumFractionDigits: 2 })})
+          </button>
+        ) : (
+          <span className="text-muted">—</span>
+        ),
+    ],
+  ];
+  if (stats.hasClocks) {
+    rows.push(
+      [
+        `${t('summary.timeByPhase')} ${t('summary.timeByPhaseSub')}`,
+        ({ s }) => <PhaseCell stats={s} />,
+      ],
+      [t('summary.timeTroubleMoves'), ({ s }) => s.timeTroubleCount],
+    );
+  }
+
   return (
     <section className="border-t px-4 py-1" aria-label={t('summary.gameStatistics')}>
       <button
@@ -79,83 +111,35 @@ export default function StatisticsPanel({ review, onJump }: StatisticsPanelProps
       </button>
       {open && (
         <div id="statistics-panel-body" className="px-1 pb-2">
-          <div className="grid grid-cols-[1fr_1fr_1fr] gap-x-2 gap-y-2 text-[13px]">
-            <span />
-            {players.map((p) => (
-              <span key={p.s.color} className="self-end break-words text-center font-semibold">
-                {p.name}
-              </span>
-            ))}
-
-            <span className="text-muted">{t('summary.acpl')}</span>
-            {players.map((p) => (
-              <span key={p.s.color} className="text-center tabular-nums">
-                {p.s.acpl}
-              </span>
-            ))}
-
-            <span className="text-muted">{t('summary.bestStreak')}</span>
-            {players.map((p) => (
-              <span key={p.s.color} className="text-center tabular-nums">
-                {p.s.longestBestStreak}
-              </span>
-            ))}
-
-            <span className="text-muted">{t('summary.biggestSwing')}</span>
-            {players.map((p) =>
-              p.s.biggestSwing ? (
-                <span key={p.s.color} className="text-center">
-                  <button
-                    type="button"
-                    onClick={() => onJump(p.s.biggestSwing!.ply)}
-                    className="rounded px-1 font-semibold text-accent hover:underline"
-                    title={t('summary.jumpToSwing', {
-                      name: p.name,
-                      move: p.s.biggestSwing.moveNumber,
-                      san: p.s.biggestSwing.san,
-                    })}
-                  >
-                    {p.s.biggestSwing.moveNumber}
-                    {p.s.color === 'b' ? '…' : '.'} {p.s.biggestSwing.san} (−
-                    {formatNumber(p.s.biggestSwing.epl, {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    })}
-                    )
-                  </button>
-                </span>
-              ) : (
-                <span key={p.s.color} className="text-center text-muted">
-                  —
-                </span>
-              ),
-            )}
-
-            {stats.hasClocks && (
-              <>
-                <span className="text-muted">
-                  {t('summary.timeByPhase')}
-                  <span className="block text-xs">{t('summary.timeByPhaseSub')}</span>
-                </span>
+          <table className="w-full table-fixed text-[13px]">
+            <thead>
+              <tr>
+                <td />
                 {players.map((p) => (
-                  <span key={p.s.color} className="text-center">
-                    <PhaseCell stats={p.s} />
-                  </span>
+                  <th key={p.s.color} scope="col" className="break-words px-1 pb-1 align-bottom">
+                    {p.name}
+                  </th>
                 ))}
-
-                <span className="text-muted">
-                  <span className="inline-flex items-center gap-1">
-                    <ClockGlyph className="h-3 w-3" /> {t('summary.timeTroubleMoves')}
-                  </span>
-                </span>
-                {players.map((p) => (
-                  <span key={p.s.color} className="text-center tabular-nums">
-                    {p.s.timeTroubleCount}
-                  </span>
-                ))}
-              </>
-            )}
-          </div>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map(([label, cell]) => (
+                <tr key={label}>
+                  <th scope="row" className="py-1 text-left font-normal text-muted">
+                    {label}
+                    {label === t('summary.timeTroubleMoves') && (
+                      <ClockGlyph className="ml-1 inline h-3.5 w-3.5" />
+                    )}
+                  </th>
+                  {players.map((p) => (
+                    <td key={p.s.color} className="px-1 py-1 text-center tabular-nums">
+                      {cell(p)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
     </section>

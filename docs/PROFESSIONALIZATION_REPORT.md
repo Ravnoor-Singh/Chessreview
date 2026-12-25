@@ -63,9 +63,9 @@ analysis, privacy, deployment, release and troubleshooting.
 ## What remains unresolved
 
 State of 2026-12-24. Closed since then: move classes (A24), development packages
-(N9), the storage message (N35) and the reference pictures. CI has new jobs for
-Firefox, WebKit and the Docker image; they first run with the next push. Details:
-the [audit](PROFESSIONALIZATION_AUDIT.md).
+(N9), the storage message (N35), the reference pictures and the average loss in
+older saved reviews (N26). CI also tests Firefox, WebKit and the Docker image.
+Details: the [audit](PROFESSIONALIZATION_AUDIT.md).
 
 | What                                                                  | Severity | State and risk                                                                                                                                                                        |
 | --------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

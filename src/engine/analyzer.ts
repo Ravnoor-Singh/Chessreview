@@ -43,7 +43,7 @@ import {
 } from '@/analysis/classify';
 import { accuracyWinPercent, computeGameAccuracies, moveAccuracy } from '@/analysis/accuracy';
 import { epdOf, findOpening, type OpeningIndex } from '@/analysis/openings';
-import { evalLossCp } from '@/analysis/feedback';
+import { averageCpLoss } from '@/analysis/feedback';
 import { performanceLabel } from '@/analysis/rating';
 import { uciToSan } from '@/lib/san';
 import { computeTimeSpentMs, parseTimeControl } from '@/lib/clocks';
@@ -267,7 +267,6 @@ export async function analyzeGame(
     white: emptyCounts(),
     black: emptyCounts(),
   };
-  const cpLoss: Record<'w' | 'b', number[]> = { w: [], b: [] };
   const brilliantWindow: Record<'w' | 'b', number[]> = { w: [], b: [] };
 
   /** Build the PlyAnalysis for `idx` from its final lines and classify the move that led to it. */
@@ -371,7 +370,6 @@ export async function analyzeGame(
       }
       if (cls === 'brilliant') window.push(idx);
       counts[mover === 'w' ? 'white' : 'black'][cls]++;
-      cpLoss[mover].push(Math.min(1000, Math.max(0, evalLossCp(prev, ply))));
 
       const bestUci = prev.lines[0]?.pv[0];
       if (bestUci) {
@@ -765,10 +763,7 @@ export async function analyzeGame(
   // arithmetic mean blended with the unweighted harmonic mean.
   const winSeriesAcc = plies.map((p) => accuracyWinPercent(p.evalWhiteCp));
   const gameAcc = computeGameAccuracies(winSeriesAcc, moverColor(parsed.startFen, 1));
-  const acplFor = (color: 'w' | 'b'): number =>
-    cpLoss[color].length
-      ? Math.round(cpLoss[color].reduce((a, b) => a + b, 0) / cpLoss[color].length)
-      : 0;
+  const acpl = { white: averageCpLoss(plies, 'w'), black: averageCpLoss(plies, 'b') };
 
   const accW = gameAcc.white;
   const accB = gameAcc.black;
@@ -810,10 +805,10 @@ export async function analyzeGame(
         meta: parsed.terminationMeta,
       }),
     performance: {
-      white: performanceLabel(accW, acplFor('w'), opts.locale ?? 'en'),
-      black: performanceLabel(accB, acplFor('b'), opts.locale ?? 'en'),
+      white: performanceLabel(accW, acpl.white, opts.locale ?? 'en'),
+      black: performanceLabel(accB, acpl.black, opts.locale ?? 'en'),
     },
-    acpl: { white: acplFor('w'), black: acplFor('b') },
+    acpl,
     engine: {
       name: engineMeta.name,
       depth: opts.depth,

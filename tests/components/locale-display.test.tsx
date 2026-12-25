@@ -61,6 +61,7 @@ describe('review page in Hindi', () => {
 
   it('shows a review that was analyzed in English in Hindi', async () => {
     saved.review = buildReview(['e4', 'e5'], [{ classification: 'best' }]);
+    saved.review.accuracy.white = 95;
     saved.review.performance = {
       white: { band: 'master', label: 'Master-level play' },
       black: null,

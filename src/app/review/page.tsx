@@ -65,7 +65,7 @@ import type { AnalysisDepth, EngineLine, MoveClass, PlyAnalysis } from '@/lib/ty
 import { retryVerdict } from '@/analysis/retry';
 import { scoreToWhiteCp, winProb } from '@/analysis/winProbability';
 import { averageAchievedDepth } from '@/analysis/depthStats';
-import { performanceEstimateNote } from '@/analysis/rating';
+import { performanceEstimateNote, withAverageLoss } from '@/analysis/rating';
 import { plyFeedback } from '@/analysis/feedback';
 import { reportProblem } from '@/lib/problems';
 import { EngineIntegrityError, EngineLoadError, formatEngineError } from '@/engine/engineErrors';
@@ -528,7 +528,7 @@ function ReviewInner() {
             } catch {
               // review still displays without parsed data
             }
-            store.setReview(r);
+            store.setReview(withAverageLoss(r));
           },
           () => setLoadError(t('errors.savedDataUnreadable')),
         );

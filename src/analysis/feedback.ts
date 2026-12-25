@@ -275,6 +275,16 @@ export function evalLossCp(prev: PlyAnalysis, ply: PlyAnalysis): number {
   return (ply.color === 'b' ? -1 : 1) * (clamped(prev.evalWhiteCp) - clamped(ply.evalWhiteCp));
 }
 
+/** Average centipawn loss of one side over the analyzed moves. */
+export function averageCpLoss(plies: readonly PlyAnalysis[], color: 'w' | 'b'): number {
+  const losses = plies.flatMap((ply, i) =>
+    i > 0 && ply.color === color
+      ? [Math.min(1000, Math.max(0, evalLossCp(plies[i - 1], ply)))]
+      : [],
+  );
+  return losses.length ? Math.round(losses.reduce((a, b) => a + b, 0) / losses.length) : 0;
+}
+
 /**
  * Coach text of an analyzed move, made from its data when it is shown or
  * exported, so that a saved review follows the chosen language.

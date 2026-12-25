@@ -906,7 +906,8 @@
  "engine": {
   "name": "Stockfish 19",
   "depth": 18,
-  "mode": "single"
+  "mode": "single",
+  "version": 2
  },
  "createdAt": 1761955200000
 }

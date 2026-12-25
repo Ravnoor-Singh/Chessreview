@@ -16,7 +16,8 @@
 // support is a rough band, labelled as such. See
 // docs/ANALYSIS.md.
 
-import type { PerformanceEstimate } from '@/lib/types';
+import type { GameReview, PerformanceEstimate } from '@/lib/types';
+import { averageCpLoss } from './feedback';
 import { t, type Locale } from '@/i18n';
 import { performanceBandLabel } from '@/i18n/helpers';
 
@@ -64,4 +65,24 @@ export function performanceLabel(
   while (idx < BANDS.length - 1 && safeAcpl > BANDS[idx].maxAcpl) idx += 1;
   const { band } = BANDS[idx];
   return { band, label: locale === 'en' ? BANDS[idx].label : performanceBandLabel(locale, band) };
+}
+
+/**
+ * Reviews saved before 2026-12-25 can have a wrong average loss, and a performance
+ * band made from it. Their evaluations are right, so both follow from those.
+ */
+export function withAverageLoss(review: GameReview): GameReview {
+  if (review.engine?.version !== undefined || !review.plies || !review.accuracy) return review;
+  const acpl = {
+    white: averageCpLoss(review.plies, 'w'),
+    black: averageCpLoss(review.plies, 'b'),
+  };
+  return {
+    ...review,
+    acpl,
+    performance: review.performance && {
+      white: performanceLabel(review.accuracy.white, acpl.white),
+      black: performanceLabel(review.accuracy.black, acpl.black),
+    },
+  };
 }

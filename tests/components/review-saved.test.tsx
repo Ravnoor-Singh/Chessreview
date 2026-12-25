@@ -66,6 +66,7 @@ vi.mock('@/engine/analyzer', async (original) => ({
   ),
 }));
 
+import { buildReview } from './fixture';
 import ReviewPage from '@/app/review/page';
 import * as cache from '@/engine/cache';
 import { setPendingReview } from '@/lib/startReview';
@@ -123,6 +124,41 @@ describe('saved reviews', () => {
     useSettingsStore.getState().update(change);
     open(PGN);
     await waitFor(() => expect(h.runs).toHaveLength(2));
+  });
+
+  /** White is a pawn up until 2. Nf3, which gives 4 pawns away. */
+  const saveWithLoss = async (engine: object) => {
+    const review = buildReview(['e4', 'e5', 'Nf3', 'Nc6']);
+    [100, 100, 100, -300, -300].forEach((cp, i) => (review.plies[i].evalWhiteCp = cp));
+    const beginner = { band: 'beginner', label: 'Beginner-level play' } as const;
+    const saved: GameReview = {
+      ...review,
+      id: 'old',
+      pgn: PGN,
+      accuracy: { white: 90, black: 95 },
+      acpl: { white: 300, black: 400 },
+      performance: { white: beginner, black: beginner },
+      engine: { ...review.engine, ...engine },
+    };
+    await cache.saveReview(saved);
+    setPendingReview({ reviewId: 'old' });
+    render(<ReviewPage />);
+    await finished();
+    return saved;
+  };
+
+  it('shows the right average loss and performance for a review of an old version', async () => {
+    const saved = await saveWithLoss({});
+    const shown = useGameStore.getState().review;
+    expect(shown?.acpl).toEqual({ white: 200, black: 0 });
+    expect(shown?.performance?.white?.band).toBe('beginner');
+    expect(shown?.performance?.black?.band).toBe('master');
+    expect(await cache.getReview('old')).toEqual(saved);
+  });
+
+  it('leaves the numbers of a current review alone', async () => {
+    await saveWithLoss({ version: 2 });
+    expect(useGameStore.getState().review?.acpl).toEqual({ white: 300, black: 400 });
   });
 
   it('a run over the first moves never replaces the review of the whole game', async () => {

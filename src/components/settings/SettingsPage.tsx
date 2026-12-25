@@ -1,5 +1,6 @@
 'use client';
 
+import { preloadPieceSet } from '@/lib/pieces';
 import { moveTabFocus } from '@/lib/tabs';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { MessageKey } from '@/i18n';
@@ -47,6 +48,12 @@ const TABS: { id: BoardPiecesTab; labelKey: MessageKey }[] = [
   { id: 'background', labelKey: 'settingsPage.tabBackground' },
   { id: 'presets', labelKey: 'settingsPage.tabPresets' },
 ];
+
+/** The part of the Navigation API used here; TypeScript does not describe it yet. */
+interface NavigateEvent extends Event {
+  navigationType: string;
+  destination: { sameDocument: boolean };
+}
 
 interface SearchEntry {
   label: string;
@@ -99,6 +106,7 @@ export default function SettingsPage(): React.JSX.Element {
 
   const save = (): void => {
     update(draft);
+    preloadPieceSet(draft.pieceSet); // So that all its pictures are there offline.
     touched.current = false;
     setSavedNotice(true);
   };
@@ -109,7 +117,7 @@ export default function SettingsPage(): React.JSX.Element {
     setDraft(settings);
   };
 
-  // Unsaved-changes guards: browser unload, in-app link navigation,
+  // Unsaved-changes guards: browser unload, in-app links, Back/Forward,
   // Esc (cancel) and Ctrl/Cmd+S (save).
   useEffect(() => {
     if (!dirty) return;
@@ -126,9 +134,19 @@ export default function SettingsPage(): React.JSX.Element {
         e.stopPropagation();
       }
     };
+    // shortcut: browsers without the Navigation API do not ask on Back.
+    const navigation = (window as Window & { navigation?: EventTarget }).navigation;
+    const onNavigate = (e: Event): void => {
+      const { navigationType, destination } = e as NavigateEvent;
+      // Another document unloads this one, and beforeunload asks then.
+      if (navigationType !== 'traverse' || !destination.sameDocument || !e.cancelable) return;
+      if (!window.confirm(t('settingsPage.discardConfirm'))) e.preventDefault();
+    };
     window.addEventListener('beforeunload', onBeforeUnload);
     document.addEventListener('click', onClick, true);
+    navigation?.addEventListener('navigate', onNavigate);
     return () => {
+      navigation?.removeEventListener('navigate', onNavigate);
       window.removeEventListener('beforeunload', onBeforeUnload);
       document.removeEventListener('click', onClick, true);
     };

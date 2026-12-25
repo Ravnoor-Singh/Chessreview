@@ -183,6 +183,23 @@ test.describe('settings page', () => {
     expect(boardTheme).toBe('green');
   });
 
+  test('settings page: Back asks before it drops unsaved changes', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: /settings/i }).click();
+    await page.getByRole('dialog').locator('a[href="/settings"]').click();
+    await page.getByRole('radio', { name: 'Purple' }).click();
+
+    page.once('dialog', (d) => void d.dismiss());
+    await page.evaluate(() => history.back());
+    await expect(page.getByText('You have unsaved changes.')).toBeVisible();
+    await expect(page).toHaveURL(/\/settings/);
+
+    await page.getByRole('radio', { name: 'Brown' }).click();
+    page.once('dialog', (d) => void d.accept());
+    await page.evaluate(() => history.back());
+    await expect(page.getByRole('button', { name: /load sample game/i })).toBeVisible();
+  });
+
   test('settings page: presets tab applies a sample preset to the draft', async ({ page }) => {
     await page.goto('/settings');
     await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();

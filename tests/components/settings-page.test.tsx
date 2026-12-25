@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import SettingsPage from '@/components/settings/SettingsPage';
 import { DEFAULT_SETTINGS, useSettingsStore } from '@/store/settingsStore';
 
@@ -14,6 +14,7 @@ beforeEach(() => {
   useSettingsStore.setState({ settings: { ...DEFAULT_SETTINGS } });
   vi.spyOn(window, 'confirm').mockReturnValue(true);
 });
+afterEach(() => vi.restoreAllMocks());
 
 function radio(name: string): HTMLElement {
   return screen.getByRole('radio', { name });
@@ -53,6 +54,42 @@ describe('settings page — Board & Pieces', () => {
     expect(window.confirm).toHaveBeenCalled();
     expectChecked('Green', true);
     expect(useSettingsStore.getState().settings.boardTheme).toBe('green');
+  });
+
+  describe('the browser Back button', () => {
+    // jsdom has no Navigation API, so a bare EventTarget stands in for it.
+    const navigation = new EventTarget();
+    const goBack = (sameDocument = true): Event => {
+      const e = Object.assign(new Event('navigate', { cancelable: true }), {
+        navigationType: 'traverse',
+        destination: { sameDocument },
+      });
+      navigation.dispatchEvent(e);
+      return e;
+    };
+    beforeEach(() => vi.stubGlobal('navigation', navigation));
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('asks before it drops unsaved changes', () => {
+      render(<SettingsPage />);
+      expect(goBack().defaultPrevented).toBe(false);
+      expect(window.confirm).not.toHaveBeenCalled();
+
+      fireEvent.click(radio('Brown'));
+      vi.mocked(window.confirm).mockReturnValue(false);
+      expect(goBack().defaultPrevented).toBe(true);
+      expectChecked('Brown', true);
+
+      vi.mocked(window.confirm).mockReturnValue(true);
+      expect(goBack().defaultPrevented).toBe(false);
+    });
+
+    it('leaves another document to the browser’s own question', () => {
+      render(<SettingsPage />);
+      fireEvent.click(radio('Brown'));
+      goBack(false);
+      expect(window.confirm).not.toHaveBeenCalled();
+    });
   });
 
   it('Esc cancels the draft', () => {

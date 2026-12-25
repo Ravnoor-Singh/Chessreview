@@ -5,8 +5,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import type { EngineBuildPreference } from '@/engine/engineManifest';
 import { formatFileSize } from '@/engine/engineManifest';
-import { DEPTH_PRESETS, type ClassificationProfileName } from '@/lib/constants';
-import type { AnalysisDepth } from '@/lib/types';
+import type { ClassificationProfileName } from '@/lib/constants';
 import { clearPositionCache, getCacheStats, type CacheStats } from '@/engine/cache';
 import { boardThemeTokens } from '@/lib/boardThemes';
 import type { CustomBackgroundSettings } from '@/themes/customBackground';
@@ -14,14 +13,21 @@ import { PIECE_SETS, pieceSetInfo } from '@/lib/pieces';
 import { PieceImage } from '@/components/board/Piece';
 import StorageSection from '@/components/ui/StorageSection';
 import InstallAppButton from '@/components/pwa/InstallAppButton';
-import { LOCALES, LOCALE_NATIVE_NAMES, type Locale, type MessageKey } from '@/i18n';
+import type { Locale, MessageKey } from '@/i18n';
 import type { UserPreset } from '@/themes/userPresets';
 import { useMessages } from '@/i18n/useMessages';
 import { useModal } from '@/hooks/useModal';
 import Button from '@/components/ui/Button';
 import Icon from '@/components/ui/Icon';
 import EngineOptions from '@/components/settings/EngineOptions';
-import { Row, SELECT_CLASS, Toggle } from '@/components/settings/controls';
+import {
+  AnalysisRows,
+  ArrowsRow,
+  CoordinatesRow,
+  LanguageRow,
+  SoundsRow,
+} from '@/components/settings/SharedRows';
+import { Row, SELECT_CLASS } from '@/components/settings/controls';
 
 /** Where board coordinates render (Prompt 7; replaces the old boolean). */
 export type CoordinatesMode = 'inside' | 'outside' | 'off';
@@ -88,12 +94,6 @@ export interface SettingsDrawerProps {
   settings: SettingsState;
   onChange: (patch: Partial<SettingsState>) => void;
 }
-
-const DEPTH_KEY: Record<AnalysisDepth, MessageKey> = {
-  quick: 'input.depthQuick',
-  standard: 'input.depthStandard',
-  deep: 'input.depthDeep',
-};
 
 const THEME_NAME_KEY: Record<string, MessageKey> = {
   green: 'settings.themeGreen',
@@ -220,25 +220,7 @@ export default function SettingsDrawer({ open, onClose, settings, onChange }: Se
                     <option value="light">{t('settings.themeLight')}</option>
                   </select>
                 </Row>
-                <Row label={t('settings.language')}>
-                  <select
-                    className={SELECT_CLASS}
-                    value={settings.locale ?? 'en'}
-                    onChange={(e) => onChange({ locale: e.target.value as Locale })}
-                    aria-label={t('settings.languageLabel')}
-                  >
-                    {LOCALES.map((l) => (
-                      <option key={l} value={l}>
-                        {LOCALE_NATIVE_NAMES[l]}
-                        {/* Review status (Prompt 10): English is the source
-                            catalogue; the other three are machine-assisted
-                            and pending native-speaker review — say so in
-                            the list itself, per the honesty rule. */}
-                        {l !== 'en' ? ` — ${t('settings.machineAssistedShort')}` : ''}
-                      </option>
-                    ))}
-                  </select>
-                </Row>
+                <LanguageRow settings={settings} onChange={onChange} />
                 <div className="py-2">
                   <span className="text-sm text-ink">{t('settings.boardTheme')}</span>
                   <div
@@ -355,25 +337,8 @@ export default function SettingsDrawer({ open, onClose, settings, onChange }: Se
                     {pieceSetInfo(settings.pieceSet).credit}.
                   </p>
                 </div>
-                <Row label={t('settings.sounds')}>
-                  <Toggle
-                    checked={settings.sounds}
-                    onChange={(v) => onChange({ sounds: v })}
-                    label={t('settings.sounds')}
-                  />
-                </Row>
-                <Row label={t('settings.boardCoordinates')}>
-                  <select
-                    className={SELECT_CLASS}
-                    value={settings.coordinates}
-                    onChange={(e) => onChange({ coordinates: e.target.value as CoordinatesMode })}
-                    aria-label={t('settings.boardCoordinates')}
-                  >
-                    <option value="inside">{t('settings.coordInside')}</option>
-                    <option value="outside">{t('settings.coordOutside')}</option>
-                    <option value="off">{t('settings.coordOff')}</option>
-                  </select>
-                </Row>
+                <SoundsRow settings={settings} onChange={onChange} />
+                <CoordinatesRow settings={settings} onChange={onChange} />
                 <Row
                   label={t('settings.boardSize', { px: settings.boardSizePx })}
                   hint={t('settings.boardSizeHelp')}
@@ -389,13 +354,7 @@ export default function SettingsDrawer({ open, onClose, settings, onChange }: Se
                     className="w-36 max-w-full accent-accent"
                   />
                 </Row>
-                <Row label={t('settings.bestMoveArrows')} hint={t('settings.arrowsHelp')}>
-                  <Toggle
-                    checked={settings.showArrows}
-                    onChange={(v) => onChange({ showArrows: v })}
-                    label={t('settings.bestMoveArrows')}
-                  />
-                </Row>
+                <ArrowsRow settings={settings} onChange={onChange} />
                 <Row label={t('settings.animationSpeed', { ms: settings.animationMs })}>
                   <input
                     type="range"
@@ -414,34 +373,7 @@ export default function SettingsDrawer({ open, onClose, settings, onChange }: Se
                 <h3 className="mb-1 text-xs font-semibold text-muted">
                   {t('settings.engineSection')}
                 </h3>
-                <Row label={t('settings.analysisDepth')} hint={t('settings.speedQualityHelp')}>
-                  <select
-                    className={SELECT_CLASS}
-                    value={settings.depth}
-                    onChange={(e) => onChange({ depth: e.target.value as SettingsState['depth'] })}
-                    aria-label={t('settings.analysisDepth')}
-                  >
-                    {(Object.keys(DEPTH_PRESETS) as AnalysisDepth[]).map((k) => (
-                      <option key={k} value={k}>
-                        {t(DEPTH_KEY[k])}
-                      </option>
-                    ))}
-                  </select>
-                </Row>
-                <Row label={t('settings.classification')} hint={t('settings.classificationHelp')}>
-                  <select
-                    className={SELECT_CLASS}
-                    value={settings.classification ?? 'balanced'}
-                    onChange={(e) =>
-                      onChange({ classification: e.target.value as ClassificationProfileName })
-                    }
-                    aria-label={t('settings.classificationProfile')}
-                  >
-                    <option value="strict">{t('settings.classificationStrict')}</option>
-                    <option value="balanced">{t('settings.classificationBalanced')}</option>
-                    <option value="generous">{t('settings.classificationGenerous')}</option>
-                  </select>
-                </Row>
+                <AnalysisRows settings={settings} onChange={onChange} />
                 <EngineOptions settings={settings} onChange={onChange}>
                   <div className="py-3">
                     <Button variant="secondary" onClick={handleClearCache}>

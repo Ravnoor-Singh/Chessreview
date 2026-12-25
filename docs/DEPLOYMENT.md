@@ -51,6 +51,12 @@ State of the project behind chess-review-ravnoor.vercel.app, checked on
 - No errors were recorded in the last 7 days.
 - Vercel builds with Node 26, CI tests 22 and 24. Choose one that is tested.
 
+Each build takes over the scripts and styles of the last releases from
+Vercel's build cache, so pages of an earlier release keep working. A
+redeployment without "Use existing Build Cache" starts from nothing: pages
+that are open at that moment may need a reload. Docker images are built
+without this cache and contain only their own files.
+
 **The owner has to check these**, because they were not looked at or need a
 decision:
 

@@ -47,7 +47,7 @@
     "bench": "node scripts/bench.mjs",
     "calibrate": "node scripts/calibrate.mjs",
     "fixtures": "node scripts/make-fixtures.mjs",
-    "build": "node scripts/build-sw.mjs && next build && node scripts/check-bundle.mjs",
+    "build": "node scripts/build-sw.mjs && next build && node scripts/check-bundle.mjs && node scripts/keep-old-files.mjs",
     "build:noiso": "node scripts/build-sw.mjs && NOISO=1 next build",
     "build:sw": "node scripts/build-sw.mjs",
     "icons": "node scripts/make-icons.mjs",

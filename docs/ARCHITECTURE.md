@@ -70,6 +70,9 @@ before each build. Three caches, each with its own reason to change:
   when to reload.
 - On activation, outdated caches are deleted. The page cache of the previous
   release stays, for tabs that are still open.
+- The server keeps the scripts and styles of the last 10 releases
+  (`scripts/keep-old-files.mjs`), for pages fetched just before a release and
+  open tabs without a stored copy.
 
 The engine is not part of the first download. It is stored when it is first
 used, so the first analysis needs a connection. The app asks for each engine

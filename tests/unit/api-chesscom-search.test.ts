@@ -56,7 +56,8 @@ function useSearch(
   );
 }
 
-const searchPath = (extra = '') =>
+const OCTOBER = '&year=2026&month=10';
+const searchPath = (extra = OCTOBER) =>
   `/api/chesscom?op=searchArchives&user=${USER}&id=${TARGET_ID}&type=live${extra}`;
 
 beforeAll(() => mswServer.listen({ onUnhandledRequest: 'error' }));
@@ -69,8 +70,8 @@ beforeEach(() => {
   lastUserAgent = null;
 });
 
-describe('op=searchArchives (unscoped walk)', () => {
-  it('matches in the current (newest) month and sends a descriptive User-Agent', async () => {
+describe('op=searchArchives', () => {
+  it('finds the game in the month and sends a descriptive User-Agent', async () => {
     const months = monthSeries(2026, 10, 3);
     useSearch(months, { '2026-10': [archiveGame()] });
     const res = await GET(apiRequest(searchPath()));
@@ -79,19 +80,8 @@ describe('op=searchArchives (unscoped walk)', () => {
     expect(body.found).toBe(true);
     expect(body.pgn).toContain('1. e4 e5');
     expect(body.month).toBe('2026-10');
-    expect(monthCalls).toEqual(['2026-10']); // early stop on first match
+    expect(monthCalls).toEqual(['2026-10']);
     expect(lastUserAgent).toContain('chess-review');
-  });
-
-  it('matches 5 months back, walking newest-first and stopping there', async () => {
-    const months = monthSeries(2026, 10, 8);
-    useSearch(months, { '2026-5': [archiveGame()] });
-    const res = await GET(apiRequest(searchPath()));
-    expect(res.status).toBe(200);
-    const body = (await res.json()) as { found: boolean; month: string };
-    expect(body.found).toBe(true);
-    expect(body.month).toBe('2026-05');
-    expect(monthCalls).toEqual(['2026-10', '2026-09', '2026-08', '2026-07', '2026-06', '2026-05']);
   });
 
   it('handles daily games (/game/daily/<id>) the same way', async () => {
@@ -100,44 +90,12 @@ describe('op=searchArchives (unscoped walk)', () => {
       '2026-10': [archiveGame({ url: 'https://www.chess.com/game/daily/123456789' })],
     });
     const res = await GET(
-      apiRequest(`/api/chesscom?op=searchArchives&user=${USER}&id=${TARGET_ID}&type=daily`),
+      apiRequest(
+        `/api/chesscom?op=searchArchives&user=${USER}&id=${TARGET_ID}&type=daily${OCTOBER}`,
+      ),
     );
     expect(res.status).toBe(200);
     expect(((await res.json()) as { found: boolean }).found).toBe(true);
-  });
-
-  it('not found after 12 months → 404 GAME_NOT_FOUND, only 12 months fetched', async () => {
-    const months = monthSeries(2026, 10, 14);
-    const games: Record<string, Record<string, unknown>[]> = {};
-    for (const [y, m] of months) {
-      games[`${y}-${m}`] = [archiveGame({ url: 'https://www.chess.com/game/live/999' })];
-    }
-    useSearch(months, games);
-    const res = await GET(apiRequest(searchPath()));
-    expect(res.status).toBe(404);
-    const body = await readError(res);
-    expect(body.error.code).toBe('GAME_NOT_FOUND');
-    expect(body.error.message).toContain('12');
-    expect(monthCalls).toHaveLength(12);
-  });
-
-  it('empty archive index → 404 with the no-public-games message', async () => {
-    useSearch([], {});
-    const res = await GET(apiRequest(searchPath()));
-    expect(res.status).toBe(404);
-    const body = await readError(res);
-    expect(body.error.code).toBe('GAME_NOT_FOUND');
-    expect(body.error.message).toContain('no public archived games');
-    expect(monthCalls).toEqual([]);
-  });
-
-  it('months exist but hold no games (private/empty) → same empty message', async () => {
-    const months = monthSeries(2026, 10, 3);
-    useSearch(months, {});
-    const res = await GET(apiRequest(searchPath()));
-    expect(res.status).toBe(404);
-    expect((await readError(res)).error.message).toContain('no public archived games');
-    expect(monthCalls).toHaveLength(3);
   });
 
   it('player 404 → USER_NOT_FOUND', async () => {
@@ -200,7 +158,7 @@ describe('op=searchArchives (unscoped walk)', () => {
     useSearch(monthSeries(2026, 10, 1), { '2026-10': [archiveGame()] });
     const res = await GET(
       apiRequest(
-        `/api/chesscom?op=searchArchives&user=${encodeURIComponent('../../etc/passwd')}&id=${TARGET_ID}`,
+        `/api/chesscom?op=searchArchives&user=${encodeURIComponent('../../etc/passwd')}&id=${TARGET_ID}${OCTOBER}`,
       ),
     );
     expect(res.status).toBe(400);
@@ -212,7 +170,9 @@ describe('op=searchArchives (unscoped walk)', () => {
   it('non-numeric id for searchArchives → 400, zero upstream calls', async () => {
     useSearch(monthSeries(2026, 10, 1), { '2026-10': [archiveGame()] });
     const res = await GET(
-      apiRequest(`/api/chesscom?op=searchArchives&user=${USER}&id=${encodeURIComponent('1;DROP')}`),
+      apiRequest(
+        `/api/chesscom?op=searchArchives&user=${USER}&id=${encodeURIComponent('1;DROP')}${OCTOBER}`,
+      ),
     );
     expect(res.status).toBe(400);
     expect(indexCalls).toBe(0);
@@ -220,13 +180,38 @@ describe('op=searchArchives (unscoped walk)', () => {
 
   it('second identical search is served from the month cache (no refetch)', async () => {
     const months = monthSeries(2026, 10, 2);
-    useSearch(months, { '2026-9': [archiveGame()] });
+    useSearch(months, { '2026-10': [archiveGame()] });
     const first = await GET(apiRequest(searchPath()));
     expect(first.status).toBe(200);
     const callsAfterFirst = monthCalls.length;
     const second = await GET(apiRequest(searchPath()));
     expect(second.status).toBe(200);
     expect(monthCalls.length).toBe(callsAfterFirst);
+  });
+
+  it('without a month → 400, zero upstream calls', async () => {
+    useSearch(monthSeries(2026, 10, 3), {});
+    const res = await GET(apiRequest(searchPath('')));
+    expect(res.status).toBe(400);
+    expect(indexCalls + monthCalls.length).toBe(0);
+  });
+
+  it.each([
+    ['index', { archives: 'soon' }, { games: [] }],
+    ['index', {}, { games: [] }],
+    ['month', { archives: [monthUrl(2026, 10)] }, { games: { a: 1 } }],
+    ['month', { archives: [monthUrl(2026, 10)] }, { message: 'maintenance' }],
+  ])('a %s of another shape is an error, not an empty archive', async (_what, index, month) => {
+    let calls = 0;
+    mswServer.use(
+      http.get(INDEX_URL, () => (calls++, HttpResponse.json(index))),
+      http.get(monthUrl(2026, 10), () => HttpResponse.json(month)),
+    );
+    const res = await GET(apiRequest(searchPath()));
+    expect((await readError(res)).error.code).toBe('UPSTREAM_ERROR');
+    const before = calls;
+    expect((await GET(apiRequest(searchPath()))).status).toBe(502); // not remembered either
+    if (_what === 'index') expect(calls).toBe(before + 1);
   });
 });
 

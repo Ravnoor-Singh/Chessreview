@@ -248,7 +248,8 @@ export function clientIp(
  * An IPv6 customer gets a whole /64 network and can change address inside it
  * at will, so the network counts as the client. IPv4 stays as it is.
  */
-function clientNetwork(ip: string): string {
+function clientNetwork(address: string): string {
+  const ip = address.split('%')[0]; // without the zone, which the URL parser refuses
   if (!isIPv6(ip)) return ip;
   const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(ip)?.[1];
   if (mapped) return mapped;

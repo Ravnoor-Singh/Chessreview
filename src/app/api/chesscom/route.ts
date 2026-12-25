@@ -140,10 +140,9 @@ async function handleUser(query: ChesscomQuery, locale: Locale) {
 // the error codes written by src/server/errors.ts. See docs/PRIVACY.md.
 //
 // Etiquette toward the official public API: a descriptive User-Agent on
-// every upstream request (UA above), months are fetched strictly
-// SEQUENTIALLY (concurrency 1, serialized per request), the search stops
-// at the first match, and an upstream 429 is passed through with its
-// Retry-After header instead of being retried around.
+// every upstream request (UA above), one month per request, and an upstream
+// 429 is passed through with its Retry-After header instead of being
+// retried around.
 
 interface MonthRef {
   url: string;
@@ -195,10 +194,10 @@ async function loadArchiveIndex(username: string, locale: Locale): Promise<Index
     };
   }
   if (idx.status === 429) return { error: rateLimited(locale, idx.retryAfter) };
-  if (idx.status !== 200 || !idx.json || typeof idx.json !== 'object') {
+  const entries = (idx.json as { archives?: unknown } | null)?.archives;
+  if (idx.status !== 200 || !Array.isArray(entries)) {
     return { error: apiError(502, 'UPSTREAM_ERROR', locale, 'errors.chesscomArchiveFailed') };
   }
-  const entries = (idx.json as { archives?: unknown[] }).archives ?? [];
   const seen = new Set<string>();
   const months: MonthRef[] = [];
   for (const entry of entries) {
@@ -239,10 +238,10 @@ async function loadMonthGames(
   }
   if (month.status === 429) return { error: rateLimited(locale, month.retryAfter) };
   if (month.status === 404) return { games: [] };
-  if (month.status !== 200 || !month.json || typeof month.json !== 'object') {
+  const list = (month.json as { games?: unknown } | null)?.games;
+  if (month.status !== 200 || !Array.isArray(list)) {
     return { error: apiError(502, 'UPSTREAM_ERROR', locale, 'errors.chesscomArchiveFailed') };
   }
-  const list = (month.json as { games?: unknown[] }).games ?? [];
   const games: ImportedGameSummary[] = [];
   for (const raw of list) {
     const g = normalizeArchiveGame(raw);
@@ -269,59 +268,24 @@ async function handleArchiveMonths(query: ChesscomQuery, locale: Locale) {
 }
 
 /**
- * op=searchArchives → find one game (by the link's id) in a player's
- * monthly archives, official public API only.
- * - With ?year=&month=: search ONLY that month → 200 { found, pgn?, month }
- *   (a miss is a normal 200 so the client can walk month by month with
- *   progress + cancel).
- * - Without: walk up to 12 months newest-first, stop at the first match →
- *   200 { found: true, pgn, month } or 404 GAME_NOT_FOUND whose message
- *   distinguishes "no public games at all" from "not in the last 12
- *   months" and names the next step (paste the PGN).
- * Live and daily games are handled identically: archive entries carry
- * the same /game/live/<id> or /game/daily/<id> URL the id came from.
+ * op=searchArchives → find one game (by the link's id) in one month of a
+ * player's archives, official public API only → 200 { found, pgn?, month }.
+ * A miss is a normal 200: the client walks month by month, with progress
+ * and cancel. Live and daily games are handled identically: archive entries
+ * carry the same /game/live/<id> or /game/daily/<id> URL the id came from.
  */
 async function handleSearchArchives(query: ChesscomQuery, locale: Locale) {
   const username = query.user as string;
-  const id = query.id as string;
-  const idx = await loadArchiveIndex(username, locale);
+  const idx = await loadArchiveIndex(username, locale); // tells an unknown player from an empty month
   if ('error' in idx) return idx.error;
-
-  // Scoped single-month search (client-driven walk with progress/cancel).
-  if (query.year !== undefined && query.month !== undefined) {
-    const ref = explicitMonth(username, query.year, query.month);
-    const loaded = await loadMonthGames(username, ref, locale);
-    if ('error' in loaded) return loaded.error;
-    const found = loaded.games.find((g) => g.id === id);
-    const current = isCurrentMonth(ref.year, ref.month);
-    return found
-      ? jsonCached({ found: true, pgn: found.pgn, month: monthLabel(ref) }, 3600, 86400)
-      : jsonCached({ found: false, month: monthLabel(ref) }, current ? 60 : 3600, 3600);
-  }
-
-  if (idx.months.length === 0) {
-    return apiError(404, 'GAME_NOT_FOUND', locale, 'errors.chesscomSearchEmpty');
-  }
-  let sawAnyGame = false;
-  for (const ref of idx.months) {
-    const loaded = await loadMonthGames(username, ref, locale);
-    if ('error' in loaded) return loaded.error;
-    if (loaded.games.length > 0) sawAnyGame = true;
-    const found = loaded.games.find((g) => g.id === id);
-    if (found) {
-      return jsonCached(
-        { found: true, pgn: found.pgn, month: monthLabel(ref) },
-        GAME_TTL_S,
-        604800,
-      );
-    }
-  }
-  return apiError(
-    404,
-    'GAME_NOT_FOUND',
-    locale,
-    sawAnyGame ? 'errors.chesscomSearchNotFound' : 'errors.chesscomSearchEmpty',
-  );
+  const ref = explicitMonth(username, query.year as number, query.month as number);
+  const loaded = await loadMonthGames(username, ref, locale);
+  if ('error' in loaded) return loaded.error;
+  const found = loaded.games.find((g) => g.id === query.id);
+  const current = isCurrentMonth(ref.year, ref.month);
+  return found
+    ? jsonCached({ found: true, pgn: found.pgn, month: monthLabel(ref) }, 3600, 86400)
+    : jsonCached({ found: false, month: monthLabel(ref) }, current ? 60 : 3600, 3600);
 }
 
 /** Game id → PGN via the public callback endpoint + moveList decoding.

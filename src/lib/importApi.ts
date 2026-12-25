@@ -170,33 +170,6 @@ export async function searchChesscomArchiveMonth(
   return { found: !!data.found, pgn: data.pgn };
 }
 
-/** Search up to 12 archive months server-side in one request (the
- * non-interactive form of the same operation). */
-export async function searchChesscomArchives(
-  username: string,
-  id: string,
-  gameType: 'live' | 'daily',
-  locale: Locale,
-  fetchFn: typeof fetch = fetch,
-  signal?: AbortSignal,
-): Promise<{ pgn: string }> {
-  const data = await fetchJsonOrThrow<{ pgn?: string }>(
-    `/api/chesscom?op=searchArchives&user=${encodeURIComponent(username)}&id=${encodeURIComponent(id)}&type=${gameType}&locale=${locale}`,
-    locale,
-    fetchFn,
-    signal,
-  );
-  if (!data.pgn) {
-    throw new ImportApiError({
-      code: 'GAME_NOT_FOUND',
-      message: 'Chess.com archive search found no game.',
-      retryable: false,
-      status: 404,
-    });
-  }
-  return { pgn: data.pgn };
-}
-
 export async function importChesscomGame(
   id: string,
   gameType: 'live' | 'daily',

@@ -19,14 +19,6 @@ export const chesscomUsernameSchema = z
   .max(25)
   .regex(/^[A-Za-z0-9][A-Za-z0-9_-]*$/, 'invalid chess.com username');
 
-/** Lichess usernames: 2–30 chars, same alphabet (validated, though the
- * current lichess route only takes game ids — kept for symmetry/future). */
-export const lichessUsernameSchema = z
-  .string()
-  .min(2)
-  .max(30)
-  .regex(/^[A-Za-z0-9][A-Za-z0-9_-]*$/, 'invalid lichess username');
-
 /** Chess.com numeric game ids (live/daily): 1–20 digits, nothing else. */
 export const chesscomGameIdSchema = z
   .string()
@@ -41,12 +33,6 @@ export const lichessGameIdSchema = z
 
 export const gameTypeSchema = z.enum(['live', 'daily']).default('live');
 
-/** Archive month selector (used to construct monthly archive URLs). */
-export const archiveMonthSchema = z.object({
-  year: z.coerce.number().int().min(2000).max(2100),
-  month: z.coerce.number().int().min(1).max(12),
-});
-
 /** The ?locale= parameter: one of the four supported locales (mirrors
  * LOCALES in src/i18n — a unit test asserts the two stay in sync). */
 export const localeSchema = z.enum(['en', 'hi', 'es', 'pa']);
@@ -54,9 +40,8 @@ export const localeSchema = z.enum(['en', 'hi', 'es', 'pa']);
 /** Query for GET /api/chesscom — exactly one of user / id must be present,
  * except for the archive operations (Round 2, Prompt 2):
  *   op=archiveMonths  → requires user; lists that player's archive months.
- *   op=searchArchives → requires user AND id (the game link's id); with
- *                       year+month it searches that single month, without
- *                       them it searches up to 12 months, newest first. */
+ *   op=searchArchives → requires user, id (the game link's id), year and
+ *                       month; searches that single month. */
 export const chesscomQuerySchema = z
   .object({
     user: chesscomUsernameSchema.optional(),
@@ -68,11 +53,11 @@ export const chesscomQuerySchema = z
     op: z.enum(['searchArchives', 'archiveMonths']).optional(),
   })
   .superRefine((q, ctx) => {
-    if (q.op === 'searchArchives' && (!q.user || !q.id)) {
+    if (q.op === 'searchArchives' && (!q.user || !q.id || !q.month)) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: 'searchArchives requires user and id',
-        path: ['user'],
+        message: 'searchArchives requires user, id, year and month',
+        path: [!q.month ? 'month' : 'user'],
       });
     }
     if (q.op === 'archiveMonths' && !q.user) {

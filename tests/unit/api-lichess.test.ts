@@ -1,10 +1,11 @@
 // Prompt 11: /api/lichess hardening — MSW-mocked upstreams.
 
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { http, HttpResponse } from 'msw';
 import { GET } from '@/app/api/lichess/route';
 import { apiRequest, mswServer, readError, resetApiState, SAMPLE_PGN } from './api-test-helpers';
 import { setUpstreamFetchForTests } from '@/server/upstream';
+import { getServerCache } from '@/server/cache';
 
 const EXPORT_URL = 'https://lichess.org/game/export/AbCdEfGh';
 
@@ -236,4 +237,14 @@ describe('GET /api/lichess validation fuzz → 400 INVALID_INPUT, zero upstream 
     const res = await GET(apiRequest('/api/lichess?id=nope'));
     expect((await readError(res)).error.message).toBe('That does not look like a Lichess game id.');
   });
+});
+
+it('a bug in our own code is logged as one, not blamed on the network', async () => {
+  const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+  setUpstreamFetchForTests(async () => new Response('[Event "x"]\n\n1. e4 *'));
+  vi.spyOn(getServerCache(), 'set').mockRejectedValueOnce(new TypeError('a bug'));
+  const res = await GET(apiRequest('/api/lichess?id=abcd1234'));
+  expect(res.status).toBe(500);
+  expect(log.mock.calls[0][0]).toContain('api_exception');
+  vi.restoreAllMocks();
 });

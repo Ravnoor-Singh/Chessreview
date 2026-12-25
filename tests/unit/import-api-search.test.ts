@@ -5,7 +5,6 @@ import {
   getChesscomArchiveMonths,
   ImportApiError,
   searchChesscomArchiveMonth,
-  searchChesscomArchives,
 } from '@/lib/importApi';
 
 function jsonFetch(body: unknown, status = 200, capture?: (url: string) => void): typeof fetch {
@@ -127,20 +126,14 @@ describe('archive-search client helpers', () => {
     expect(out.found).toBe(false);
   });
 
-  it('searchChesscomArchives returns the PGN and throws taxonomy errors', async () => {
-    const ok = await searchChesscomArchives(
-      'hikaru',
-      '1',
-      'live',
-      'en',
-      jsonFetch({ found: true, pgn: 'PGN' }),
-    );
-    expect(ok.pgn).toBe('PGN');
+  it('searchChesscomArchiveMonth throws taxonomy errors', async () => {
     await expect(
-      searchChesscomArchives(
+      searchChesscomArchiveMonth(
         'hikaru',
         '1',
         'live',
+        2026,
+        5,
         'en',
         jsonFetch({ error: { code: 'GAME_NOT_FOUND', message: 'nope', retryable: false } }, 404),
       ),

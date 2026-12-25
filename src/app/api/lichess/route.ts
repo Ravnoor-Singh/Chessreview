@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server';
 import { lichessExportUrl, normalizeLichessPgn } from '@/parsers/lichess';
 import { detectLocale, type Locale } from '@/i18n';
-import { apiError } from '@/server/errors';
+import { apiError, logUnexpected } from '@/server/errors';
 import { lichessQuerySchema, searchParamsRecord } from '@/server/validation';
 import { fetchUpstream, UpstreamError } from '@/server/upstream';
 import { getServerCache } from '@/server/cache';
@@ -79,7 +79,9 @@ export async function GET(req: NextRequest) {
       if (e.kind === 'too_large') {
         return apiError(502, 'RESPONSE_TOO_LARGE', locale, 'errors.responseTooLarge');
       }
+      return apiError(502, 'UPSTREAM_ERROR', locale, 'errors.lichessNetwork');
     }
-    return apiError(502, 'UPSTREAM_ERROR', locale, 'errors.lichessNetwork');
+    logUnexpected(e);
+    return apiError(500, 'INTERNAL', locale, 'errors.internal');
   }
 }

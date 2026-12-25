@@ -71,6 +71,9 @@ export class InMemoryCacheAdapter implements ServerCache {
   }
 }
 
+/** The REST stores refuse requests above 1 MB. */
+const KV_MAX_CHARS = 900_000;
+
 export interface KvAdapterOptions {
   url: string;
   token: string;
@@ -122,28 +125,31 @@ export class KvCacheAdapter implements ServerCache {
     }
   }
 
+  /** Never the key: it holds a username. */
+  private report(e: unknown): void {
+    console.warn(`[cache] KV store unavailable: ${e instanceof Error ? e.message : String(e)}`);
+  }
+
   async get<T>(key: string): Promise<T | undefined> {
     try {
       const result = await this.command(['GET', key]);
       if (typeof result !== 'string') return undefined;
       return JSON.parse(result) as T;
-    } catch {
+    } catch (e) {
       // Cache is an optimization: any KV failure degrades to a miss.
+      this.report(e);
       return undefined;
     }
   }
 
   async set(key: string, value: unknown, ttlSeconds: number): Promise<void> {
+    const json = JSON.stringify(value);
+    if (json.length > KV_MAX_CHARS) return;
     try {
-      await this.command([
-        'SET',
-        key,
-        JSON.stringify(value),
-        'EX',
-        Math.max(1, Math.floor(ttlSeconds)),
-      ]);
-    } catch {
+      await this.command(['SET', key, json, 'EX', Math.max(1, Math.floor(ttlSeconds))]);
+    } catch (e) {
       // Best-effort: a failed cache write must never fail the request.
+      this.report(e);
     }
   }
 }

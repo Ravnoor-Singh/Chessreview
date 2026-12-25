@@ -91,6 +91,7 @@ describe('clientIp', () => {
 
   it('counts one IPv6 network as one client, however the address is written', () => {
     const network = '2001:db8:1:2::/64';
+    expect(clientIp(withXff('fe80::1%eth0'), {})).toBe('fe80:0:0:0::/64');
     for (const ip of [
       '2001:db8:1:2::1',
       '2001:DB8:1:2:aaaa:bbbb:cccc:dddd',
@@ -168,6 +169,26 @@ describe('KvCacheAdapter (mocked fetch, Upstash REST protocol)', () => {
     }) as typeof fetch;
     return { calls, fetchFn };
   }
+
+  it('reports a store that fails, and never sends it more than it takes', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const down = new KvCacheAdapter({
+      url: 'https://kv.example.com',
+      token: 'secret-token',
+      fetchFn: async () => new Response('no', { status: 500 }),
+    });
+    expect(await down.get('chesscom:user:somebody')).toBeUndefined();
+    await down.set('chesscom:user:somebody', 1, 60);
+    expect(warn).toHaveBeenCalledTimes(2);
+    expect(String(warn.mock.calls)).toContain('KV HTTP 500');
+    expect(String(warn.mock.calls)).not.toMatch(/somebody|secret-token/);
+    warn.mockRestore();
+
+    const { calls, fetchFn } = kvFetch(() => 'OK');
+    const kv = new KvCacheAdapter({ url: 'https://kv.example.com', token: 't', fetchFn });
+    await kv.set('k', 'x'.repeat(1_000_000), 60);
+    expect(calls).toHaveLength(0);
+  });
 
   it('GET/SET round-trip with EX ttl and bearer auth', async () => {
     const store = new Map<string, string>();

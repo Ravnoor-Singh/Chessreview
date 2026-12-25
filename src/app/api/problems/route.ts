@@ -23,17 +23,28 @@ const MAX_BYTES = 1000;
 // shortcut: counts per server instance, move to the KV store if the log gets flooded.
 const limiter = new TokenBucketRateLimiter({ capacity: 10, refillPerSecond: 0.1 });
 
+/** The declared length is optional and can be wrong, so what arrives is counted. */
+async function readUpTo(req: Request, maxBytes: number): Promise<string> {
+  if (!req.body) return '';
+  const decoder = new TextDecoder();
+  let text = '';
+  let bytes = 0;
+  // Leaving the loop early cancels the rest of the upload.
+  for await (const chunk of req.body as unknown as AsyncIterable<Uint8Array>) {
+    bytes += chunk.byteLength;
+    if (bytes > maxBytes) throw new Error('body too large');
+    text += decoder.decode(chunk, { stream: true });
+  }
+  return text;
+}
+
 /** One log line per problem that a visitor's browser ran into. */
 export async function POST(req: Request): Promise<Response> {
   if (!(await limiter.tryConsume(clientIp(req))).allowed)
     return new Response(null, { status: 429 });
-  if (Number(req.headers.get('content-length')) > MAX_BYTES) {
-    return new Response(null, { status: 400 });
-  }
-  const text = await req.text();
   let body: unknown;
   try {
-    body = text.length <= MAX_BYTES ? JSON.parse(text) : null;
+    body = JSON.parse(await readUpTo(req, MAX_BYTES));
   } catch {
     body = null;
   }

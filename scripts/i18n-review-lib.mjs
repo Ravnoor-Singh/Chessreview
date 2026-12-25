@@ -41,7 +41,6 @@ export function parseCsv(text) {
   let field = '';
   let row = [];
   let inQuotes = false;
-  let sawAny = false;
   const pushField = () => {
     row.push(field);
     field = '';
@@ -62,7 +61,6 @@ export function parseCsv(text) {
       } else field += ch;
     } else if (ch === '"') {
       inQuotes = true;
-      sawAny = true;
     } else if (ch === ',') pushField();
     else if (ch === '\n') pushRow();
     else if (ch !== '\r') field += ch;

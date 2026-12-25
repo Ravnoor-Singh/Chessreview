@@ -11,7 +11,12 @@ import { Chess, validateFen as chessValidateFen } from 'chess.js';
 import { t, type Locale } from '@/i18n';
 import type { ParsedGame, PgnParseErrorInfo, TerminationMetadata } from '@/lib/types';
 import { resolveTermination } from '@/analysis/termination';
-import { fenToSquares, possibleCastling, validatePosition } from '@/vision/validate';
+import {
+  fenToSquares,
+  possibleCastling,
+  possibleEnPassant,
+  validatePosition,
+} from '@/vision/validate';
 
 export interface ParsedGameWithPgn extends ParsedGame {
   /** The original text of this single game, exactly as split out. */
@@ -148,10 +153,14 @@ function splitTagsAndMovetext(game: string): { tags: string; movetext: string } 
  * from the [%clk] comment that follows the move (null when there is none).
  */
 function extractClocks(movetextNoVariations: string): (number | null)[] {
-  const withMarkers = movetextNoVariations.replace(/\{([^}]*)\}/g, (_whole, inner: string) => {
-    const clk = CLK_RE.exec(inner);
-    return clk ? ` \u0001${clk[1]} ` : ' ';
-  });
+  // Only up to the last closed comment: for each "{" after it the search would
+  // run to the end of the text, which takes minutes on a hostile share link.
+  const end = movetextNoVariations.lastIndexOf('}') + 1;
+  const withMarkers =
+    movetextNoVariations.slice(0, end).replace(/\{([^}]*)\}/g, (_whole, inner: string) => {
+      const clk = CLK_RE.exec(inner);
+      return clk ? ` \u0001${clk[1]} ` : ' ';
+    }) + movetextNoVariations.slice(end);
   const noComments = stripComments(withMarkers);
   const noNags = noComments.replace(/\$\d+/g, ' ');
   const tokens = noNags.split(/\s+/).filter((t) => t.length > 0);
@@ -213,8 +222,8 @@ export function detectChess960(headers: Record<string, string>, startFen: string
     const fullStart =
       ranks[1] === 'pppppppp' &&
       ranks[6] === 'PPPPPPPP' &&
-      ranks[0].length === 8 &&
-      ranks[7].length === 8;
+      /^[a-z]{8}$/i.test(ranks[0]) &&
+      /^[a-z]{8}$/i.test(ranks[7]);
     if (fullStart && (ranks[0].toLowerCase() !== 'rnbqkbnr' || ranks[7] !== 'RNBQKBNR'))
       return true;
   }
@@ -231,7 +240,7 @@ function mainLineTokens(gameText: string): string[] {
     const token = raw.replace(/^\d+\.(\.\.)?/, '').replace(/^\.\.\./, '');
     if (!token) continue;
     if (RESULT_TOKENS.has(token)) break;
-    tokens.push(token.replace(/[!?]+$/, ''));
+    tokens.push(token.split(/[!?]/, 1)[0]);
   }
   return tokens;
 }
@@ -270,6 +279,7 @@ export function splitPgnGames(text: string): string[] {
   let current = '';
   let currentHasEvent = false;
   let currentHasMoves = false;
+  let inTag = false;
 
   const isEventBoundary = (pos: number): boolean => {
     if (!normalised.startsWith('[Event', pos)) return false;
@@ -280,20 +290,34 @@ export function splitPgnGames(text: string): string[] {
     return after === ' ' || after === '\t' || after === '"';
   };
 
+  /** Nothing but spaces and comments on this line so far. */
+  let blank = true;
   for (let i = 0; i < normalised.length; i += 1) {
     const ch = normalised[i];
+    if (ch === '\n') inTag = false;
     if (!state.inBrace && !state.inSemi && state.depth === 0) {
       const isEvent = isEventBoundary(i);
       const lineStart = i === 0 || normalised[i - 1] === '\n';
+      if (lineStart) blank = true;
+      if (lineStart && ch === '%') {
+        // The PGN standard's escape: the rest of the line is for other programs.
+        const end = normalised.indexOf('\n', i);
+        if (end < 0) break;
+        i = end;
+        continue;
+      }
       if (lineStart && ch === '[' && /^\[\w+\s+"/.test(normalised.slice(i, i + 60))) {
+        inTag = true;
+        blank = false;
         if (currentHasMoves) {
           games.push(current.trim());
           current = '';
           currentHasMoves = false;
           currentHasEvent = false;
         }
-      } else if (lineStart && /[^\s[]/.test(ch)) {
-        currentHasMoves = true;
+      } else if (blank && /[^\s;{]/.test(ch)) {
+        blank = false;
+        if (ch !== '[') currentHasMoves = true;
       }
       if (isEvent) {
         if (currentHasEvent && current.trim().length > 0) {
@@ -304,6 +328,7 @@ export function splitPgnGames(text: string): string[] {
       }
     }
     current += ch;
+    if (inTag) continue; // brackets in a name are not a comment
     if (state.inSemi) {
       if (ch === '\n') state.inSemi = false;
       continue;
@@ -343,9 +368,9 @@ function checkGameStart(gameText: string, locale: Locale): string {
   if (errors.length > 0) {
     throw new Error(t(locale, 'errors.pgnFailed', { detail: errors.join(' ') }));
   }
-  const castling = possibleCastling(fields[2], squares);
-  if (castling === fields[2]) return gameText;
-  return gameText.replace(fen, [...fields.slice(0, 2), castling, ...fields.slice(3)].join(' '));
+  fields[2] = possibleCastling(fields[2], squares);
+  fields[3] = possibleEnPassant(fields[3], squares);
+  return gameText.replace(fen, fields.join(' '));
 }
 
 function parseSingleGame(originalText: string, locale: Locale = 'en'): ParsedGameWithPgn {
@@ -357,6 +382,8 @@ function parseSingleGame(originalText: string, locale: Locale = 'en'): ParsedGam
   let loadError: unknown = null;
   try {
     chess.loadPgn(cleanedForLoad(gameText), { strict: false });
+    // chess.js reads "--" as passing, which no game allows and the engine cannot search.
+    if (chess.history().includes('--')) loadError = new Error('null move');
   } catch (err) {
     loadError = err;
   }
@@ -466,6 +493,7 @@ function parseSingleGame(originalText: string, locale: Locale = 'en'): ParsedGam
   let legalMoves: string[] = [];
   for (const token of tokens) {
     try {
+      if (token === '--') throw new Error('null move');
       const mv = replay.move(token);
       moves.push(mv.san);
       fens.push(replay.fen());

@@ -296,6 +296,13 @@ describe('isolation header injection', () => {
     expect(out.get('Permissions-Policy')).toContain('camera=()');
   });
 
+  it('keeps the policy the server sent, which can name an engine CDN', () => {
+    const csp = "default-src 'self'; connect-src 'self' https://cdn.example";
+    const out = withIsolationHeaders(new Headers({ 'Content-Security-Policy': csp }));
+    expect(out.get('Content-Security-Policy')).toBe(csp);
+    expect(out.get('X-Frame-Options')).toBe('DENY');
+  });
+
   it('SW CSP connect-src is exactly self + blob: + the two named importer hosts', () => {
     // CSP tightening: no bare https:, no loopback — the SW must never be
     // able to widen the production policy for cached responses.

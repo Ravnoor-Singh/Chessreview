@@ -17,6 +17,8 @@ export interface InfoUpdate {
 export function parseInfoLine(line: string): InfoUpdate | null {
   if (!line.startsWith('info ') || !line.includes(' depth ')) return null;
   if (line.includes(' string')) return null;
+  // Only "at least" or "at most" this much; the exact score follows in a later line.
+  if (/ (?:lower|upper)bound /.test(line)) return null;
   const tokens = line.split(/\s+/);
   const out: Partial<InfoUpdate> & { pv: string[] } = { pv: [] };
   for (let i = 1; i < tokens.length; i++) {

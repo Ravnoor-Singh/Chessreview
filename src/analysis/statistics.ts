@@ -23,10 +23,11 @@
 // * Time-trouble moves: moves after which the mover's remaining clock
 //   satisfies isTimeTrouble (< 30 s, or < 10% of the base time).
 
+import { moveNumberOf } from '@/lib/format';
 import { isTimeTrouble } from '@/lib/clocks';
 import { PIECE_VALUES } from '@/lib/constants';
 import { countPieces } from '@/lib/material';
-import type { GameReview, MoveClass, PlyAnalysis } from '@/lib/types';
+import type { GameReview, MoveClass } from '@/lib/types';
 
 export const BEST_OR_BETTER: ReadonlySet<MoveClass> = new Set([
   'brilliant',
@@ -94,15 +95,6 @@ export function isEndgameFen(fen: string): boolean {
   const counts = countPieces(fen);
   const queensOff = (counts.white.q ?? 0) === 0 && (counts.black.q ?? 0) === 0;
   return queensOff && white <= 10 && black <= 10;
-}
-
-/** Move number for a ply, read from the resulting FEN's fullmove counter. */
-export function moveNumberOf(ply: PlyAnalysis): number {
-  const fullmove = Number(ply.fen.trim().split(/\s+/)[5]);
-  if (Number.isFinite(fullmove) && fullmove >= 1) {
-    return ply.color === 'b' ? Math.max(1, fullmove - 1) : fullmove;
-  }
-  return Math.ceil(ply.ply / 2);
 }
 
 function playerStats(

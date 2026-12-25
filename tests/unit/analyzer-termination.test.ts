@@ -156,7 +156,7 @@ describe('analyzer termination handling', () => {
   it('terminalEval covers mate, stalemate, insufficient material and move-counter draws', () => {
     expect(terminalEval('7k/5Q2/6K1/8/8/8/8/8 b - - 0 1')?.evalWhiteCp).toBe(0);
     expect(terminalEval('8/8/8/8/8/3k4/8/3K4 w - - 0 1')?.evalWhiteCp).toBe(0);
-    expect(terminalEval('r3k3/8/8/8/8/8/8/R3K3 w Qq - 100 55')?.evalWhiteCp).toBe(0);
+    expect(terminalEval('r3k3/8/8/8/8/8/8/R3K3 w Qq - 100 55', 100)?.evalWhiteCp).toBe(0);
     expect(terminalEval('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1')).toBeNull();
   });
 
@@ -193,8 +193,9 @@ describe('analyzer termination handling', () => {
     );
     expect(review!.plies).toHaveLength(401);
     expect(review?.termination?.kind).toBe('repetition-fivefold');
-    // From ply 8 on, every position is at least a third occurrence, so
-    // no position after that is ever sent to the engine.
-    expect(client.calls.length).toBeLessThanOrEqual(8);
+    // Nobody claimed the third occurrence, so those positions are searched.
+    // From ply 16 on, every position is at least a fifth occurrence, which
+    // ends a game by itself: nothing after that is sent to the engine.
+    expect(client.calls.length).toBe(16);
   });
 });

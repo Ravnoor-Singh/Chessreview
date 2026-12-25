@@ -611,11 +611,3 @@ export function analyzeSacrifice(
 }
 
 // Re-exported for tests / debugging of the board layer.
-export const __board = {
-  parseBoard,
-  squareToIndex,
-  indexToSquare,
-  attackersOf,
-  pinDirection,
-  captureRespectsPin,
-};

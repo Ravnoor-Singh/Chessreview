@@ -197,6 +197,8 @@ export interface EngineInitResult {
 
 const UCI_TIMEOUT_MS = 90_000;
 const READY_TIMEOUT_MS = 30_000;
+/** How long past its time limit a search may stay silent, before and after "stop". */
+const HANG_TIMEOUT_MS = 15_000;
 
 interface ActiveSearch {
   id: string;
@@ -334,6 +336,14 @@ export class StockfishClient {
     throw new EngineLoadError(order, failures);
   }
 
+  private crash(err: Error): void {
+    const active = this.active;
+    this.active = null;
+    this.teardownWorker();
+    active?.reject(err);
+    this.emit({ type: 'error', message: err.message });
+  }
+
   private teardownWorker(): void {
     try {
       this.worker?.terminate();
@@ -366,11 +376,7 @@ export class StockfishClient {
         reject(err);
       } else {
         // A crashed engine never answers again: fail its search, don't hang.
-        const active = this.active;
-        this.active = null;
-        this.teardownWorker();
-        active?.reject(err);
-        this.emit({ type: 'error', message: err.message });
+        this.crash(err);
       }
     };
 
@@ -530,7 +536,18 @@ export class StockfishClient {
     this.send(buildPositionCommand(req.fen, req.history));
     const movetime = req.movetimeMs ? ` movetime ${req.movetimeMs}` : '';
     this.send(`go depth ${req.depth}${movetime}`);
-    return done;
+    if (!req.movetimeMs) return done;
+    // An engine that hangs reports no error. "stop" first: after the computer
+    // slept, for example, a healthy one still answers that.
+    let timer = setTimeout(() => {
+      if (this.active?.id !== id) return;
+      this.active.stopping = true;
+      this.send('stop');
+      timer = setTimeout(() => {
+        if (this.active?.id === id) this.crash(new Error('The engine stopped answering'));
+      }, HANG_TIMEOUT_MS);
+    }, req.movetimeMs + HANG_TIMEOUT_MS);
+    return done.finally(() => clearTimeout(timer));
   }
 
   /** Stop the current search; its promise resolves (stopped) on bestmove. */

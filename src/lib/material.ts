@@ -86,8 +86,3 @@ export function capturedPieces(fen: string): CapturedPieces {
     diff: totalMaterial(counts.white) - totalMaterial(counts.black),
   };
 }
-
-/** Point value of a piece type letter ('q' → 9); 0 for unknown letters. */
-export function pieceValue(piece: string): number {
-  return PIECE_VALUES[piece.toLowerCase()] ?? 0;
-}

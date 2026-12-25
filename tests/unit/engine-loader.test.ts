@@ -169,7 +169,17 @@ describe('prepareEngineBuild', () => {
     expect(requested.some((u) => u.includes('stockfish-19.js'))).toBe(false);
   });
 
-  it('still prepares the build when the manifest is unavailable (verification skipped)', async () => {
+  it('refuses an engine from another host when it cannot be checked', async () => {
+    const fetchFn = vi.fn(async () => new Response('no', { status: 404 }));
+    vi.stubGlobal('fetch', fetchFn);
+    vi.stubGlobal('location', { origin: 'https://app.example.com' });
+    await expect(prepareEngineBuild('https://cdn.example.com/engine/', 'single')).rejects.toThrow(
+      /No checksum/,
+    );
+    expect(fetchFn).toHaveBeenCalledTimes(1); // only the manifest
+  });
+
+  it('still prepares our own build when the manifest is unavailable (verification skipped)', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async (input: unknown) => {

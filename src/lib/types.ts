@@ -103,7 +103,15 @@ export interface GameReview {
   /** Qualitative performance bands (Prompt 5); replaces the removed numeric estimatedRating. */
   performance?: { white: PerformanceEstimate | null; black: PerformanceEstimate | null };
   acpl: { white: number; black: number };
-  engine: { name: string; depth: number; mode: EngineMode };
+  engine: {
+    name: string;
+    depth: number;
+    mode: EngineMode;
+    /** What the run was asked for; absent on reviews saved before 2026-12. See canReuseReview. */
+    multiPv?: number;
+    profile?: string;
+    version?: number;
+  };
   createdAt: number;
 }
 

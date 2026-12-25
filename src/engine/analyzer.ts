@@ -27,6 +27,7 @@ import type {
   PlyAnalysis,
 } from '@/lib/types';
 import {
+  ANALYSIS_VERSION,
   MATE_CP,
   resolveClassificationProfile,
   type ClassificationProfile,
@@ -104,15 +105,16 @@ interface TerminalEval {
 /**
  * Exact score for a position the rules have already decided, or null
  * when the position must be searched. NEVER searched endings: checkmate
- * (exact mate score), stalemate, insufficient material, threefold /
- * fivefold repetition, and the fifty- / seventy-five-move counters —
+ * (exact mate score), stalemate, insufficient material and the move
+ * counter (a FEN has no history, so analyzeGame counts repetitions) —
  * every rule-draw is exactly 0.0 cp (50% win probability for both
  * sides; see src/analysis/termination.ts for how that feeds accuracy).
- * Resignation/timeout/abandonment are not board states and are
+ * Fifty moves (100 half-moves) only end a game when somebody claims them;
+ * pass 100 for that. Resignation/timeout/abandonment are not board states and are
  * deliberately NOT terminal here: the final position keeps its engine
  * evaluation and the ending event creates no classified move.
  */
-export function terminalEval(fen: string): TerminalEval | null {
+export function terminalEval(fen: string, drawAtHalfmove = 150): TerminalEval | null {
   const chess = new Chess(fen);
   if (chess.isCheckmate()) {
     // Side to move is checkmated.
@@ -122,9 +124,8 @@ export function terminalEval(fen: string): TerminalEval | null {
   }
   if (
     chess.isStalemate() ||
-    chess.isDraw() ||
-    chess.isThreefoldRepetition() ||
-    chess.isInsufficientMaterial()
+    chess.isInsufficientMaterial() ||
+    Number(fen.split(' ')[4]) >= drawAtHalfmove
   ) {
     return { evalWhiteCp: 0 };
   }
@@ -195,8 +196,12 @@ export async function analyzeGame(
       occurrenceCount.push(n);
     }
   }
-  const repTagFor = (idx: number): string | undefined =>
-    occurrenceCount[idx] > 1 ? String(occurrenceCount[idx]) : undefined;
+  // Near the fifty-move rule the evaluation also depends on the move counter.
+  const repTagFor = (idx: number): string | undefined => {
+    const quiet = Number(parsed.fens[idx].split(' ')[4]);
+    const tag = `${occurrenceCount[idx]}${quiet >= 40 ? `h${quiet}` : ''}`;
+    return tag === '1' ? undefined : tag;
+  };
   const historyFor = (idx: number): PositionHistory | undefined =>
     occurrenceCount[idx] > 1
       ? { startFen: parsed.startFen, movesUci: ucis.slice(0, idx) }
@@ -212,6 +217,7 @@ export async function analyzeGame(
     baseMs: timeControl?.baseMs ?? null,
   });
 
+  const foundOpening = openingIndex && findOpening(parsed.fens, openingIndex);
   const inBook: boolean[] = [false];
   if (openingIndex) {
     // The index keys positions AFTER an opening line, so a game's start
@@ -223,12 +229,12 @@ export async function analyzeGame(
     // for every standard-start game, so no move was ever classified
     // "book" (Fix 0 — found by re-running a real Halloween Gambit game).
     const startEpd = epdOf(parsed.fens[0]);
-    let streak = openingIndex.has(startEpd) || startEpd === epdOf(new Chess().fen());
-    inBook[0] = streak;
-    for (let i = 1; i < totalPositions; i++) {
-      streak = streak && openingIndex.has(epdOf(parsed.fens[i]));
-      inBook.push(streak);
-    }
+    const fromBook = openingIndex.has(startEpd) || startEpd === epdOf(new Chess().fen());
+    // The index has the END of every line only, so positions on the way there
+    // can be missing: everything up to the last match is book.
+    const lastMatch = foundOpening?.matchedPly ?? 0;
+    inBook[0] = fromBook;
+    for (let i = 1; i < totalPositions; i++) inBook.push(fromBook && i <= lastMatch);
   } else {
     for (let i = 1; i < totalPositions; i++) inBook.push(false);
   }
@@ -246,7 +252,8 @@ export async function analyzeGame(
     if (idx === lastBookIdx) return baseProfile; // boundary: verified at full budget
     return bookProf;
   };
-  const engineVersion = opts.engineVersion ?? engineMeta.name;
+  // The lite build has another network, so its results are not the full engine's.
+  const engineVersion = `${opts.engineVersion ?? engineMeta.name}/${engineMeta.mode === 'lite' ? 'lite' : 'full'}`;
 
   // --- Progress (throttled to at most 10 updates/second) --------------------
   const progress = opts.onProgress
@@ -510,11 +517,14 @@ export async function analyzeGame(
 
   // A bare FEN carries no repetition history, so terminalEval alone
   // cannot see threefold/fivefold: the game's occurrence count decides.
+  // Threefold repetition and fifty moves only end a game when a player claims
+  // them. If the game went on, or somebody won it, nobody did.
   const terminalFor = (idx: number, fen: string): TerminalEval | null => {
-    const term = terminalEval(fen);
+    const claimed =
+      idx === parsed.fens.length - 1 && parsed.result !== '1-0' && parsed.result !== '0-1';
+    const term = terminalEval(fen, claimed ? 100 : 150);
     if (term) return term;
-    if (occurrenceCount[idx] >= 3) return { evalWhiteCp: 0 };
-    return null;
+    return occurrenceCount[idx] >= (claimed ? 3 : 5) ? { evalWhiteCp: 0 } : null;
   };
 
   // --- Drivers ---------------------------------------------------------------
@@ -555,6 +565,7 @@ export async function analyzeGame(
       const oneMove = new Chess(fen).moves().length === 1;
       const effProfile = oneMove ? oneMoveProfile(prof) : prof;
       let current = await cacheLookup(fen, effProfile, repTagFor(idx));
+      if (opts.token.cancelled) return;
       let lateChange = false;
       let fellOut = false;
       if (!current) {
@@ -764,16 +775,14 @@ export async function analyzeGame(
 
   // Opening summary (spec 9).
   let opening: GameReview['opening'];
-  if (openingIndex) {
-    const found = findOpening(parsed.fens, openingIndex);
-    if (found) {
-      opening = {
-        eco: found.eco,
-        name: found.name,
-        leftBookAtPly: found.matchedPly < plies.length - 1 ? found.matchedPly + 1 : undefined,
-        sequenceSan: parsed.moves.slice(0, found.matchedPly),
-      };
-    }
+  if (foundOpening) {
+    const { eco, name, matchedPly } = foundOpening;
+    opening = {
+      eco,
+      name,
+      leftBookAtPly: matchedPly < plies.length - 1 ? matchedPly + 1 : undefined,
+      sequenceSan: parsed.moves.slice(0, matchedPly),
+    };
   }
   if (!opening && (parsed.headers.Opening || parsed.headers.ECO)) {
     opening = {
@@ -805,7 +814,15 @@ export async function analyzeGame(
       black: performanceLabel(accB, acplFor('b'), opts.locale ?? 'en'),
     },
     acpl: { white: acplFor('w'), black: acplFor('b') },
-    engine: { name: engineMeta.name, depth: opts.depth, mode: engineMeta.mode },
+    engine: {
+      name: engineMeta.name,
+      depth: opts.depth,
+      mode: engineMeta.mode,
+      multiPv: opts.multiPv,
+      profile: classificationProfile.name,
+      // Without the opening book the review is incomplete: analyse again next time.
+      version: openingIndex ? ANALYSIS_VERSION : undefined,
+    },
     createdAt: Date.now(),
   };
 }

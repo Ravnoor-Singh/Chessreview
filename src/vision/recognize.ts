@@ -27,9 +27,9 @@
  */
 
 import { applyHomography, homographyFromQuad, sampleBilinear, type Quad } from './geometry';
-import { blurPatch, cropResizeGrayF, median, rgbaToGray } from './image';
+import { blurPatch, cropResizeGrayF, median } from './image';
 import { TEMPLATE_SIZE, buildTemplates, gradientMagnitude, type Template } from './templates';
-import type { BoardRect, GrayImage, PieceRasterMap, RgbaImage, SquareResult } from './types';
+import type { BoardRect, GrayImage, PieceRasterMap, SquareResult } from './types';
 
 const T = TEMPLATE_SIZE;
 /** Interior deviation (gray levels) below which a square is surely empty. */
@@ -248,19 +248,6 @@ function classifySquare(stats: PatchStats, templates: Template[]): SquareResult 
     Math.min(0.99, 0.45 + 0.45 * base + 0.25 * Math.min(1, margin * 3) * base),
   );
   return { piece: best.piece, confidence };
-}
-
-/**
- * Recognize all 64 squares of a board whose rectangle is already known.
- * `image` is the original RGBA screenshot; squares are returned a8-first
- * (White at the bottom).
- */
-export function recognizeSquares(
-  image: RgbaImage,
-  board: BoardRect,
-  sets: PieceRasterMap[],
-): SquareResult[] {
-  return recognizeSquaresGray(rgbaToGray(image), board, sets);
 }
 
 /** Gray-image entry (the retry paths work on transformed gray planes). */

@@ -102,6 +102,25 @@ describe('POST /api/problems', () => {
     expect(warn).not.toHaveBeenCalled();
   });
 
+  it('stops reading a large body that does not declare its length', async () => {
+    let sent = 0;
+    const body = new ReadableStream<Uint8Array>({
+      pull(c) {
+        if (++sent > 100) return c.close();
+        c.enqueue(new Uint8Array(500).fill(32));
+      },
+    });
+    const { POST } = await import('@/app/api/problems/route');
+    const init = {
+      method: 'POST',
+      headers: { 'x-forwarded-for': '5.5.5.5' },
+      body,
+      duplex: 'half',
+    };
+    expect((await POST(new Request('https://chess.example/api/problems', init))).status).toBe(400);
+    expect(sent).toBeLessThan(10);
+  });
+
   it('limits one client', async () => {
     const statuses = [];
     for (let i = 0; i < 12; i++)

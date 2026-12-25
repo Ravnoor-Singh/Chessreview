@@ -31,6 +31,23 @@ describe('settings migration (Prompt 7)', () => {
     expect('showCoordinates' in merged).toBe(false);
   });
 
+  it('replaces values it does not know with the default', () => {
+    const broken = {
+      theme: 'sepia',
+      coordinates: 'left',
+      depth: 'forever',
+      engineBuild: 'gpu',
+      classification: 'angry',
+      multiPv: '3',
+      animationMs: null,
+      sounds: 'yes',
+      shortcuts: 0,
+    };
+    expect(migrateSettings(broken as never)).toEqual({ ...DEFAULT_SETTINGS, locale: 'en' });
+    const known = { theme: 'light', depth: 'deep', engineBuild: 'lite', shortcuts: false } as const;
+    expect(migrateSettings(known)).toMatchObject(known);
+  });
+
   it("keeps a stored 'cburnett' piece set working and validates unknown sets", () => {
     expect(migrateSettings({ pieceSet: 'cburnett' }).pieceSet).toBe('cburnett');
     expect(migrateSettings({ pieceSet: 'neo' }).pieceSet).toBe('neo');

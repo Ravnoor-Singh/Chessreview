@@ -245,6 +245,26 @@ describe('EnginePool cancellation', () => {
     expect(token.cancelled).toBe(false);
   });
 
+  it('goes on with the engines that did start', async () => {
+    let made = 0;
+    const pool = new EnginePool({
+      size: 3,
+      createClient: async () => {
+        if (++made !== 2) throw new Error('no memory');
+        return new FakeEngine(new Map());
+      },
+    });
+    const delivered: number[] = [];
+    await pool.analyzeAll(
+      [0, 1, 2, 3].map((index) => ({ index, fen: `f${index}`, multiPv: 3, profile: PROFILE })),
+      { cancelled: false },
+      async (index) => void delivered.push(index),
+    );
+    expect(delivered).toEqual([0, 1, 2, 3]);
+    expect(made).toBe(3); // an engine that did not start is not tried again
+    pool.terminate();
+  });
+
   it('priority submissions (critical re-analysis) work from inside ordered delivery', async () => {
     const delays = new Map<string, number>([
       ['p0', 10],

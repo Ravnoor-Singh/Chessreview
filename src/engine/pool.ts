@@ -75,6 +75,8 @@ export class EnginePool {
   private priorityQueue: Job[] = [];
   private waiters: Array<() => void> = [];
   private workersStarted = false;
+  /** Worker loops still running; one whose engine cannot start leaves. */
+  private loops = 0;
   private closed = false;
   /** Tokens of in-flight runs, so cancelRun can stop every worker. */
   private activeTokens = new Set<{ cancelled: boolean }>();
@@ -103,6 +105,7 @@ export class EnginePool {
   private ensureWorkers(): void {
     if (this.workersStarted) return;
     this.workersStarted = true;
+    this.loops = this.size;
     for (let i = 0; i < this.size; i++) {
       void this.workerLoop();
     }
@@ -145,6 +148,13 @@ export class EnginePool {
           job.resolve({ index: job.request.index, result, cancelled: false });
         }
       } catch (e) {
+        // Too little memory for one more engine, for example: go on with the others.
+        if (!client && this.loops > 1 && !this.closed) {
+          this.loops--;
+          this.priorityQueue.unshift(job);
+          this.signal();
+          return;
+        }
         const failed = client;
         client = null;
         this.clients = this.clients.filter((c) => c !== failed);

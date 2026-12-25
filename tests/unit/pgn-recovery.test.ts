@@ -120,3 +120,18 @@ describe('very long games', () => {
     expect(games[0].termination?.kind).toBe('repetition-fivefold');
   });
 });
+
+describe('hostile text', () => {
+  it.each([
+    ['unclosed comments', '{'.repeat(199_000)],
+    ['exclamation marks', `${'!'.repeat(199_000)}x`],
+  ])('many %s do not freeze the page', (_what, text) => {
+    const start = performance.now();
+    try {
+      parsePgn(`1. e4 ${text}`);
+    } catch {
+      // being refused is fine, being slow is not
+    }
+    expect(performance.now() - start).toBeLessThan(5000); // took a minute before
+  });
+});

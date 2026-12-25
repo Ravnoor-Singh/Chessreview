@@ -133,4 +133,24 @@ describe('StockfishClient searches', () => {
     const order = worker.sent.filter((c) => c === 'stop' || c.startsWith('go')).map((c) => c[0]);
     expect(order).toEqual(['g', 's', 'g', 's', 'g', 's']);
   });
+
+  it('gives up on an engine that stopped answering', async () => {
+    const client = newClient(freshBase());
+    await client.init();
+    vi.useFakeTimers();
+    try {
+      const worker = FakeWorker.all.at(-1)!;
+      worker.say = () => {}; // it hangs
+      const search = client.analyze({ fen: FEN, depth: 10, movetimeMs: 1000, multiPv: 1 });
+      const failed = expect(search).rejects.toThrow(/stopped answering/);
+      await vi.advanceTimersByTimeAsync(16_000);
+      expect(worker.sent.at(-1)).toBe('stop'); // a slow device gets another chance
+      expect(worker.terminated).toBe(false);
+      await vi.advanceTimersByTimeAsync(15_000);
+      await failed;
+      expect(worker.terminated).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

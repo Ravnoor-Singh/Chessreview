@@ -56,6 +56,18 @@ export function possibleCastling(castling: string, squares: SquareArray): string
   return [...'KQkq'].filter((c) => castling.includes(c) && possible.includes(c)).join('') || '-';
 }
 
+/** The en passant square, or "-" without the pawn that has just passed it. */
+export function possibleEnPassant(square: string, squares: SquareArray): string {
+  if (!/^[a-h][36]$/.test(square)) return '-';
+  const [file, rank] = square;
+  const at = (r: string) => squares[squareIndex(file + r)];
+  const passed =
+    rank === '6'
+      ? at('5') === 'bP' && !at('6') && !at('7')
+      : at('4') === 'wP' && !at('3') && !at('2');
+  return passed ? square : '-';
+}
+
 /** Assemble a FEN from squares + side to move (+ castling; inferred when omitted). */
 export function assembleFen(squares: SquareArray, turn: Turn, castling?: string): string {
   const rows: string[] = [];

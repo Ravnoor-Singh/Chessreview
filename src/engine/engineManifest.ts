@@ -22,12 +22,6 @@ export const ENGINE_FILES: Record<EngineMode, EngineFilePair> = {
   lite: { js: 'stockfish-19-lite-single.js', wasm: 'stockfish-19-lite-single.wasm' },
 };
 
-export const ENGINE_BUILD_LABEL: Record<EngineMode, string> = {
-  multi: 'Full (multi-threaded)',
-  single: 'Single-threaded',
-  lite: 'Lite',
-};
-
 export const DEFAULT_ENGINE_BASE_URL = '/engine';
 export const ENGINE_MANIFEST_FILE = 'engine-manifest.json';
 

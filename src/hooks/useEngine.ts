@@ -118,9 +118,9 @@ export function stopEngine(): void {
 }
 
 /**
- * A parallel pool for one single-thread / lite analysis run: single-thread
- * clients, Hash 32 MB each, analyzing different positions concurrently
- * (results still arrive in ply order — see pool.ts). The run that creates it
+ * A parallel pool for one single-thread / lite analysis run: the shared engine
+ * (with its own Hash) and more single-thread clients, Hash 32 MB each, analyzing
+ * different positions concurrently (results still arrive in ply order — see pool.ts). The run that creates it
  * must terminate() it: idle engines would keep hundreds of MB. Returns null in
  * multi-thread mode, where exactly one multi-threaded client is used.
  */
@@ -136,9 +136,24 @@ export function createEnginePool(mode: EngineMode): EnginePool | null {
   engineDebugState.poolThreads = 1; // pool clients are created with threadOverride = 1 below
   engineDebugState.poolHashMb = POOL_HASH_MB; // …and hashOverride = POOL_HASH_MB
   engineDebugState.poolClientCount = 0;
+  let shared = sharedClient;
   return new EnginePool({
     size,
     createClient: async () => {
+      if (shared) {
+        // Up to 430 MB that would otherwise sit idle. The page still needs it later.
+        const client = shared;
+        shared = null;
+        client.stop();
+        // The other engines start empty too; old searches would change the results.
+        await client.newGame();
+        engineDebugState.poolClientCount!++;
+        return {
+          analyze: (req, onInfo) => client.analyze(req, onInfo),
+          stop: () => client.stop(),
+          terminate: () => client.stop(),
+        };
+      }
       const client = new StockfishClient();
       client.buildPreference = mode;
       client.threadOverride = 1;

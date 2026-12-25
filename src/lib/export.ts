@@ -5,7 +5,6 @@ import { CLASS_NAG } from '@/lib/constants';
 import { plyFeedback } from '@/analysis/feedback';
 import type { Locale } from '@/i18n';
 import { classificationLabel } from '@/i18n/helpers';
-import { formatEval } from '@/lib/format';
 
 /** Build an annotated PGN with [%eval], [%clk] and classification comments + NAGs. */
 export function buildAnnotatedPgn(review: GameReview, locale: Locale = 'en'): string {
@@ -31,7 +30,11 @@ export function buildAnnotatedPgn(review: GameReview, locale: Locale = 'en'): st
     const nag = ply.classification ? CLASS_NAG[ply.classification] : undefined;
     if (nag) token += ` $${nag}`;
     const annotations: string[] = [];
-    annotations.push(`[%eval ${formatEval(ply.evalWhiteCp, ply.mate)}]`);
+    // As Lichess writes it. A finished mate has no evaluation.
+    if (ply.mate !== 0) {
+      const value = ply.mate === undefined ? (ply.evalWhiteCp / 100).toFixed(2) : `#${ply.mate}`;
+      annotations.push(`[%eval ${value}]`);
+    }
     if (ply.clockMs !== undefined) {
       const totalSec = Math.floor(ply.clockMs / 1000);
       const h = Math.floor(totalSec / 3600);
@@ -69,7 +72,9 @@ export const MAX_SHARE_PGN_CHARS = 200_000;
 
 export function pgnFromShareHash(hash: string): string | null {
   const m = hash.match(/[#&]pgn=([^&]+)/);
-  if (!m) return null;
+  // shortcut: real games pack to half their size, so this never refuses one, but a
+  // crafted link can still unpack large. Stop inside the unpacker if that is abused.
+  if (!m || m[1].length > MAX_SHARE_PGN_CHARS * 0.6) return null;
   try {
     const pgn = decompressFromEncodedURIComponent(m[1]);
     if (!pgn || pgn.length > MAX_SHARE_PGN_CHARS) return null;

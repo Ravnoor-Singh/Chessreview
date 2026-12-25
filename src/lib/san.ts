@@ -22,11 +22,6 @@ export function parseUci(uci: string): ParsedUci {
   };
 }
 
-/** Assemble a UCI string from from/to/promotion parts. */
-export function makeUci(from: string, to: string, promotion?: string): string {
-  return promotion ? `${from}${to}${promotion}` : `${from}${to}`;
-}
-
 /**
  * Convert a UCI move played in the position `fen` to SAN.
  * Falls back to the UCI string itself when the move is illegal (or the FEN
@@ -100,19 +95,4 @@ export function squareToRank(square: string): number {
  */
 export function squareToXY(square: string): { x: number; y: number } {
   return { x: squareToFile(square), y: 7 - squareToRank(square) };
-}
-
-/** Inverse of squareToFile/squareToRank: file/rank indices → square name. */
-export function fileRankToSquare(file: number, rank: number): string {
-  return `${String.fromCharCode('a'.charCodeAt(0) + file)}${rank + 1}`;
-}
-
-/** True when `square` looks like a valid algebraic square ("a1"…"h8"). */
-export function isSquare(square: string): boolean {
-  return /^[a-h][1-8]$/.test(square);
-}
-
-/** The opposite colour. */
-export function oppositeColor(color: 'w' | 'b'): 'w' | 'b' {
-  return color === 'w' ? 'b' : 'w';
 }

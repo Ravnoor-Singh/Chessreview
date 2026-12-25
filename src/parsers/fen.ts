@@ -2,7 +2,12 @@
 
 import { Chess, validateFen as chessValidateFen } from 'chess.js';
 import { t, type Locale } from '@/i18n';
-import { fenToSquares, possibleCastling, validatePosition } from '@/vision/validate';
+import {
+  fenToSquares,
+  possibleCastling,
+  possibleEnPassant,
+  validatePosition,
+} from '@/vision/validate';
 import { detectChess960 } from './pgn';
 
 export type FenValidation = { valid: true; fen: string } | { valid: false; error: string };
@@ -31,6 +36,7 @@ export function validateFen(fen: string, locale: Locale = 'en'): FenValidation {
   const { errors } = validatePosition(squares, fields[1] === 'b' ? 'b' : 'w', locale);
   if (errors.length > 0) return { valid: false, error: errors.join(' ') };
   fields[2] = possibleCastling(fields[2], squares);
+  fields[3] = possibleEnPassant(fields[3], squares);
   try {
     const chess = new Chess(fields.join(' '));
     return { valid: true, fen: chess.fen() };

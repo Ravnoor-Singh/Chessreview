@@ -62,18 +62,6 @@ export function isDrawKind(kind: TerminationKind): boolean {
   return DRAW_KINDS.has(kind);
 }
 
-/** Rule-draws: endings forced by the position/counters, scored exactly 0. */
-export function isRuleDrawKind(kind: TerminationKind): boolean {
-  return (
-    kind === 'stalemate' ||
-    kind === 'repetition-threefold' ||
-    kind === 'repetition-fivefold' ||
-    kind === 'fifty-move' ||
-    kind === 'seventyfive-move' ||
-    kind === 'insufficient-material'
-  );
-}
-
 function normalizeResult(result: string | undefined): GameResultToken {
   return result === '1-0' || result === '0-1' || result === '1/2-1/2' ? result : '*';
 }
@@ -123,7 +111,8 @@ interface PhraseHit {
  */
 export function kindFromTerminationPhrase(text: string | undefined): PhraseHit | null {
   if (!text) return null;
-  const s = text.toLowerCase();
+  // Chess.com puts the winner's name first, and a name can contain any of these words.
+  const s = text.toLowerCase().replace(/^.*\s(?:won|drawn)\s/, '');
   if (
     s.includes('time vs insufficient') ||
     s.includes('timeout vs insufficient') ||
@@ -241,16 +230,17 @@ export function resolveTermination(input: TerminationInput): GameTermination {
     if (half >= 150) {
       return { kind: 'seventyfive-move', winner: null, result: '1/2-1/2', detail: 'move-counter' };
     }
-    if (occurrences >= 3) {
+    // These two draws must be claimed, so a decisive result says that nobody did.
+    if (occurrences >= 3 && !winnerFromResult) {
       return { kind: 'repetition-threefold', winner: null, result: '1/2-1/2', detail: 'threefold' };
     }
-    if (half >= 100) {
+    if (half >= 100 && !winnerFromResult) {
       return { kind: 'fifty-move', winner: null, result: '1/2-1/2', detail: 'move-counter' };
     }
     // 3. Termination tags + importer metadata.
     const tagText = input.meta?.terminationTag ?? input.headers?.Termination;
     const hit = kindFromTerminationPhrase(tagText) ?? fromMetadata(input.meta);
-    if (hit) {
+    if (hit && !(isDrawKind(hit.kind) && winnerFromResult)) {
       if (isDrawKind(hit.kind)) {
         return { kind: hit.kind, winner: null, result: '1/2-1/2', detail: hit.detail };
       }

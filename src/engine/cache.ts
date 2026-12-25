@@ -9,7 +9,7 @@
 // keys cannot collide with v2 keys, and they carry no depth guarantees).
 import { openDB, type IDBPDatabase } from 'idb';
 import type { EngineLine, GameReview } from '@/lib/types';
-import { CACHE_MAX_ENTRIES } from '@/lib/constants';
+import { ANALYSIS_VERSION, CACHE_MAX_ENTRIES } from '@/lib/constants';
 
 const DB_NAME = 'chess-review';
 const DB_VERSION = 2;
@@ -191,7 +191,8 @@ export async function putCachedPosition(
       const all = (await d.getAll('positions')) as PositionEntry[];
       all.sort((a, b) => a.ts - b.ts);
       const tx = d.transaction('positions', 'readwrite');
-      for (const entry of all.slice(0, count - CACHE_MAX_ENTRIES)) {
+      // A tenth more than needed: reading and sorting everything is slow.
+      for (const entry of all.slice(0, count - CACHE_MAX_ENTRIES * 0.9)) {
         void tx.store.delete(entry.key);
       }
       await tx.done;
@@ -201,13 +202,9 @@ export async function putCachedPosition(
   }
 }
 
+/** Rejects when the positions are still there. */
 export async function clearPositionCache(): Promise<void> {
-  try {
-    const d = await db();
-    await d.clear('positions');
-  } catch {
-    // ignore
-  }
+  await (await db()).clear('positions');
 }
 
 export interface CacheStats {
@@ -255,22 +252,32 @@ export async function getReviewStats(): Promise<CacheStats> {
   }
 }
 
+// The functions for saved reviews reject when the browser's storage fails: a
+// review that was not saved, or cannot be read, must not look like none.
+
 export async function saveReview(review: GameReview): Promise<void> {
-  try {
-    const d = await db();
-    await d.put('reviews', review);
-  } catch {
-    // ignore
-  }
+  await (await db()).put('reviews', review);
 }
 
 export async function getReview(id: string): Promise<GameReview | undefined> {
-  try {
-    const d = await db();
-    return (await d.get('reviews', id)) as GameReview | undefined;
-  } catch {
-    return undefined;
-  }
+  return (await (await db()).get('reviews', id)) as GameReview | undefined;
+}
+
+/** Whether a saved review is what a new run over the same game would give, or better. */
+export function canReuseReview(
+  saved: GameReview,
+  game: { pgn: string; fens: readonly string[] },
+  wanted: { depth: number; multiPv: number; profile: string },
+): boolean {
+  const made = saved.engine;
+  return (
+    made?.version === ANALYSIS_VERSION &&
+    saved.pgn === game.pgn &&
+    saved.plies.length === game.fens.length &&
+    made.depth >= wanted.depth &&
+    (made.multiPv ?? 0) >= wanted.multiPv &&
+    made.profile === wanted.profile
+  );
 }
 
 export interface ReviewSummary {
@@ -284,24 +291,19 @@ export interface ReviewSummary {
 }
 
 export async function listReviews(): Promise<ReviewSummary[]> {
-  try {
-    const d = await db();
-    const all = (await d.getAll('reviews')) as GameReview[];
-    return all
-      .sort((a, b) => b.createdAt - a.createdAt)
-      .map((r) => ({
-        id: r.id,
-        // A damaged entry must not hide the others.
-        white: r.headers?.White ?? 'White',
-        black: r.headers?.Black ?? 'Black',
-        result: r.headers?.Result ?? '*',
-        date: r.headers?.Date ?? '',
-        createdAt: r.createdAt,
-        pgn: r.pgn,
-      }));
-  } catch {
-    return [];
-  }
+  const all = (await (await db()).getAll('reviews')) as GameReview[];
+  return all
+    .sort((a, b) => b.createdAt - a.createdAt)
+    .map((r) => ({
+      id: r.id,
+      // A damaged entry must not hide the others.
+      white: r.headers?.White ?? 'White',
+      black: r.headers?.Black ?? 'Black',
+      result: r.headers?.Result ?? '*',
+      date: r.headers?.Date ?? '',
+      createdAt: r.createdAt,
+      pgn: r.pgn,
+    }));
 }
 
 /** Rejects when the reviews are still there. */
@@ -310,10 +312,5 @@ export async function clearReviews(): Promise<void> {
 }
 
 export async function deleteReview(id: string): Promise<void> {
-  try {
-    const d = await db();
-    await d.delete('reviews', id);
-  } catch {
-    // ignore
-  }
+  await (await db()).delete('reviews', id);
 }

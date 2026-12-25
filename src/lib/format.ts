@@ -1,6 +1,7 @@
 // Display formatting: evaluations, clocks, node counts, hashing, clamping.
 
 import { EVAL_DISPLAY_CLAMP_PAWNS, MATE_CP } from './constants';
+import type { PlyAnalysis } from './types';
 
 /** Clamp `value` into the inclusive range [min, max]. */
 export function clamp(value: number, min: number, max: number): number {
@@ -35,15 +36,6 @@ export function formatEval(evalWhiteCp: number, mate?: number): string {
 }
 
 /**
- * Format an evaluation (White's perspective) from a given colour's point of
- * view: for Black the sign (and the mate sign) flips.
- */
-export function formatEvalForSide(evalWhiteCp: number, side: 'w' | 'b', mate?: number): string {
-  if (side === 'w') return formatEval(evalWhiteCp, mate);
-  return formatEval(-evalWhiteCp, mate === undefined ? undefined : -mate);
-}
-
-/**
  * Format a remaining clock time in milliseconds as a chess clock string.
  * At a minute or more: "12:34" (or "1:02:34" past an hour). Under a minute
  * a tenths digit is shown, as real clocks do: "0:45.2".
@@ -68,19 +60,6 @@ export function formatClock(ms: number): string {
   return `${sign}0:${String(seconds).padStart(2, '0')}.${tenths}`;
 }
 
-/** Compact node count: 950 → "950", 12_400 → "12.4k", 3_200_000 → "3.2M". */
-export function formatNodes(n: number): string {
-  if (!Number.isFinite(n) || n < 0) return '0';
-  const trim = (value: number, suffix: string): string => {
-    const text = value.toFixed(1);
-    return `${text.endsWith('.0') ? text.slice(0, -2) : text}${suffix}`;
-  };
-  if (n < 1000) return String(Math.round(n));
-  if (n < 1_000_000) return trim(n / 1000, 'k');
-  if (n < 1_000_000_000) return trim(n / 1_000_000, 'M');
-  return trim(n / 1_000_000_000, 'B');
-}
-
 /**
  * FNV-1a 32-bit hash of a string, as 8 lowercase hex characters.
  * Deterministic across runs and platforms; used for game/cache ids.
@@ -92,4 +71,13 @@ export function hashString(s: string): string {
     hash = Math.imul(hash, 0x01000193); // FNV prime
   }
   return (hash >>> 0).toString(16).padStart(8, '0');
+}
+
+/** Move number for a ply, read from the resulting FEN's fullmove counter. */
+export function moveNumberOf(ply: PlyAnalysis): number {
+  const fullmove = Number(ply.fen.trim().split(/\s+/)[5]);
+  if (Number.isFinite(fullmove) && fullmove >= 1) {
+    return ply.color === 'b' ? Math.max(1, fullmove - 1) : fullmove;
+  }
+  return Math.ceil(ply.ply / 2);
 }

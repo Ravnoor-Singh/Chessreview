@@ -7,7 +7,9 @@ import 'fake-indexeddb/auto';
 import { openDB } from 'idb';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EngineLine, GameReview } from '@/lib/types';
+import { ANALYSIS_VERSION } from '@/lib/constants';
 import {
+  canReuseReview,
   clearPositionCache,
   deleteReview,
   getCacheStats,
@@ -86,7 +88,7 @@ describe('position cache (real IndexedDB)', () => {
   it('evicts the oldest entries once the cache exceeds CACHE_MAX_ENTRIES', async () => {
     // Seed CACHE_MAX_ENTRIES + 5 entries directly (bypassing the
     // one-by-one put path), oldest first, then one real put must evict
-    // exactly the overflow, oldest first.
+    // the overflow, oldest first.
     const { CACHE_MAX_ENTRIES } = await import('@/lib/constants');
     const db = await openDB('chess-review', 2);
     const tx = db.transaction('positions', 'readwrite');
@@ -104,10 +106,11 @@ describe('position cache (real IndexedDB)', () => {
 
     await putCachedPosition(positionKeyV2(FEN_A, 18, 3, 'sf19', 'standard'), [line(18)], 18, 'sf');
     const stats = await getCacheStats();
-    expect(stats.count).toBe(CACHE_MAX_ENTRIES);
+    // A tenth more than needed: the next few hundred writes need no cleaning.
+    expect(stats.count).toBe(CACHE_MAX_ENTRIES * 0.9);
     expect(await getCachedPosition('seed-000000')).toBeUndefined();
-    expect(await getCachedPosition('seed-000005')).toBeUndefined();
-    expect(await getCachedPosition('seed-000006')).toBeDefined();
+    expect(await getCachedPosition('seed-005005')).toBeUndefined();
+    expect(await getCachedPosition('seed-005006')).toBeDefined();
   }, 120_000);
 
   it('reports cache stats and clears on demand', async () => {
@@ -156,6 +159,31 @@ describe('review storage (real IndexedDB)', () => {
   });
 });
 
+describe('canReuseReview', () => {
+  const game = { pgn: '1. e4 e5 *', fens: ['a', 'b', 'c'] };
+  const wanted = { depth: 18, multiPv: 3, profile: 'balanced' };
+  const engine = { depth: 18, multiPv: 3, profile: 'balanced', version: ANALYSIS_VERSION };
+  const saved = (over: object = {}, made: object = {}) =>
+    ({ pgn: game.pgn, plies: [1, 2, 3], engine: { ...engine, ...made }, ...over }) as never;
+
+  it('accepts the same request, or a review that is deeper or has more lines', () => {
+    expect(canReuseReview(saved(), game, wanted)).toBe(true);
+    expect(canReuseReview(saved({}, { depth: 22, multiPv: 5 }), game, wanted)).toBe(true);
+  });
+
+  it.each([
+    ['a shallower one', {}, { depth: 14 }],
+    ['fewer lines', {}, { multiPv: 1 }],
+    ['other label rules', {}, { profile: 'strict' }],
+    ['an older analysis', {}, { version: undefined }],
+    ['only the first moves', { plies: [1, 2] }, {}],
+    ['another game with the same hash', { pgn: '1. d4 *' }, {}],
+    ['a damaged entry', { engine: undefined }, {}],
+  ])('refuses %s', (_what, over, made) => {
+    expect(canReuseReview(saved(over, made), game, wanted)).toBe(false);
+  });
+});
+
 describe('recovery', () => {
   it('one damaged review does not hide the others, and can be deleted', async () => {
     await saveReview(fakeReview('good', 2));
@@ -171,7 +199,7 @@ describe('recovery', () => {
     const realOpen = indexedDB.open.bind(indexedDB);
     // Asking for an older version makes a real open request fail.
     const open = vi.spyOn(indexedDB, 'open').mockImplementationOnce((name) => realOpen(name, 1));
-    expect(await fresh.getReview('x')).toBeUndefined();
+    await expect(fresh.getReview('x')).rejects.toThrow();
     open.mockRestore();
     await fresh.saveReview(fakeReview('x', 1));
     expect((await fresh.getReview('x'))?.id).toBe('x');

@@ -182,11 +182,15 @@ function sanBetween(fenBefore: string, fenAfter: string): string | undefined {
  */
 export function findOpening(fens: string[], index: OpeningIndex): OpeningMatch | null {
   let match: OpeningMatch | null = null;
+  const seen = new Set<string>();
   for (let ply = 0; ply < fens.length; ply += 1) {
-    const entry = index.get(epdOf(fens[ply]));
-    if (entry) {
+    const epd = epdOf(fens[ply]);
+    const entry = index.get(epd);
+    // Going back to an earlier position (Ng1, Nb8) is no book move.
+    if (entry && !seen.has(epd)) {
       match = { eco: entry.eco, name: entry.name, matchedPly: ply, sequenceSan: [] };
     }
+    seen.add(epd);
   }
   if (!match) return null;
   const sequenceSan: string[] = [];
@@ -307,18 +311,15 @@ export function loadOpeningIndex(): Promise<OpeningIndex> {
   loadingPromise = (async () => {
     const files = await Promise.all(
       TSV_FILES.map(async (letter) => {
-        try {
-          const response = await fetch(`/openings/${letter}.tsv`);
-          return response.ok ? parseOpeningsTsv(await response.text()) : [];
-        } catch {
-          return []; // A missing file just means a smaller book, not an error.
-        }
+        const response = await fetch(`/openings/${letter}.tsv`);
+        if (!response.ok) throw new Error(`Opening file ${letter}: HTTP ${response.status}`);
+        return parseOpeningsTsv(await response.text());
       }),
     );
     // File order, not arrival order: ties between names must not depend on the network.
-    cachedIndex = buildOpeningIndex(files.flat());
-    loadingPromise = null;
-    return cachedIndex;
-  })();
+    return (cachedIndex = buildOpeningIndex(files.flat()));
+  })().finally(() => {
+    loadingPromise = null; // after a failure the next caller tries again
+  });
   return loadingPromise;
 }

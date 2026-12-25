@@ -136,9 +136,6 @@ export function normalizeArchiveGame(raw: unknown): ImportedGameSummary | null {
  */
 export const SQUARE_CHARS = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!?';
 
-/** @deprecated Kept for compatibility; use SQUARE_CHARS. */
-export const CHESSCOM_MOVELIST_CHARSET = SQUARE_CHARS;
-
 const FILES = 'abcdefgh';
 
 export function indexToSquareName(index: number): string {

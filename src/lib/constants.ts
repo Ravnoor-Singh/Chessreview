@@ -163,6 +163,12 @@ export const DEPTH_PRESETS = {
 // depth, and the last book position is verified at the full budget — see
 // src/engine/budget.ts (bookProfileFor) and budgetRules.mjs.
 
+/**
+ * Raise it when a change in the analysis gives other labels or numbers: saved
+ * reviews of an older version are then analysed again when the game comes back.
+ */
+export const ANALYSIS_VERSION = 2;
+
 /** Largest PGN text or file the input screen accepts. */
 export const MAX_PGN_MB = 2;
 
@@ -195,27 +201,6 @@ export const CLASS_STYLE: Record<string, { symbol: string; color: string; label:
   blunder: { symbol: '??', color: '#ca3431', label: 'Blunder' },
   miss: { symbol: '✕', color: '#ca3431', label: 'Miss' },
   forced: { symbol: '⧗', color: '#8b8987', label: 'Forced' },
-};
-
-/** Human-readable text for each ClassificationReason ("Why this label?"). */
-export const CLASSIFICATION_REASON_TEXT: Record<string, string> = {
-  forced: 'It was the only legal move.',
-  book: 'A known opening (book) move.',
-  only_move: 'The only move that holds the position — every alternative is much worse.',
-  turning_point: 'It turns the evaluation around, crossing from worse/equal to better.',
-  critical_moment: 'A critical moment: the alternatives lose, this move holds.',
-  mate_threat: 'It finds or creates a forced mate threat the alternatives miss.',
-  sacrifice_piece: 'A sound sacrifice of a piece that the engine rates (near-)best.',
-  sacrifice_exchange:
-    'A sound exchange sacrifice (rook for a minor piece) the engine rates (near-)best.',
-  sacrifice_queen: 'A sound queen sacrifice that the engine rates (near-)best.',
-  sacrifice_mate: 'A sacrifice that leads to forced mate in the engine line.',
-  trivial_recapture_blocked:
-    'A pure recapture of the piece that just moved — recaptures are never labelled Great.',
-  recapture_not_sacrifice: 'A recapture — taking back material is not a sacrifice.',
-  epl_threshold: 'Classified by expected-points loss against the engine’s best move.',
-  best_move: 'The engine’s top move (or within a hair of it).',
-  missed_tactic: 'It fails to punish the opponent’s previous mistake/blunder.',
 };
 
 /** NAG codes for annotated PGN export (spec Section 11). */

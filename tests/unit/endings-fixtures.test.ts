@@ -201,7 +201,7 @@ describe('ending fixtures — parse + termination resolution', () => {
 
     // Final eval at the parse/termination level.
     const finalFen = g.fens[g.fens.length - 1];
-    const term = terminalEval(finalFen);
+    const term = terminalEval(finalFen, 100); // these players did claim
     if (c.evalExpect === 'zero') {
       expect(term?.evalWhiteCp).toBe(0);
     } else if (c.evalExpect === 'mate') {

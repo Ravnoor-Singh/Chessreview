@@ -12,7 +12,8 @@
 FROM node:22-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci
+# The install script needs scripts/, which is not here yet; it runs below.
+RUN npm ci --ignore-scripts
 
 FROM node:22-alpine AS build
 WORKDIR /app
@@ -30,7 +31,7 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 # postinstall does not re-run in this stage, so copy the engine payload
 # explicitly (this is also where ENGINE_BUNDLE takes effect), then build.
-RUN node scripts/copy-engine.mjs && npm run build
+RUN node scripts/copy-engine.mjs && npm run build && npm prune --omit=dev --ignore-scripts
 
 FROM node:22-alpine AS runner
 WORKDIR /app

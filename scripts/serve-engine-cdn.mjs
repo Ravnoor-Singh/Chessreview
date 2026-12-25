@@ -4,7 +4,7 @@
 // CDN recipe in docs/DEPLOYMENT.md prescribes:
 //   Access-Control-Allow-Origin: *
 //   Cross-Origin-Resource-Policy: cross-origin
-//   Cache-Control: public, max-age=31536000, immutable
+//   Cache-Control: no-cache
 //   Content-Type: application/wasm / text/javascript / application/json
 // Not a production server: no range requests, no compression, one job.
 import { createServer } from 'node:http';
@@ -44,7 +44,7 @@ const server = createServer(async (req, res) => {
       // that serve worker scripts to isolated pages.
       'Cross-Origin-Embedder-Policy': 'require-corp',
       'Cross-Origin-Opener-Policy': 'same-origin',
-      'Cache-Control': 'public, max-age=31536000, immutable',
+      'Cache-Control': 'no-cache',
     });
     res.end(req.method === 'HEAD' ? undefined : body);
   } catch {

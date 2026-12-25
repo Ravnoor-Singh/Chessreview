@@ -14,3 +14,5 @@ PERFORMANCE_BASELINE.raw.json
 /test-results/
 /playwright-report/
 tsconfig.tsbuildinfo
+.env*
+!.env.example

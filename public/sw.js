@@ -317,7 +317,11 @@ const ISOLATION_HEADERS = {
 /** Return a copy of `headers` with the isolation headers set (pure-ish: no mutation of the input). */
 function withIsolationHeaders(headers) {
   const next = new Headers(headers);
-  for (const key of Object.keys(ISOLATION_HEADERS)) next.set(key, ISOLATION_HEADERS[key]);
+  for (const key of Object.keys(ISOLATION_HEADERS)) {
+    // The server's own policy stays: it also names the engine's CDN, if there is one.
+    if (key === 'Content-Security-Policy' && next.has(key)) continue;
+    next.set(key, ISOLATION_HEADERS[key]);
+  }
   return next;
 }
 
@@ -450,7 +454,9 @@ async function putInCache(cacheName, request, response) {
 async function cacheFirst(request, cacheName, hit) {
   if (!hit) hit = await caches.match(request, { cacheName: cacheName });
   if (hit) return injectIsolationHeaders(hit);
-  var response = await fetch(request);
+  // The HTTP cache may hold an earlier engine under the same name.
+  var fresh = cacheName === engineSwCurrentCacheName();
+  var response = await (fresh ? fetch(request, { cache: 'no-cache' }) : fetch(request));
   if (response && response.ok) putInCache(cacheName, request, response.clone());
   return injectIsolationHeaders(response);
 }

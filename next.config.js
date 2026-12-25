@@ -135,26 +135,14 @@ const nextConfig = {
       { source: '/:path*', headers: securityHeaders },
       {
         source: '/engine/:path*',
-        headers: [
-          ...securityHeaders,
-          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
-        ],
+        headers: [...securityHeaders, { key: 'Cache-Control', value: 'no-cache' }],
       },
-      // Prompt 2 (engine/SW caching): the engine manifest and sw.js must
-      // NEVER be cached immutably — their URLs never change, so a stale
-      // copy would hide every future engine/SW update behind it. They are
-      // `no-cache` (revalidate on every load; the 304 path keeps this
-      // cheap). These specific rules come AFTER the generic immutable
-      // engine rule above: when several header rules set the same key,
-      // the LAST matching rule wins (verified against `next start` —
-      // with the opposite order the manifest was served immutable).
-      // The static mirrors (vercel.json, netlify.toml, public/_headers)
-      // carry the same order, and the drift-guard test pins both the
-      // values and this order. The stockfish-19*.js/.wasm payload files
-      // keep the immutable rule: their names carry the engine version,
-      // and the SW engine cache is additionally keyed by a SHA-256
-      // fingerprint of the manifest (see scripts/build-sw.mjs), so
-      // changed bytes under the same name still invalidate.
+      // The names of these files stay the same when their content changes
+      // (stockfish-19.wasm is every 19.x engine), so the browser asks each
+      // time; the answer is usually an empty 304, and the service worker
+      // keeps its own copy. When several rules set the same key, the LAST
+      // matching rule wins. vercel.json, netlify.toml and public/_headers
+      // carry the same rules in the same order (security-headers.test.ts).
       {
         source: '/engine/engine-manifest.json',
         headers: [{ key: 'Cache-Control', value: 'no-cache' }],
@@ -165,7 +153,7 @@ const nextConfig = {
       },
       {
         source: '/pieces/:path*',
-        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400' }],
       },
       {
         source: '/openings/:path*',
@@ -177,9 +165,9 @@ const nextConfig = {
 // Bundle analysis (Round 2, Prompt 6): ANALYZE=true npm run build writes
 // treemap reports to .next/analyze/. No effect on normal builds.
 // (This file is CommonJS by Next.js convention, hence the require.)
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const withBundleAnalyzer = require('@next/bundle-analyzer')({
-  enabled: process.env.ANALYZE === 'true',
-});
-
-module.exports = withBundleAnalyzer(nextConfig);
+module.exports =
+  process.env.ANALYZE === 'true'
+    ? // A development dependency: the production image does not have it.
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      require('@next/bundle-analyzer')({ enabled: true })(nextConfig)
+    : nextConfig;

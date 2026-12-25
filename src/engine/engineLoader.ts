@@ -20,6 +20,7 @@
 // (streaming progress, cache hit → fromCache) is unchanged.
 
 import { t, detectBrowserLocale } from '@/i18n';
+import { reportProblem } from '@/lib/problems';
 import type { EngineMode } from '@/lib/types';
 import {
   availableModes,
@@ -101,7 +102,9 @@ export async function fetchWasmBytes(
     }
   }
 
-  const res = await fetch(url, { signal: opts.signal });
+  // no-cache: ask the server first. The names stay the same from one engine to
+  // the next, so an old copy in the HTTP cache would fail the checksum.
+  const res = await fetch(url, { signal: opts.signal, cache: 'no-cache' });
   if (!res.ok) {
     throw new Error(
       t(detectBrowserLocale(), 'errors.engineLoadFailed', { status: res.status, url }),
@@ -180,8 +183,8 @@ async function dropFromCaches(url: string): Promise<void> {
  * Download + verify the WASM for one build. Throws on HTTP failure (caller
  * may fall back to the next build) and with `EngineIntegrityError` on a
  * manifest hash mismatch (caller must NOT fall back silently — see header).
- * When no manifest (or no entry for this file) exists, verification is
- * skipped.
+ * When no manifest (or no entry for this file) exists, our own files are
+ * used unverified and reported; files from another host are refused.
  */
 export async function prepareEngineBuild(
   baseUrl: string,
@@ -200,6 +203,12 @@ export async function prepareEngineBuild(
     throw new EngineBuildNotShippedError(mode);
   }
   const entry = manifest ? findManifestFile(manifest, urls.wasmFile) : undefined;
+  if (!entry?.sha256) {
+    // Another host's code never runs unchecked; for our own host it is worth a report.
+    const missing = new Error(`No checksum for ${urls.wasmFile}: the engine manifest did not load`);
+    if (isCrossOriginEngineBase(baseUrl)) throw missing;
+    reportProblem('engine/integrity', missing);
+  }
   const { bytes, fromCache } = await fetchWasmBytes(urls.wasmUrl, {
     expectedSize: entry?.size,
     // Same-origin: the service worker owns the persistent engine copy.

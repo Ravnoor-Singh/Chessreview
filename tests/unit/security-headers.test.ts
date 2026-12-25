@@ -56,8 +56,6 @@ describe('security headers: surfaces in sync', () => {
 });
 
 describe('cache headers: engine manifest + sw.js are no-cache (Prompt 2)', () => {
-  const IMMUTABLE = 'public, max-age=31536000, immutable';
-
   async function nextCacheRules(): Promise<{ source: string; cache: string | undefined }[]> {
     const config = require(join(root, 'next.config.js')) as {
       headers: () => Promise<{ source: string; headers: HeaderEntry[] }[]>;
@@ -69,14 +67,16 @@ describe('cache headers: engine manifest + sw.js are no-cache (Prompt 2)', () =>
     }));
   }
 
-  it('next.config.js: manifest + sw.js are no-cache, listed AFTER the immutable engine rule; payload stays immutable', async () => {
+  // stockfish-19.wasm is the name of every 19.x engine, so it is not immutable:
+  // a visitor would keep the old bytes and fail the checksum of the new ones.
+  it('next.config.js: engine files, manifest and sw.js are checked with the server', async () => {
     const rules = await nextCacheRules();
     const manifest = rules.find((r) => r.source === '/engine/engine-manifest.json');
     const sw = rules.find((r) => r.source === '/sw.js');
     const engine = rules.find((r) => r.source === '/engine/:path*');
     expect(manifest?.cache).toBe('no-cache');
     expect(sw?.cache).toBe('no-cache');
-    expect(engine?.cache).toBe(IMMUTABLE);
+    expect(engine?.cache).toBe('no-cache');
     // Generic-before-specific: when several header rules set the same
     // key, the LAST matching rule wins — verified live against
     // `next start` (bug-fix round, Prompt 2): with the specific rules
@@ -96,7 +96,7 @@ describe('cache headers: engine manifest + sw.js are no-cache (Prompt 2)', () =>
         ?.headers.find((h) => h.key === 'Cache-Control')?.value;
     expect(cacheOf('/engine/engine-manifest.json')).toBe('no-cache');
     expect(cacheOf('/sw.js')).toBe('no-cache');
-    expect(cacheOf('/engine/(.*)')).toBe(IMMUTABLE);
+    expect(cacheOf('/engine/(.*)')).toBe('no-cache');
     const sources = vercel.headers.map((r) => r.source);
     expect(sources.indexOf('/engine/engine-manifest.json')).toBeGreaterThan(
       sources.indexOf('/engine/(.*)'),
@@ -117,30 +117,25 @@ describe('cache headers: engine manifest + sw.js are no-cache (Prompt 2)', () =>
     // public/_headers blocks: path line followed by the header line.
     expect(headersFile).toContain('/engine/engine-manifest.json\n  Cache-Control: no-cache');
     expect(headersFile).toContain('/sw.js\n  Cache-Control: no-cache');
-    expect(headersFile).toContain(`/engine/*\n  Cache-Control: ${IMMUTABLE}`);
+    expect(headersFile).toContain('/engine/*\n  Cache-Control: no-cache');
     expect(headersFile.indexOf('/engine/engine-manifest.json')).toBeGreaterThan(
       headersFile.indexOf('/engine/*'),
     );
     expect(headersFile.indexOf('/sw.js')).toBeGreaterThan(headersFile.indexOf('/engine/*'));
-    // Both static mirrors carry exactly two no-cache rules (manifest + sw.js).
+    // Exactly three no-cache rules (engine files, manifest, sw.js).
     for (const [name, text] of [
       ['netlify.toml', netlify],
       ['public/_headers', headersFile],
     ] as const) {
-      expect(text.match(/no-cache/g)?.length, `${name} must have exactly 2 no-cache rules`).toBe(2);
+      expect(text.match(/no-cache/g)?.length, `${name} must have exactly 3 no-cache rules`).toBe(3);
     }
   });
 
-  it('no surface serves the manifest or sw.js as immutable', async () => {
-    const rules = await nextCacheRules();
-    for (const r of rules) {
-      if (r.source === '/engine/engine-manifest.json' || r.source === '/sw.js') {
-        expect(r.cache).not.toContain('immutable');
-      }
+  it('nothing under a fixed name is served as immutable', async () => {
+    for (const r of await nextCacheRules()) expect(r.cache ?? '').not.toContain('immutable');
+    for (const file of ['vercel.json', 'netlify.toml', 'public/_headers']) {
+      expect(readFileSync(join(root, file), 'utf8'), file).not.toContain('immutable');
     }
-    const vercelText = readFileSync(join(root, 'vercel.json'), 'utf8');
-    expect(vercelText).not.toMatch(/engine-manifest\.json"[^}]*immutable/);
-    expect(vercelText).not.toMatch(/\/sw\.js"[^}]*immutable/);
   });
 });
 

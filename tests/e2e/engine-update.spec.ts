@@ -11,7 +11,7 @@ import { join } from 'node:path';
  * manifest), then manifest B — same version, different content hash and
  * a different `generatedAt` marker. Asserts:
  * 1. Server cache headers: the manifest and /sw.js are `no-cache`, while
- *    a version-named payload file stays `immutable`.
+ *    so are the engine files: every 19.x engine has the same file names.
  * 2. After the "deploy" and a fresh SW install/activation (unregister +
  *    reload, so the app re-registers /sw.js with
  *    `updateViaCache: 'none'`), a manifest fetch returns B — the SW's
@@ -60,7 +60,7 @@ async function waitForSwControl(page: Page): Promise<void> {
   });
 }
 
-test('cache headers: engine manifest + sw.js are no-cache, versioned payload stays immutable', async ({
+test('cache headers: engine files, manifest and sw.js are checked with the server', async ({
   page,
   request,
 }) => {
@@ -73,9 +73,9 @@ test('cache headers: engine manifest + sw.js are no-cache, versioned payload sta
   const swRes = await request.get(`${origin}/sw.js`);
   expect(swRes.headers()['cache-control']).toBe('no-cache');
 
-  // A small version-named payload file (the lite JS, ~28 KB).
+  // A small engine file (the lite JS, ~28 KB).
   const payloadRes = await request.get(`${origin}/engine/stockfish-19-lite-single.js`);
-  expect(payloadRes.headers()['cache-control']).toBe('public, max-age=31536000, immutable');
+  expect(payloadRes.headers()['cache-control']).toBe('no-cache');
 });
 
 test('engine update: manifest B wins after redeploy and stale engine cache entries are purged', async ({

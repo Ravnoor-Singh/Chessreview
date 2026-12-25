@@ -308,7 +308,11 @@ export const ISOLATION_HEADERS = {
 /** Return a copy of `headers` with the isolation headers set (pure-ish: no mutation of the input). */
 export function withIsolationHeaders(headers) {
   const next = new Headers(headers);
-  for (const key of Object.keys(ISOLATION_HEADERS)) next.set(key, ISOLATION_HEADERS[key]);
+  for (const key of Object.keys(ISOLATION_HEADERS)) {
+    // The server's own policy stays: it also names the engine's CDN, if there is one.
+    if (key === 'Content-Security-Policy' && next.has(key)) continue;
+    next.set(key, ISOLATION_HEADERS[key]);
+  }
   return next;
 }
 

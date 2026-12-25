@@ -34,10 +34,6 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = join(root, 'node_modules', 'stockfish', 'bin');
 const dest = join(root, 'public', 'engine');
-if (!existsSync(src)) {
-  console.warn('[copy-engine] node_modules/stockfish/bin not found, skipping');
-  process.exit(0);
-}
 
 export const MULTI = ['stockfish-19.js', 'stockfish-19.wasm'];
 export const SINGLE = ['stockfish-19-single.js', 'stockfish-19-single.wasm'];
@@ -69,18 +65,22 @@ function main() {
     }
   }
 
+  // Without its files the site would build, and then have no engine.
+  const missing = (bundleProfile === 'external' ? ALL_RUNTIME_FILES : files).filter(
+    (name) => !existsSync(join(src, name)),
+  );
+  if (missing.length > 0) {
+    console.error(`[copy-engine] not in the stockfish package: ${missing.join(', ')}`);
+    process.exit(1);
+  }
+
   // Start from a clean directory so builds removed from the set do not linger.
   rmSync(dest, { recursive: true, force: true });
   mkdirSync(dest, { recursive: true });
 
   const copied = [];
   for (const name of files) {
-    const from = join(src, name);
-    if (!existsSync(from)) {
-      console.warn(`[copy-engine] ${name} not found in the stockfish package, skipping it`);
-      continue;
-    }
-    cpSync(from, join(dest, name));
+    cpSync(join(src, name), join(dest, name));
     copied.push(name);
   }
 

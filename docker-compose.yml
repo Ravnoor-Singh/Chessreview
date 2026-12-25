@@ -6,9 +6,8 @@
 # required headers come from next.config.js at runtime — including
 # Cross-Origin-Opener-Policy: same-origin and
 # Cross-Origin-Embedder-Policy: require-corp on every response (which is
-# what makes the multi-threaded engine possible), the CSP, and
-# `Cache-Control: public, max-age=31536000, immutable` for /engine/* and
-# /pieces/*. No reverse proxy is required; if you put one in front, pass
+# what makes the multi-threaded engine possible), the CSP and the cache
+# rules. No reverse proxy is required; if you put one in front, pass
 # headers through unchanged and do not let it strip COOP/COEP. Do use one on
 # the public internet: without it clients can forge x-forwarded-for and
 # dodge the import rate limit (docs/SECURITY.md).
@@ -30,7 +29,8 @@ services:
         # The release, e.g. BUILD_ID=$(git rev-parse HEAD) docker compose up --build
         BUILD_ID: ${BUILD_ID:-}
     ports:
-      - '3000:3000'
+      # This computer only. Put a proxy in front to serve others: see above.
+      - '127.0.0.1:3000:3000'
     restart: unless-stopped
     healthcheck:
       test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:3000/']

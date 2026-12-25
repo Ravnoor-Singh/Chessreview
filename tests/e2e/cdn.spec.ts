@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 // (acceptance A2). The `chromium-cdn` project serves a build whose
 // NEXT_PUBLIC_ENGINE_BASE_URL points at a DIFFERENT origin
 // (scripts/serve-engine-cdn.mjs on :3202 serving public/engine with the
-// docs/DEPLOYMENT.md recipe's CORS/CORP/immutable headers; the app itself on :3103
+// docs/DEPLOYMENT.md recipe's CORS/CORP/no-cache headers; the app itself on :3103
 // with full COOP/COEP). The app must:
 //   - stay cross-origin isolated,
 //   - fetch the manifest + engine files from the CDN origin only,

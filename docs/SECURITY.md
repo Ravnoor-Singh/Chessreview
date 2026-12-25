@@ -79,14 +79,10 @@ CI runs `npm audit --omit=dev` (production dependencies) on every push.
   15.5.28 to 15.5.31, which contains the fixes for the December 2026
   Next.js advisories (5 high, 3 medium; affected `<=15.5.29`) and the
   November ones. `semver` (via `sharp`) moved to 7.8.6.
-- **Development only** (`npm audit`): 7 findings, all from Vitest 3 — see
-  the exception below. None of these packages is in the client bundle or
-  loaded by `next start`.
-
-| Exception                                                                                                                   | Severity | Why it is accepted for now                                                                                                                                                                                             | Review by  |
-| --------------------------------------------------------------------------------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| `vitest`, `@vitest/mocker`, `tinypool` (GHSA-5gmw-xhrv-c9v3, GHSA-85c8-ppgw-ccpr, GHSA-82fw-gwwq-j7x9, GHSA-qxg6-89mg-rqv8) | critical | Only fixed in a new Vitest major. They run on developer machines and in CI, on this repository's own tests. Do not expose a Vitest server to a network, and do not run the tests of an untrusted pull request locally. | 2027-01-31 |
-| `@vitest/coverage-v8` → `test-exclude` → `glob`, `minimatch`                                                                | moderate | Same upgrade. Patterns come from this repository's own config.                                                                                                                                                         | 2027-01-31 |
+- **Development only** (`npm audit`): **0 vulnerabilities** since Vitest 4.1.12
+  (2026-12-25). `vite` is pinned to 7.3.8: Vite 8 no longer installs `esbuild`,
+  which `scripts/agreement.mjs`, `calibrate.mjs` and others use.
+- **Exceptions:** none.
 
 ## Rate limiting and abuse
 

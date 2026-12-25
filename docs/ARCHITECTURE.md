@@ -58,11 +58,11 @@ headers from `next.config.js`. Without them the app works, but slower.
 `scripts/build-sw.mjs` generates `public/sw.js` from `src/lib/swCore.mjs`
 before each build. Three caches, each with its own reason to change:
 
-| Cache                      | Name changes when        | Holds                                      |
-| -------------------------- | ------------------------ | ------------------------------------------ |
-| `chess-review-app-…`       | A precached file changes | Pieces, openings, sounds, icons, manifests |
-| `chess-review-runtime-…`   | `BUILD_ID` changes       | Pages, scripts, styles, fonts              |
-| `chess-review-sw-engine-…` | An engine file changes   | The engine build the device uses           |
+| Cache                      | Name changes when        | Holds                                     |
+| -------------------------- | ------------------------ | ----------------------------------------- |
+| `chess-review-app-…`       | A precached file changes | Quick piece sets, openings, sounds, icons |
+| `chess-review-runtime-…`   | `BUILD_ID` changes       | Pages, scripts, styles, fonts             |
+| `chess-review-sw-engine-…` | An engine file changes   | The engine build the device uses          |
 
 - A new worker first loads all pages. If one fails, the update is dropped and
   the old version keeps working, also offline.
@@ -72,9 +72,13 @@ before each build. Three caches, each with its own reason to change:
   release stays, for tabs that are still open.
 
 The engine is not part of the first download. It is stored when it is first
-used, so the first analysis needs a connection. Its file names stay the same
-from one version to the next. That is why the server sends them with `no-cache`:
-the browser asks whether they changed.
+used, so the first analysis needs a connection. The app asks for each engine
+file with the start of its checksum (`?v=…`), so a page never gets an earlier
+engine that a cache kept under the same name. The server still sends the files
+with `no-cache`.
+
+The six piece sets of the quick settings are part of the first download. The
+other 31 are stored when they are first shown.
 
 `BUILD_ID` must differ between releases ([DEPLOYMENT.md](DEPLOYMENT.md)).
 Tests: `offline`, `engine-update` and `app-update` in `tests/e2e`.

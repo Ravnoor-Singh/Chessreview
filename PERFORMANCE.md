@@ -161,7 +161,8 @@ load without a need and no engines left after a run
   in each column (`decimateDots` in `src/components/eval/EvalGraph.tsx`)
   — visually identical at any width, bounded DOM cost.
 - **Images & service worker.** Piece images are same-origin SVGs under
-  `/pieces/` served with immutable year-long cache headers; the
+  `/pieces/`, cached for one day; six of the 37 sets are stored on the
+  first visit (72 files, before 444), the others when first shown. The
   hand-written service worker (cross-origin-isolation preserving) and
   its cache versioning are covered in the README's PWA section and the
   `pwa` unit tests.

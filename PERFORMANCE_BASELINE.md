@@ -358,7 +358,8 @@ depths and classification thresholds were not changed.
 | 41 moves (83)    | deep     | 430 s      | 16.8       | 25 of 82 (30.5 %)             | 29.8         |
 
 Both games together (115 moves): quick 27.0 %, standard 26.1 %, deep 28.7 %.
-**The targets (8 % standard, 4 % deep) are missed again**, and the 60 seconds
+**The targets (8 % standard, 4 % deep; withdrawn on 2026-12-25, see the end)
+are missed again**, and the 60 seconds
 for a 40-move game too. Deep is not closer to depth 18 than Standard here,
 although its evaluations are slightly closer; in the November run it was
 (19.1 % on the same two games). 115 moves and one run cannot tell chance from
@@ -382,3 +383,38 @@ The first command resumes from `PERFORMANCE_BASELINE.raw.json`. The script
 also measures the lite build (`--only lite`) and runs on Windows. The single
 and lite benchmarks use the desktop pool of up to 4 engines; phones use 2 for
 the single build.
+
+---
+
+## 2026-12-25: how steady is the reference itself?
+
+The 41-move game and the first ten moves of the Opera Game (92 moves) were
+searched at depth 18 a second time, on the same computer, with at most 20
+seconds per position (85 of 94 positions reached depth 18). Compared with the
+saved depth-18 run:
+
+| Compared runs                   | Other class     | Fine move called bad, or reverse |
+| ------------------------------- | --------------- | -------------------------------- |
+| Depth 18 and depth 18 again     | 16 of 92 (17 %) | 2                                |
+| Quick and depth 18 (either run) | 25 of 92 (27 %) | 4                                |
+| Standard and depth 18 (either)  | 23 of 92 (25 %) | 3                                |
+| Deep and depth 18 (either)      | 24–26 of 92     | 2–4                              |
+
+**So the targets of 8 % and 4 % could not be met by any budget**: the
+multi-threaded engine gives slightly different scores each time, and Best,
+Excellent and Good are only a few hundredths of an expected point apart. The
+targets are withdrawn. About two thirds of the difference between Standard and
+depth 18 is this chance; the rest is the shorter search.
+
+Tried on the recorded searches, without a real gain:
+
+- **More time.** 6 and 12 seconds per position still differ on about a fifth
+  (first 59 moves).
+- **Only depths that all three lines finished.** No label changed.
+- **Averaging the loss from the searches before and after the move.** 23.7 %
+  instead of 24.9 % over all pairs of runs, which is within chance.
+- **Marking close calls** near the line between Good and Inaccuracy. It would
+  mark one move in eight and find a third of the real changes.
+
+What a reader notices is a fine move called bad, or the reverse. That is what
+`tests/unit/preset-agreement-guard.test.ts` now also limits.

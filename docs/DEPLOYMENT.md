@@ -56,6 +56,9 @@ decision:
 
 - [ ] Is a KV store connected? Only whether the variables exist matters here.
 - [ ] Set the Node.js version to 22 or 24.
+- [ ] Let releases wait for the tests: Settings → Build and Deployment →
+      Deployment Checks → Add Checks → GitHub, then select the CI jobs. Without
+      this, Vercel publishes `main` even when a test fails.
 - [ ] Who may open preview deployments? They are public now.
 - [ ] How long are access logs kept? They contain IP addresses and the
       usernames in imports.

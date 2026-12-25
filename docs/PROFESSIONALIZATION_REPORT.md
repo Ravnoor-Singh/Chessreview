@@ -62,6 +62,11 @@ analysis, privacy, deployment, release and troubleshooting.
 
 ## What remains unresolved
 
+State of 2026-12-24. Closed since then: move classes (A24), development packages
+(N9), the storage message (N35) and the reference pictures. CI has new jobs for
+Firefox, WebKit and the Docker image; they first run with the next push. Details:
+the [audit](PROFESSIONALIZATION_AUDIT.md).
+
 | What                                                                  | Severity | State and risk                                                                                                                                                                        |
 | --------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Move classes against depth 18 (A24)                                   | High     | 26.1 % (Standard) and 28.7 % (Deep) differ; targets 8 % and 4 %. A single label can be too kind or too strict. The page shows the depth reached and offers a deeper analysis per move |

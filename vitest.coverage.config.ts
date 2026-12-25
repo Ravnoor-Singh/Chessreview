@@ -46,7 +46,6 @@ export default defineConfig({
   resolve: (base as { resolve?: unknown }).resolve as never,
   test: {
     maxWorkers: 1,
-    poolOptions: base.test?.poolOptions,
     projects,
     coverage: {
       provider: 'v8',
@@ -60,12 +59,14 @@ export default defineConfig({
       ],
       thresholds: {
         // Global floor, set from the measured totals of this configuration
-        // (2026-11-01: lines 74.23, statements 74.23, functions 69.92,
-        // branches 80.66) with ~2 points of headroom; ratchet up only.
-        lines: 72,
-        statements: 72,
-        functions: 67,
-        branches: 78,
+        // (2026-12-25, Vitest 4: lines 80.32, statements 78.37, functions
+        // 76.98, branches 75.15) with ~2 points of headroom; ratchet up only.
+        // Vitest 4 counts more branches: untouched files fell by up to 10
+        // points, the total from 84.06 to 75.15 with more tests.
+        lines: 78,
+        statements: 76,
+        functions: 75,
+        branches: 73,
         'src/analysis/**': { lines: 90, statements: 90, functions: 85, branches: 80 },
         'src/engine/analyzer.ts': { lines: 90, statements: 90, functions: 85, branches: 80 },
         'src/engine/cache.ts': { lines: 90, statements: 90, functions: 85, branches: 80 },

@@ -1,6 +1,10 @@
 import { defineConfig } from 'vitest/config';
 import { fileURLToPath } from 'node:url';
 
+// Node 25+ ships its own `localStorage` global, which is undefined without a
+// backing file and shadows the jsdom one. Projects do not inherit this option.
+const execArgv = ['--no-experimental-webstorage'];
+
 const alias = { '@': fileURLToPath(new URL('./src', import.meta.url)) };
 
 export default defineConfig({
@@ -21,18 +25,14 @@ export default defineConfig({
       ],
     },
     // Top-level worker cap (see the Round 2 gate-repair note in the unit
-    // project below): in Vitest 3 `maxWorkers` is a root/project-pool
-    // option, not a per-project `test` key — placing it inside a project
-    // fails tsc. At the root it caps every project's pool.
+    // project below). At the root it caps every project's pool.
     maxWorkers: 2,
-    // Node 25+ ships its own `localStorage` global, which is undefined
-    // without a backing file and shadows the jsdom one.
-    poolOptions: { forks: { execArgv: ['--no-experimental-webstorage'] } },
     projects: [
       {
         resolve: { alias },
         test: {
           name: 'unit',
+          execArgv,
           include: ['tests/unit/**/*.test.ts'],
           environment: 'node',
           setupFiles: ['tests/unit/setup.ts'],
@@ -47,8 +47,7 @@ export default defineConfig({
           // 921 ms standalone vs 1,703 ms in-suite). Two workers keep
           // per-test inflation near 1x without touching any assertion or
           // timeout; the suite wall time grows, which is the honest cost.
-          // (The cap itself is set once at the root of this config —
-          // Vitest 3 does not accept it as a per-project key.)
+          // (The cap itself is set once at the root of this config.)
         },
       },
       {
@@ -56,6 +55,7 @@ export default defineConfig({
         esbuild: { jsx: 'automatic' },
         test: {
           name: 'components',
+          execArgv,
           include: ['tests/components/**/*.test.tsx'],
           environment: 'jsdom',
           setupFiles: ['tests/components/setup.ts'],

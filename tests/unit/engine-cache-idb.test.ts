@@ -4,7 +4,7 @@
 // covered incidentally by the analyzer suites); here the real storage
 // paths run: put/get round trips, the depth-reuse scan, review storage.
 import 'fake-indexeddb/auto';
-import { openDB } from 'idb';
+import { deleteDB, openDB } from 'idb';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EngineLine, GameReview } from '@/lib/types';
 import { ANALYSIS_VERSION } from '@/lib/constants';
@@ -22,6 +22,10 @@ import {
   putCachedPosition,
   saveReview,
 } from '@/engine/cache';
+import { analyzeGame } from '@/engine/analyzer';
+import { EnginePool } from '@/engine/pool';
+import type { StockfishClient } from '@/engine/stockfish.worker';
+import { parsePgn } from '@/parsers/pgn';
 
 const FEN_A = 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1';
 const FEN_B = 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2';
@@ -204,5 +208,78 @@ describe('recovery', () => {
     await fresh.saveReview(fakeReview('x', 1));
     expect((await fresh.getReview('x'))?.id).toBe('x');
     await fresh.deleteReview('x');
+  });
+});
+
+describe('upgrade from the first database version', () => {
+  it('drops its positions and keeps the reviews', async () => {
+    // Deleting asks the open connection to close, as another tab would.
+    await deleteDB('chess-review');
+    const v1 = await openDB('chess-review', 1, {
+      upgrade(d) {
+        d.createObjectStore('positions', { keyPath: 'key' });
+        d.createObjectStore('reviews', { keyPath: 'id' });
+      },
+    });
+    await v1.put('positions', { key: 'old', lines: [], depth: 10, engine: 'sf', ts: 1 });
+    await v1.put('reviews', fakeReview('kept', 1));
+    v1.close();
+
+    expect(await getCachedPosition('old')).toBeUndefined();
+    expect((await listReviews()).map((r) => r.id)).toEqual(['kept']);
+  });
+});
+
+describe('stored positions in a pool analysis', () => {
+  const game = parsePgn('1. e4 e5 *')[0];
+
+  /** Every position is stored at depth 14; returns what was searched anyway. */
+  async function analyzeStored(scores: number[]) {
+    for (const [i, fen] of game.fens.entries())
+      await putCachedPosition(
+        positionKeyV2(fen, 14, 3, 'sf19/full', 'standard'),
+        [line(14, scores[i])],
+        14,
+        'sf',
+      );
+    const searched: { fen: string; depth: number }[] = [];
+    const client = {
+      newGame: async () => {},
+      stop: () => {},
+      analyze: async (req: { fen: string; depth: number }) => {
+        searched.push({ fen: req.fen, depth: req.depth });
+        const lines = [line(req.depth, scores[game.fens.indexOf(req.fen)])];
+        return { best: 'e7e5', lines, stopped: false };
+      },
+    };
+    const review = await analyzeGame(
+      client as unknown as StockfishClient,
+      game,
+      { name: 'sf', mode: 'single' },
+      {
+        depth: 18,
+        movetimeMs: 1500,
+        multiPv: 3,
+        openingIndex: null,
+        presetName: 'standard',
+        engineVersion: 'sf19',
+        token: { cancelled: false },
+        pool: new EnginePool({ size: 1, createClient: async () => client }),
+      },
+    );
+    return { searched, depths: review!.plies.map((p) => p.depth) };
+  }
+
+  it('uses them without a search when the game is calm', async () => {
+    expect(await analyzeStored([20, -25, 30])).toEqual({ searched: [], depths: [14, 14, 14] });
+  });
+
+  it('searches a big swing again at full depth, and the next move to match', async () => {
+    const { searched, depths } = await analyzeStored([20, -900, 850]);
+    expect(searched).toEqual([
+      { fen: game.fens[1], depth: 18 },
+      { fen: game.fens[2], depth: 18 },
+    ]);
+    expect(depths).toEqual([14, 18, 18]);
   });
 });

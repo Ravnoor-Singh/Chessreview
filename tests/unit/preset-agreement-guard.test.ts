@@ -11,6 +11,9 @@ import { describe, expect, it } from 'vitest';
 // per-move classification arrays and asserts them against the DOCUMENTED
 // ceilings in PERFORMANCE_BASELINE.md.
 //
+// The 8 % / 4 % targets below were withdrawn on 2026-12-25: depth 18 disagrees
+// with itself on 17 % of moves (PERFORMANCE_BASELINE.md, last section).
+//
 // HONEST TARGET STATUS: the spec's original targets (Standard ≤ 8%,
 // Deep ≤ 4% classification difference vs fixed d18) were proven
 // unreachable on the 4-core reference VM and are recorded as MISSED in
@@ -76,10 +79,13 @@ const file = JSON.parse(
   ),
 ) as AgreementFile;
 
+const BAD = new Set(['inaccuracy', 'mistake', 'miss', 'blunder']);
+
 function pooled(preset: string) {
   let moves = 0;
   let classDiff = 0;
   let farShifts = 0;
+  let crossed = 0;
   let judged = 0;
   let cpWeighted = 0;
   let compared = 0;
@@ -92,6 +98,7 @@ function pooled(preset: string) {
     compared += entry.stats.compared;
     fx.fixedClasses.forEach((fixed, i) => {
       const adaptive = entry.adaptiveClasses[i];
+      if (BAD.has(fixed) !== BAD.has(adaptive)) crossed += 1;
       const a = LADDER.indexOf(fixed as (typeof LADDER)[number]);
       const b = LADDER.indexOf(adaptive as (typeof LADDER)[number]);
       if (a < 0 || b < 0) return;
@@ -103,6 +110,7 @@ function pooled(preset: string) {
     moves,
     classDiffPct: (classDiff / moves) * 100,
     farShiftPct: (farShifts / judged) * 100,
+    crossedPct: (crossed / moves) * 100,
     meanAbsCp: cpWeighted / compared,
   };
 }
@@ -132,6 +140,13 @@ describe('preset agreement guard (committed real-browser classifications)', () =
     expect(pooled('standard').classDiffPct).toBeLessThanOrEqual(30);
     expect(pooled('deep').classDiffPct).toBeLessThanOrEqual(24);
     expect(pooled('deep').classDiffPct).toBeLessThanOrEqual(pooled('standard').classDiffPct);
+  });
+
+  it('a fine move is rarely called bad, or the reverse', () => {
+    // Measured: quick 19, standard 10, deep 11 of 286 moves.
+    expect(pooled('quick').crossedPct).toBeLessThanOrEqual(9);
+    expect(pooled('standard').crossedPct).toBeLessThanOrEqual(6);
+    expect(pooled('deep').crossedPct).toBeLessThanOrEqual(6);
   });
 
   it('large (2+ band) classification shifts stay rare', () => {

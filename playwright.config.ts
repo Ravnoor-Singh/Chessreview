@@ -31,6 +31,10 @@ const CDN = process.env.E2E_CDN === '1';
 // Only defined with E2E_LITE=1; build first with `npm run build:lite`.
 const LITE = process.env.E2E_LITE === '1';
 
+// Firefox and WebKit (Safari's engine): one real analysis in each. Only
+// defined with E2E_BROWSERS=1, since they need their own downloads.
+const BROWSERS = process.env.E2E_BROWSERS === '1';
+
 const HEAVY_SPECS = [
   '**/review.spec.ts',
   '**/pool.spec.ts',
@@ -42,6 +46,7 @@ const HEAVY_SPECS = [
   // Privacy proof (CSP Prompt 1): a full real analysis, so it is heavy
   // even though it lives next to the light security spec thematically.
   '**/privacy.spec.ts',
+  '**/browsers.spec.ts',
 ];
 
 // The heavy project runs against the STANDARD build on :3100, so it must
@@ -77,6 +82,14 @@ export default defineConfig({
       testMatch: HEAVY_CORE_SPECS,
       workers: 1,
     },
+    ...(BROWSERS
+      ? (['Desktop Firefox', 'Desktop Safari'] as const).map((device) => ({
+          name: device === 'Desktop Safari' ? 'webkit' : 'firefox',
+          use: { ...devices[device], baseURL: 'http://localhost:3100' },
+          testMatch: ['**/browsers.spec.ts'],
+          workers: 1,
+        }))
+      : []),
     ...(NOISO
       ? [
           {

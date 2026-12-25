@@ -52,14 +52,26 @@ export interface EngineUrls {
   wasmUrl: string;
 }
 
-export function resolveEngineUrls(baseUrl: string, mode: EngineMode): EngineUrls {
+/**
+ * With a manifest, the addresses carry the start of each file's checksum: a
+ * page then never gets an earlier engine that a cache kept under the same name.
+ */
+export function resolveEngineUrls(
+  baseUrl: string,
+  mode: EngineMode,
+  manifest?: EngineManifest | null,
+): EngineUrls {
   const pair = ENGINE_FILES[mode];
+  const urlOf = (name: string): string => {
+    const sha = manifest && findManifestFile(manifest, name)?.sha256;
+    return engineFileUrl(baseUrl, name) + (sha ? `?v=${sha.slice(0, 8)}` : '');
+  };
   return {
     mode,
     jsFile: pair.js,
     wasmFile: pair.wasm,
-    jsUrl: engineFileUrl(baseUrl, pair.js),
-    wasmUrl: engineFileUrl(baseUrl, pair.wasm),
+    jsUrl: urlOf(pair.js),
+    wasmUrl: urlOf(pair.wasm),
   };
 }
 

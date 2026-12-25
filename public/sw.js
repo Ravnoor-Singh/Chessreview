@@ -25,7 +25,7 @@ const SW_VERSION = '1';
  * the files that precacheUrls() lists. They are served cache-first under
  * names that never change, so a corrected file needs a new cache.
  */
-const ASSETS_FINGERPRINT = 'fb76d2b2aa2c3875';
+const ASSETS_FINGERPRINT = 'e1d16fd31ed179a4';
 
 /**
  * Stamped by `scripts/build-sw.mjs`: the release (see next.config.js). It
@@ -69,6 +69,9 @@ const ENGINE_FINGERPRINT = '3ceda91bae3ddbd8';
  * pass the list explicitly).
  */
 const ENGINE_FILE_NAMES = ["stockfish-19-lite-single.js","stockfish-19-lite-single.wasm","stockfish-19-single.js","stockfish-19-single.wasm","stockfish-19.js","stockfish-19.wasm"];
+
+/** Stamped the same way: file name to the `v` its address carries (see resolveEngineUrls). */
+const ENGINE_FILE_VERSIONS = {"stockfish-19.js":"623ee70a","stockfish-19.wasm":"a599d78d","stockfish-19-single.js":"8071dee8","stockfish-19-single.wasm":"991bede2","stockfish-19-lite-single.js":"ccb130d7","stockfish-19-lite-single.wasm":"ee4f115b"};
 
 /** Pieces, openings, sounds, icons. */
 const APP_CACHE = 'chess-review-app-v' + SW_VERSION + '-' + ASSETS_FINGERPRINT;
@@ -141,12 +144,15 @@ function engineEntriesToPurge(cachedUrls, currentFileNames) {
   allowed.add(ENGINE_MANIFEST_BASENAME);
   const purge = [];
   const seen = new Set();
+  const kept = new Set();
   for (const raw of cachedUrls || []) {
     const url = String(raw);
     if (seen.has(url)) continue;
     seen.add(url);
     const name = engineEntryFileName(url);
-    if (name === null || !allowed.has(name)) purge.push(url);
+    // A second copy of a kept file is the same bytes under another `v`.
+    if (name === null || !allowed.has(name) || kept.has(name)) purge.push(url);
+    else kept.add(name);
   }
   return purge;
 }
@@ -214,6 +220,8 @@ const PIECE_SET_IDS = [
   'animals',
   'tigers',
 ];
+/** The quick picker's sets (SettingsDrawer). The others are stored when first shown. */
+const PRECACHED_PIECE_SETS = PIECE_SET_IDS.slice(0, 6);
 const PIECE_CODES = ['wP', 'wN', 'wB', 'wR', 'wQ', 'wK', 'bP', 'bN', 'bB', 'bR', 'bQ', 'bK'];
 const SOUND_FILES = [
   'move.wav',
@@ -247,7 +255,7 @@ const DOCUMENT_URLS = ['/', '/review', '/settings', '/privacy'];
 function precacheUrls() {
   const urls = [...DOCUMENT_URLS, '/manifest.webmanifest'];
   for (const file of ICON_FILES) urls.push('/icons/' + file);
-  for (const set of PIECE_SET_IDS) {
+  for (const set of PRECACHED_PIECE_SETS) {
     for (const code of PIECE_CODES) urls.push('/pieces/' + set + '/' + code + '.svg');
   }
   for (const file of OPENING_FILES) urls.push('/openings/' + file);
@@ -263,6 +271,8 @@ function precacheUrls() {
  *   serve a stale manifest (and with it stale SHA-256 expectations)
  *   forever; the cached copy is only the offline fallback.
  * - 'engine': other /engine/* — cache-first in the dedicated versioned cache.
+ *   Asked for in another version (a page of the next release, while this
+ *   worker waits to be replaced), it is left to the browser: 'passthrough'.
  * - 'static': /_next/static/* — cache-first in the runtime cache.
  * - 'navigation': document navigations — network-first, cache fallback.
  * - 'runtime': any other same-origin GET — cache-first (precache hits land
@@ -284,7 +294,11 @@ function classifyRequest(rawUrl, options) {
   const path = url.pathname;
   if (path === '/api' || path.startsWith('/api/')) return 'network-only';
   if (path === '/engine/engine-manifest.json') return 'engine-manifest';
-  if (path.startsWith('/engine/')) return 'engine';
+  if (path.startsWith('/engine/')) {
+    const known = (opts.engineVersions || {})[engineEntryFileName(path)];
+    const wanted = url.searchParams.get('v');
+    return known && wanted && known !== wanted ? 'passthrough' : 'engine';
+  }
   if (path.startsWith('/_next/static/')) return 'static';
   if (opts.mode === 'navigate') return 'navigation';
   return 'runtime';
@@ -452,11 +466,13 @@ async function putInCache(cacheName, request, response) {
 }
 
 async function cacheFirst(request, cacheName, hit) {
-  if (!hit) hit = await caches.match(request, { cacheName: cacheName });
+  // The engine cache is named after its content, so the version in the address
+  // adds nothing there: copies stored before addresses had one still count.
+  var engine = cacheName === engineSwCurrentCacheName();
+  if (!hit) hit = await caches.match(request, { cacheName: cacheName, ignoreSearch: engine });
   if (hit) return injectIsolationHeaders(hit);
   // The HTTP cache may hold an earlier engine under the same name.
-  var fresh = cacheName === engineSwCurrentCacheName();
-  var response = await (fresh ? fetch(request, { cache: 'no-cache' }) : fetch(request));
+  var response = await (engine ? fetch(request, { cache: 'no-cache' }) : fetch(request));
   if (response && response.ok) putInCache(cacheName, request, response.clone());
   return injectIsolationHeaders(response);
 }
@@ -500,6 +516,7 @@ self.addEventListener('fetch', function (event) {
     method: request.method,
     mode: request.mode,
     origin: self.location.origin,
+    engineVersions: ENGINE_FILE_VERSIONS,
   });
   if (kind === 'network-only' || kind === 'passthrough') return; // browser default (network)
   if (kind === 'engine-manifest') {

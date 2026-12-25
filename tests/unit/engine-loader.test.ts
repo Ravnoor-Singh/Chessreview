@@ -133,7 +133,7 @@ describe('prepareEngineBuild', () => {
     await expect(prepareEngineBuild('/engine', 'single')).rejects.toBeInstanceOf(
       EngineIntegrityError,
     );
-    expect(deleted).toEqual(['sw-engine /engine/stockfish-19-single.wasm']);
+    expect(deleted).toEqual(['sw-engine /engine/stockfish-19-single.wasm?v=bbbbbbbb']);
   });
 
   it('throws EngineBuildNotShippedError BEFORE any file request when the manifest omits the build (Prompt 7)', async () => {

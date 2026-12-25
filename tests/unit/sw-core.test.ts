@@ -156,6 +156,30 @@ describe('engine cache purge on activate (Prompt 2)', () => {
     expect(engineEntriesToPurge([stale, stale], CURRENT)).toEqual([stale]);
   });
 
+  it('keeps one copy when a file was stored both with and without its version', () => {
+    const plain = at('/engine/stockfish-19.wasm');
+    expect(engineEntriesToPurge([plain, `${plain}?v=0a1b2c3d`], CURRENT)).toEqual([
+      `${plain}?v=0a1b2c3d`,
+    ]);
+  });
+
+  it('answers an engine file from the cache only in the version this worker belongs to', () => {
+    const versions = { 'stockfish-19.js': '0a1b2c3d' };
+    const kind = (url: string) =>
+      classifyRequest(url, { origin: ORIGIN, engineVersions: versions });
+    expect(kind(at('/engine/stockfish-19.js?v=0a1b2c3d'))).toBe('engine');
+    expect(kind(at('/engine/stockfish-19.js'))).toBe('engine');
+    // A page of the next release, while this worker still waits to be replaced.
+    expect(kind(at('/engine/stockfish-19.js?v=ffffffff'))).toBe('passthrough');
+  });
+
+  it('the generated worker knows the version of every engine file', () => {
+    const sw = readFileSync(join(process.cwd(), 'public', 'sw.js'), 'utf8');
+    const versions = JSON.parse(sw.match(/const ENGINE_FILE_VERSIONS = (\{[^}]*\});/)![1]);
+    expect(Object.keys(versions).sort()).toEqual([...CURRENT].sort());
+    for (const v of Object.values(versions)) expect(v).toMatch(/^[0-9a-f]{8}$/);
+  });
+
   it('raw swCore ships an empty ENGINE_FILE_NAMES placeholder; the generated sw.js carries the real list', () => {
     expect(ENGINE_FILE_NAMES).toEqual([]);
     let sw: string;
@@ -177,7 +201,7 @@ describe('engine cache purge on activate (Prompt 2)', () => {
 describe('precache list', () => {
   const urls = precacheUrls();
 
-  it('covers the app shell, manifest, icons, all piece sets, openings and sounds', () => {
+  it('covers the app shell, manifest, icons, the quick piece sets, openings and sounds', () => {
     expect(urls).toContain('/');
     expect(urls).toContain('/review');
     expect(urls).toContain('/manifest.webmanifest');
@@ -202,6 +226,11 @@ describe('precache list', () => {
     ]) {
       expect(urls).toContain(`/sounds/${f}`);
     }
+  });
+
+  it('leaves the other piece sets to the first time they are shown', () => {
+    expect(urls.filter((u) => u.startsWith('/pieces/'))).toHaveLength(6 * 12);
+    expect(classifyRequest(`${ORIGIN}/pieces/gothic/wK.svg`, { origin: ORIGIN })).toBe('runtime');
   });
 
   it('does NOT precache hashed chunks or the engine payload (runtime-cached instead)', () => {

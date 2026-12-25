@@ -50,6 +50,6 @@ test('lite-only deployment: drawer filtering, note, and a lite analysis', async 
   expect(debug.mode).toBe('lite');
   expect(debug.buildFile).toBe('stockfish-19-lite-single.js');
   // The unshipped builds were never requested.
-  expect(requested.some((u) => u.endsWith('/engine/stockfish-19.wasm'))).toBe(false);
-  expect(requested.some((u) => u.endsWith('/engine/stockfish-19-single.wasm'))).toBe(false);
+  expect(requested.some((u) => u.includes('/engine/stockfish-19.wasm'))).toBe(false);
+  expect(requested.some((u) => u.includes('/engine/stockfish-19-single.wasm'))).toBe(false);
 });

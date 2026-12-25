@@ -122,7 +122,11 @@ test('offline: SW preserves cross-origin isolation, shell + saved review + engin
   // Engine files are served from the SW engine cache while offline.
   const offlineEngine = await page.evaluate(async () => {
     const manifestRes = await fetch('/engine/engine-manifest.json');
-    const wasmRes = await fetch('/engine/stockfish-19-lite-single.wasm');
+    const { files } = (await manifestRes.json()) as { files: { name: string; sha256: string }[] };
+    const name = 'stockfish-19-lite-single.wasm';
+    const version = files.find((f) => f.name === name)!.sha256.slice(0, 8);
+    // Stored above without a version: visitors of earlier releases have such copies.
+    const wasmRes = await fetch(`/engine/${name}?v=${version}`);
     return {
       manifestOk: manifestRes.ok,
       wasmOk: wasmRes.ok,

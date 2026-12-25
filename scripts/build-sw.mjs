@@ -58,6 +58,14 @@ let core = coreSource.replace(/^export (?=(?:const|let|var|function|class) )/gm,
     /const ENGINE_FILE_NAMES = \[[^\]]*\];/,
     `const ENGINE_FILE_NAMES = ${JSON.stringify(fileNames)};`,
   );
+  const versions = Object.fromEntries(manifest.files.map((f) => [f.name, f.sha256.slice(0, 8)]));
+  if (!core.includes('const ENGINE_FILE_VERSIONS = {};')) {
+    throw new Error('build-sw: ENGINE_FILE_VERSIONS literal not found in swCore.mjs.');
+  }
+  core = core.replace(
+    'const ENGINE_FILE_VERSIONS = {};',
+    `const ENGINE_FILE_VERSIONS = ${JSON.stringify(versions)};`,
+  );
 }
 // Same idea for the files served cache-first under fixed names, and for the
 // release itself. BUILD_ID is not a content hash on purpose: this script runs
@@ -195,11 +203,13 @@ async function putInCache(cacheName, request, response) {
 }
 
 async function cacheFirst(request, cacheName, hit) {
-  if (!hit) hit = await caches.match(request, { cacheName: cacheName });
+  // The engine cache is named after its content, so the version in the address
+  // adds nothing there: copies stored before addresses had one still count.
+  var engine = cacheName === engineSwCurrentCacheName();
+  if (!hit) hit = await caches.match(request, { cacheName: cacheName, ignoreSearch: engine });
   if (hit) return injectIsolationHeaders(hit);
   // The HTTP cache may hold an earlier engine under the same name.
-  var fresh = cacheName === engineSwCurrentCacheName();
-  var response = await (fresh ? fetch(request, { cache: 'no-cache' }) : fetch(request));
+  var response = await (engine ? fetch(request, { cache: 'no-cache' }) : fetch(request));
   if (response && response.ok) putInCache(cacheName, request, response.clone());
   return injectIsolationHeaders(response);
 }
@@ -243,6 +253,7 @@ self.addEventListener('fetch', function (event) {
     method: request.method,
     mode: request.mode,
     origin: self.location.origin,
+    engineVersions: ENGINE_FILE_VERSIONS,
   });
   if (kind === 'network-only' || kind === 'passthrough') return; // browser default (network)
   if (kind === 'engine-manifest') {

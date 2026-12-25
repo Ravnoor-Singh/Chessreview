@@ -33,6 +33,7 @@ import {
   normalizeEngineBaseUrl,
   resolveEngineUrls,
   type EngineBuildPreference,
+  type EngineManifest,
 } from './engineManifest';
 import { reportProblem } from '@/lib/problems';
 import { EngineLoadError, type EngineBuildFailure } from './engineErrors';
@@ -90,6 +91,8 @@ export interface EngineEnv {
   preference?: EngineBuildPreference;
   /** Engine base URL; defaults to '/engine'. */
   baseUrl?: string;
+  /** Gives the file addresses their version. */
+  manifest?: EngineManifest | null;
 }
 
 interface EngineChoiceEnv {
@@ -97,12 +100,13 @@ interface EngineChoiceEnv {
   deviceMemory?: number;
   baseUrl?: string;
   preference?: EngineBuildPreference;
+  manifest?: EngineManifest | null;
 }
 
 /** Build the choice object for one specific mode (used for fallbacks). */
 export function choiceForMode(mode: EngineMode, env: EngineChoiceEnv): EngineBuildChoice {
   const baseUrl = normalizeEngineBaseUrl(env.baseUrl ?? DEFAULT_ENGINE_BASE_URL);
-  const urls = resolveEngineUrls(baseUrl, mode);
+  const urls = resolveEngineUrls(baseUrl, mode, env.manifest);
   const threads =
     mode === 'multi' ? Math.max(1, Math.min((env.hardwareConcurrency || 2) - 1, 8)) : 1;
   const hashMb = mode === 'lite' ? 32 : (env.deviceMemory ?? 8) <= 4 ? 32 : 128;
@@ -273,6 +277,11 @@ export class StockfishClient {
     if (this.worker) return this.currentResult();
     const baseUrl = this.baseUrl ?? getEngineBaseUrl();
     const nav = typeof navigator !== 'undefined' ? navigator : undefined;
+    // Prompt 7: fetch the manifest once and restrict the fallback walk to
+    // builds this deployment actually shipped, so an unshipped build is
+    // skipped instantly instead of being discovered via a failed (or, on
+    // SPA-fallback hosts, misleadingly successful) file request.
+    const manifest = await loadEngineManifest(baseUrl);
     const env: EngineEnv = {
       crossOriginIsolated: typeof crossOriginIsolated !== 'undefined' ? crossOriginIsolated : false,
       hasSharedArrayBuffer: typeof SharedArrayBuffer !== 'undefined',
@@ -281,14 +290,10 @@ export class StockfishClient {
       userAgent: nav?.userAgent,
       preference: this.buildPreference,
       baseUrl,
+      manifest,
     };
     const initial = selectEngineBuild(env);
     this.buildNote = initial.note ?? null;
-    // Prompt 7: fetch the manifest once and restrict the fallback walk to
-    // builds this deployment actually shipped, so an unshipped build is
-    // skipped instantly instead of being discovered via a failed (or, on
-    // SPA-fallback hosts, misleadingly successful) file request.
-    const manifest = await loadEngineManifest(baseUrl);
     const order = filterFallbackOrder(fallbackOrder(initial.mode), manifest);
     const failures: EngineBuildFailure[] = [];
     for (const mode of order) {

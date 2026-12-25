@@ -78,7 +78,7 @@ describe('StockfishClient loading', () => {
     expect(FakeWorker.all).toHaveLength(2);
     for (const { url } of FakeWorker.all) {
       const [script, hash] = url.split('#');
-      expect(script).toBe(`${base}/stockfish-19-single.js`);
+      expect(script).toEqual(expect.stringMatching(/stockfish-19-single\.js\?v=[0-9a-f]{8}$/));
       const blobUrl = decodeURIComponent(hash);
       expect(blobUrl).toMatch(/^blob:/);
     }

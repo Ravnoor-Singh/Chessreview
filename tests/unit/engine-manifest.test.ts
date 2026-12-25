@@ -72,6 +72,27 @@ describe('engine base URL resolution', () => {
   });
 });
 
+describe('versioned engine addresses', () => {
+  it('carry the start of each checksum, so a new engine never meets an old copy', () => {
+    const manifest = {
+      version: '19.0.1',
+      files: [
+        { name: 'stockfish-19.js', size: 1, sha256: 'ab12cd34'.repeat(8) },
+        { name: 'stockfish-19.wasm', size: 1, sha256: '99887766'.repeat(8) },
+      ],
+    } as EngineManifest;
+    expect(resolveEngineUrls('/engine', 'multi', manifest)).toMatchObject({
+      jsFile: 'stockfish-19.js',
+      jsUrl: '/engine/stockfish-19.js?v=ab12cd34',
+      wasmUrl: '/engine/stockfish-19.wasm?v=99887766',
+    });
+    // Not listed: no version to name.
+    expect(resolveEngineUrls('/engine', 'lite', manifest).jsUrl).toBe(
+      '/engine/stockfish-19-lite-single.js',
+    );
+  });
+});
+
 describe('fallback order', () => {
   it('multi degrades to single then lite', () => {
     expect(fallbackOrder('multi')).toEqual(['multi', 'single', 'lite']);

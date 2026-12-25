@@ -18,6 +18,7 @@ export function isEngineCacheName(name: string): boolean;
 export function cachesToDelete(existingNames: readonly string[]): string[];
 
 export const ENGINE_FILE_NAMES: string[];
+export const ENGINE_FILE_VERSIONS: Record<string, string>;
 export const ENGINE_MANIFEST_BASENAME: string;
 export function engineEntryFileName(rawUrl: string, origin?: string): string | null;
 export function engineEntriesToPurge(
@@ -45,7 +46,12 @@ export type SwRequestKind =
 
 export function classifyRequest(
   rawUrl: string,
-  options?: { method?: string; mode?: string; origin?: string },
+  options?: {
+    method?: string;
+    mode?: string;
+    origin?: string;
+    engineVersions?: Record<string, string>;
+  },
 ): SwRequestKind;
 
 export const SW_CONTENT_SECURITY_POLICY: string;

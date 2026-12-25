@@ -61,6 +61,9 @@ export const ENGINE_FINGERPRINT = 'dev';
  */
 export const ENGINE_FILE_NAMES = [];
 
+/** Stamped the same way: file name to the `v` its address carries (see resolveEngineUrls). */
+export const ENGINE_FILE_VERSIONS = {};
+
 /** Pieces, openings, sounds, icons. */
 export const APP_CACHE = 'chess-review-app-v' + SW_VERSION + '-' + ASSETS_FINGERPRINT;
 const RUNTIME_CACHE_PREFIX = 'chess-review-runtime-v';
@@ -132,12 +135,15 @@ export function engineEntriesToPurge(cachedUrls, currentFileNames) {
   allowed.add(ENGINE_MANIFEST_BASENAME);
   const purge = [];
   const seen = new Set();
+  const kept = new Set();
   for (const raw of cachedUrls || []) {
     const url = String(raw);
     if (seen.has(url)) continue;
     seen.add(url);
     const name = engineEntryFileName(url);
-    if (name === null || !allowed.has(name)) purge.push(url);
+    // A second copy of a kept file is the same bytes under another `v`.
+    if (name === null || !allowed.has(name) || kept.has(name)) purge.push(url);
+    else kept.add(name);
   }
   return purge;
 }
@@ -205,6 +211,8 @@ export const PIECE_SET_IDS = [
   'animals',
   'tigers',
 ];
+/** The quick picker's sets (SettingsDrawer). The others are stored when first shown. */
+const PRECACHED_PIECE_SETS = PIECE_SET_IDS.slice(0, 6);
 export const PIECE_CODES = ['wP', 'wN', 'wB', 'wR', 'wQ', 'wK', 'bP', 'bN', 'bB', 'bR', 'bQ', 'bK'];
 export const SOUND_FILES = [
   'move.wav',
@@ -238,7 +246,7 @@ export const DOCUMENT_URLS = ['/', '/review', '/settings', '/privacy'];
 export function precacheUrls() {
   const urls = [...DOCUMENT_URLS, '/manifest.webmanifest'];
   for (const file of ICON_FILES) urls.push('/icons/' + file);
-  for (const set of PIECE_SET_IDS) {
+  for (const set of PRECACHED_PIECE_SETS) {
     for (const code of PIECE_CODES) urls.push('/pieces/' + set + '/' + code + '.svg');
   }
   for (const file of OPENING_FILES) urls.push('/openings/' + file);
@@ -254,6 +262,8 @@ export function precacheUrls() {
  *   serve a stale manifest (and with it stale SHA-256 expectations)
  *   forever; the cached copy is only the offline fallback.
  * - 'engine': other /engine/* — cache-first in the dedicated versioned cache.
+ *   Asked for in another version (a page of the next release, while this
+ *   worker waits to be replaced), it is left to the browser: 'passthrough'.
  * - 'static': /_next/static/* — cache-first in the runtime cache.
  * - 'navigation': document navigations — network-first, cache fallback.
  * - 'runtime': any other same-origin GET — cache-first (precache hits land
@@ -275,7 +285,11 @@ export function classifyRequest(rawUrl, options) {
   const path = url.pathname;
   if (path === '/api' || path.startsWith('/api/')) return 'network-only';
   if (path === '/engine/engine-manifest.json') return 'engine-manifest';
-  if (path.startsWith('/engine/')) return 'engine';
+  if (path.startsWith('/engine/')) {
+    const known = (opts.engineVersions || {})[engineEntryFileName(path)];
+    const wanted = url.searchParams.get('v');
+    return known && wanted && known !== wanted ? 'passthrough' : 'engine';
+  }
   if (path.startsWith('/_next/static/')) return 'static';
   if (opts.mode === 'navigate') return 'navigation';
   return 'runtime';

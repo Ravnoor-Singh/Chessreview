@@ -173,7 +173,9 @@ export interface PreparedEngine {
 async function dropFromCaches(url: string): Promise<void> {
   if (typeof caches === 'undefined') return;
   try {
-    for (const name of await caches.keys()) await (await caches.open(name)).delete(url);
+    for (const name of await caches.keys()) {
+      await (await caches.open(name)).delete(url, { ignoreSearch: true });
+    }
   } catch {
     // Best effort: the integrity error is reported either way.
   }
@@ -193,8 +195,8 @@ export async function prepareEngineBuild(
   knownManifest?: EngineManifest | null,
   signal?: AbortSignal | null,
 ): Promise<PreparedEngine> {
-  const urls = resolveEngineUrls(baseUrl, mode);
   const manifest = knownManifest !== undefined ? knownManifest : await loadEngineManifest(baseUrl);
+  const urls = resolveEngineUrls(baseUrl, mode, manifest);
   // Prompt 7: a manifest that does not list this build's complete pair
   // means the deployment did not ship it — fail before any request for
   // its files. (A null manifest means availability is unknown; the fetch
